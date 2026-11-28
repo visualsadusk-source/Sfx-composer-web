@@ -114,6 +114,8 @@ const memoryStore = {
   orders: new Map(),
   licenses: new Map(),
   processedPayments: new Set(),
+  processedWebhookEvents: new Set(),
+  failedPayments: new Map(),
   purchases: new Map(),
   entitlements: new Map()
 };

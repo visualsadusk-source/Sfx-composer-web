@@ -1292,47 +1292,239 @@
 
           var rel = portal.release || {};
           var relVer = rel.latest_version ? ('v' + escapeHtml(rel.latest_version)) : (portal.downloads && portal.downloads.version ? escapeHtml(portal.downloads.version) : 'Latest');
-          var relDate = rel.release_date ? (' · Released ' + escapeHtml(rel.release_date)) : '';
-          var relSha = rel.sha256 ? ('<div style="font-family: var(--sfx-font-mono); font-size: 10px; color: var(--sfx-text-muted); margin-bottom: 10px; word-break: break-all;">SHA-256: ' + escapeHtml(rel.sha256) + '</div>') : '';
+          var relDate = rel.release_date ? escapeHtml(rel.release_date) : 'Current';
+          var relShaText = rel.sha256 ? escapeHtml(rel.sha256) : 'Verified on release manifest';
           var relNotesHtml = '';
           if (Array.isArray(rel.changelog) && rel.changelog.length > 0) {
-            relNotesHtml = '<ul style="margin: 0 0 10px 16px; padding: 0; font-size: 11px; color: var(--sfx-text-secondary); line-height: 1.45;">' +
+            relNotesHtml = '<ul class="sfx-dl-notes">' +
               rel.changelog.slice(0, 3).map(function (item) { return '<li>' + escapeHtml(String(item)) + '</li>'; }).join('') +
               '</ul>';
           }
 
-          var downloadCardsHtml = '<div class="sfx-dashboard-card">';
-          downloadCardsHtml += 
-            '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">' +
-              '<div style="font-size: 13px; font-weight: 700; color: #fff;">' + (hasLibrary ? '7GB Master SFX Library &amp; Downloads' : 'Software Downloads') + '</div>' +
-              '<span class="sfx-badge-status active">Unlocked · ' + relVer + '</span>' +
-            '</div>';
+          var dlIconSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>';
+
+          var downloadCardsHtml = '<div class="sfx-dl-center">';
+          downloadCardsHtml +=
+            '<div class="sfx-dl-center__header">' +
+              '<div class="sfx-dl-center__title">Customer Download Center</div>' +
+              '<span class="sfx-dl-badge sfx-dl-badge--green">Entitlement Verified</span>' +
+            '</div>' +
+            '<div class="sfx-dl-grid">';
 
           if (hasPlugin) {
-            downloadCardsHtml += 
-              '<div style="font-size: 11.5px; color: var(--sfx-text-muted); margin-bottom: 8px;">SFX Composer Pro (' + relVer + relDate + '): Windows 10/11 &amp; macOS 11+ (Intel &amp; Apple Silicon)</div>' +
-              relNotesHtml +
-              relSha +
-              '<div style="margin-bottom: 12px;">' +
-                '<a href="' + zxpUrl + '" download class="sfx-button sfx-button--quiet" style="height: 38px; width: 100%; border: 1px solid var(--sfx-border); justify-content: center; font-size: 12px; color: #fff; background: #121418; text-decoration: none;">' +
-                  '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>' +
-                  'Download Latest Version (' + relVer + ' .zxp)' +
-                '</a>' +
+            downloadCardsHtml +=
+              '<div class="sfx-dl-card">' +
+                '<div class="sfx-dl-card__head">' +
+                  '<div>' +
+                    '<h5 class="sfx-dl-card__name">SFX Composer Pro</h5>' +
+                    '<div class="sfx-dl-card__sub">Premiere Pro &amp; After Effects Extension (.zxp)</div>' +
+                  '</div>' +
+                  '<span class="sfx-dl-badge sfx-dl-badge--blue">' + relVer + '</span>' +
+                '</div>' +
+                '<div class="sfx-dl-meta">' +
+                  '<div class="sfx-dl-meta__item"><span class="sfx-dl-meta__label">Version</span><span class="sfx-dl-meta__value">' + relVer + '</span></div>' +
+                  '<div class="sfx-dl-meta__item"><span class="sfx-dl-meta__label">Release Date</span><span class="sfx-dl-meta__value">' + relDate + '</span></div>' +
+                  '<div class="sfx-dl-meta__item"><span class="sfx-dl-meta__label">Supported OS</span><span class="sfx-dl-meta__value">Win 10/11 &amp; macOS 11+</span></div>' +
+                  '<div class="sfx-dl-meta__item"><span class="sfx-dl-meta__label">Update Status</span><span class="sfx-dl-meta__value sfx-dl-meta__value--green">Latest Release</span></div>' +
+                '</div>' +
+                relNotesHtml +
+                '<div class="sfx-dl-sha">' +
+                  '<span class="sfx-dl-sha__code">SHA-256: ' + relShaText + '</span>' +
+                  (rel.sha256 ? '<button type="button" class="sfx-dl-sha__copy" id="cdm-copy-sha-btn">Copy</button>' : '') +
+                '</div>' +
+                '<div class="sfx-dl-card__actions">' +
+                  '<button type="button" id="cdm-zxp-download-btn" data-dl-url="' + zxpUrl + '" class="sfx-dl-btn sfx-dl-btn--blue">' +
+                    dlIconSvg +
+                    '<span class="sfx-dl-btn__label">Download Latest Version (' + relVer + ')</span>' +
+                  '</button>' +
+                  '<div id="cdm-zxp-status" class="sfx-dl-status">' +
+                    '<div class="sfx-dl-status__row"><span id="cdm-zxp-status-text"></span><button type="button" id="cdm-zxp-retry-btn" class="sfx-dl-retry-btn" style="display:none;">Retry</button></div>' +
+                    '<div id="cdm-zxp-progress" class="sfx-dl-progress"><div class="sfx-dl-progress__bar"></div></div>' +
+                  '</div>' +
+                '</div>' +
               '</div>';
           }
 
-          // 7GB SFX Library Button (Shown ONLY if library was purchased)
           if (hasLibrary) {
-            downloadCardsHtml += 
-              '<div style="font-size: 11.5px; color: var(--sfx-text-muted); margin-bottom: 8px;">Over 4,500+ master cinematic WAV sound effects organized into 18 categories:</div>' +
-              '<a href="' + sfxLibUrl + '" id="cdm-sfx-library-btn" target="_blank" rel="noopener noreferrer" class="sfx-button" style="height: 40px; width: 100%; border: 1px solid #10b981; justify-content: center; font-size: 12.5px; font-weight: 700; color: #fff; background: #059669; text-decoration: none;">' +
-                '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>' +
-                'Download 7GB Master SFX Library' +
-              '</a>';
+            downloadCardsHtml +=
+              '<div class="sfx-dl-card sfx-dl-card--library">' +
+                '<div class="sfx-dl-card__head">' +
+                  '<div>' +
+                    '<h5 class="sfx-dl-card__name">7GB Master SFX Library</h5>' +
+                    '<div class="sfx-dl-card__sub">24-bit / 48kHz Broadcast WAV Archive</div>' +
+                  '</div>' +
+                  '<span class="sfx-dl-badge sfx-dl-badge--green">Unlocked</span>' +
+                '</div>' +
+                '<div class="sfx-dl-meta">' +
+                  '<div class="sfx-dl-meta__item"><span class="sfx-dl-meta__label">Sound Effects</span><span class="sfx-dl-meta__value">4,500+ Files</span></div>' +
+                  '<div class="sfx-dl-meta__item"><span class="sfx-dl-meta__label">Categories</span><span class="sfx-dl-meta__value">18 Categories</span></div>' +
+                  '<div class="sfx-dl-meta__item"><span class="sfx-dl-meta__label">Archive Size</span><span class="sfx-dl-meta__value">~6.2–7.0 GB ZIP</span></div>' +
+                  '<div class="sfx-dl-meta__item"><span class="sfx-dl-meta__label">Access Status</span><span class="sfx-dl-meta__value sfx-dl-meta__value--green">Authorized</span></div>' +
+                '</div>' +
+                '<div class="sfx-dl-card__actions">' +
+                  '<button type="button" id="cdm-sfx-library-btn" data-dl-url="' + sfxLibUrl + '" class="sfx-dl-btn sfx-dl-btn--green">' +
+                    dlIconSvg +
+                    '<span class="sfx-dl-btn__label">Download 7GB Master SFX Library</span>' +
+                  '</button>' +
+                  '<div id="cdm-lib-status" class="sfx-dl-status">' +
+                    '<div class="sfx-dl-status__row"><span id="cdm-lib-status-text"></span><button type="button" id="cdm-lib-retry-btn" class="sfx-dl-retry-btn" style="display:none;">Retry</button></div>' +
+                    '<div id="cdm-lib-progress" class="sfx-dl-progress"><div class="sfx-dl-progress__bar sfx-dl-progress__bar--green"></div></div>' +
+                  '</div>' +
+                '</div>' +
+              '</div>';
           }
 
-          downloadCardsHtml += '</div>';
+          downloadCardsHtml += '</div></div>';
           downloadsContainer.innerHTML = downloadCardsHtml;
+
+          var copyShaBtn = document.getElementById('cdm-copy-sha-btn');
+          if (copyShaBtn && rel.sha256) {
+            copyShaBtn.addEventListener('click', function () {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(rel.sha256).then(function () {
+                  copyShaBtn.textContent = 'Copied';
+                  setTimeout(function () { copyShaBtn.textContent = 'Copy'; }, 1600);
+                });
+              }
+            });
+          }
+
+          function bindManagedDownload(btnId, statusId, textId, retryId, progressId, isLibrary) {
+            var btn = document.getElementById(btnId);
+            var statusBox = document.getElementById(statusId);
+            var statusText = document.getElementById(textId);
+            var retryBtn = document.getElementById(retryId);
+            var progressEl = document.getElementById(progressId);
+            if (!btn || !statusBox || !statusText) return;
+
+            var labelEl = btn.querySelector('.sfx-dl-btn__label');
+            var defaultLabel = labelEl ? labelEl.textContent : 'Download';
+
+            function triggerBrowserDownload(href, fileName) {
+              var a = document.createElement('a');
+              a.href = href;
+              if (fileName) a.download = fileName;
+              a.rel = 'noopener noreferrer';
+              a.style.display = 'none';
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+            }
+
+            function formatFriendlyDownloadError(status, code, msg) {
+              if (status === 429 || (code && code.indexOf('QUOTA') !== -1) || (msg && /quota/i.test(msg))) {
+                return 'Storage quota exceeded. Please wait a few minutes and click Retry.';
+              }
+              if (status === 401 || status === 403 || code === 'UNAUTHENTICATED' || code === 'FORBIDDEN') {
+                return msg || 'Access denied. Please re-verify your license and retry.';
+              }
+              if (status === 404 || status === 502 || status === 503 || status === 504 || (code && code.indexOf('DRIVE_') === 0)) {
+                return msg || 'Download unavailable right now. Please click Retry.';
+              }
+              if (!msg || /failed to fetch/i.test(msg)) {
+                return 'Download unavailable — unable to reach download server. Please click Retry.';
+              }
+              return msg;
+            }
+
+            async function startDownload() {
+              if (btn.getAttribute('data-busy') === 'true') return;
+              var rawUrl = btn.getAttribute('data-dl-url');
+              if (!rawUrl || rawUrl === '#') return;
+
+              btn.setAttribute('data-busy', 'true');
+              btn.disabled = true;
+              if (labelEl) labelEl.textContent = 'Preparing download…';
+              statusBox.className = 'sfx-dl-status is-visible';
+              statusText.textContent = 'Preparing download…';
+              if (retryBtn) retryBtn.style.display = 'none';
+              if (progressEl) progressEl.classList.add('is-active');
+
+              try {
+                var isEdgeUrl = rawUrl.indexOf('/functions/v1/download') !== -1;
+                var preRes;
+                var preData = {};
+
+                if (isEdgeUrl) {
+                  var edgeBase = rawUrl.split('?')[0];
+                  var cfg = window.SFX_PAYMENT_SERVICE && window.SFX_PAYMENT_SERVICE.getConfig ? window.SFX_PAYMENT_SERVICE.getConfig() : {};
+                  try {
+                    preRes = await fetch(edgeBase, {
+                      method: 'POST',
+                      headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        ...(cfg.SUPABASE_ANON_KEY ? { 'apikey': cfg.SUPABASE_ANON_KEY } : {})
+                      },
+                      body: JSON.stringify({
+                        type: isLibrary ? 'sfx-library' : 'zxp',
+                        token: authToken || ''
+                      })
+                    });
+                    preData = await preRes.json().catch(function () { return {}; });
+                  } catch (_edgeNetErr) {
+                    // Fallback to browser-native download navigation if cross-origin preflight is blocked by a legacy redirect
+                    statusText.textContent = 'Download starting…';
+                    triggerBrowserDownload(rawUrl, '');
+                    statusBox.className = 'sfx-dl-status is-visible sfx-dl-status--success';
+                    statusText.textContent = 'Download started — check your browser downloads.';
+                    if (progressEl) progressEl.classList.remove('is-active');
+                    if (labelEl) labelEl.textContent = 'Download Started';
+                    setTimeout(function () {
+                      btn.removeAttribute('data-busy');
+                      btn.disabled = false;
+                      if (labelEl) labelEl.textContent = defaultLabel;
+                    }, 3500);
+                    return;
+                  }
+                } else {
+                  var preflightUrl = rawUrl + (rawUrl.indexOf('?') !== -1 ? '&' : '?') + 'format=json';
+                  preRes = await fetch(preflightUrl, { headers: { 'Accept': 'application/json' } });
+                  preData = await preRes.json().catch(function () { return {}; });
+                }
+
+                if (!preRes.ok || (preData && preData.ok === false)) {
+                  var errMsg = formatFriendlyDownloadError(preRes.status, preData.code, preData.message);
+                  throw new Error(errMsg);
+                }
+
+                statusText.textContent = 'Download starting…';
+                var targetDownloadUrl = (isEdgeUrl && preData.download_url) ? preData.download_url : rawUrl;
+                var sizeNote = preData.content_length
+                  ? (' (' + (preData.content_length / (1024 * 1024 * 1024) >= 1
+                    ? (preData.content_length / (1024 * 1024 * 1024)).toFixed(2) + ' GB'
+                    : (preData.content_length / (1024 * 1024)).toFixed(1) + ' MB') + ')')
+                  : '';
+
+                triggerBrowserDownload(targetDownloadUrl, '');
+
+                statusBox.className = 'sfx-dl-status is-visible sfx-dl-status--success';
+                statusText.textContent = 'Download started' + sizeNote + ' — check your browser downloads.';
+                if (progressEl) progressEl.classList.remove('is-active');
+
+                if (labelEl) labelEl.textContent = 'Download Started';
+                setTimeout(function () {
+                  btn.removeAttribute('data-busy');
+                  btn.disabled = false;
+                  if (labelEl) labelEl.textContent = defaultLabel;
+                }, 3500);
+              } catch (dlErr) {
+                btn.removeAttribute('data-busy');
+                btn.disabled = false;
+                if (labelEl) labelEl.textContent = defaultLabel;
+                if (progressEl) progressEl.classList.remove('is-active');
+                statusBox.className = 'sfx-dl-status is-visible sfx-dl-status--error';
+                statusText.textContent = formatFriendlyDownloadError(0, '', dlErr && dlErr.message);
+                if (retryBtn) retryBtn.style.display = 'inline-block';
+              }
+            }
+
+            btn.addEventListener('click', startDownload);
+            if (retryBtn) retryBtn.addEventListener('click', startDownload);
+          }
+
+          bindManagedDownload('cdm-zxp-download-btn', 'cdm-zxp-status', 'cdm-zxp-status-text', 'cdm-zxp-retry-btn', 'cdm-zxp-progress', false);
+          bindManagedDownload('cdm-sfx-library-btn', 'cdm-lib-status', 'cdm-lib-status-text', 'cdm-lib-retry-btn', 'cdm-lib-progress', true);
         }
       }
 

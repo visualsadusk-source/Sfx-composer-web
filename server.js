@@ -24,10 +24,10 @@ if (fs.existsSync(envPath)) {
 
 // Ensure defaults
 if (!process.env.SFX_LIBRARY_DRIVE_URL) {
-  process.env.SFX_LIBRARY_DRIVE_URL = 'https://drive.google.com/file/d/1NBpzJIUwErF6RPNaIOxcoGtWYL50Hw5s/view?usp=sharing';
+  process.env.SFX_LIBRARY_DRIVE_URL = 'https://drive.google.com/file/d/1rF1f3KEKSpri1KoZqP8SCv-Q0-NYxvGD/view?usp=sharing';
 }
 if (!process.env.SFX_LIBRARY_DRIVE_FILE_ID) {
-  process.env.SFX_LIBRARY_DRIVE_FILE_ID = '1NBpzJIUwErF6RPNaIOxcoGtWYL50Hw5s';
+  process.env.SFX_LIBRARY_DRIVE_FILE_ID = '1rF1f3KEKSpri1KoZqP8SCv-Q0-NYxvGD';
 }
 if (!process.env.PRICE_INR) {
   process.env.PRICE_INR = '199';
@@ -93,6 +93,7 @@ const server = http.createServer((req, res) => {
       });
       req.on('end', async () => {
         if (aborted) return;
+        req.rawBody = bodyData;
         try {
           if (bodyData && req.headers['content-type']?.includes('application/json')) {
             req.body = JSON.parse(bodyData);
@@ -192,9 +193,11 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, () => {
   const url = `http://localhost:${PORT}`;
+  const rzpId = process.env.RAZORPAY_KEY_ID || '';
+  const rzpMode = rzpId.startsWith('rzp_live_') ? 'LIVE (configured)' : (rzpId.startsWith('rzp_test_') ? 'TEST (configured)' : 'Not configured');
   console.log(`\n======================================================`);
   console.log(`  SFX Composer Server running at: ${url}`);
-  console.log(`  Razorpay Live Key: ${process.env.RAZORPAY_KEY_ID || 'Not set'}`);
-  console.log(`  API Endpoints Active: /api/create-order, /api/verify-payment, /api/health`);
+  console.log(`  Razorpay Mode: ${rzpMode}`);
+  console.log(`  API Endpoints Active: /api/create-order, /api/verify-payment, /api/payment-webhook, /api/health`);
   console.log(`======================================================\n`);
 });

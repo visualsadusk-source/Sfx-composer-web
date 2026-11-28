@@ -230,8 +230,15 @@ var extendedCatalog = whooshCatalog;
           window.SFX_DRAW_AUTO_EQ();
         }
       }
-      if (toolId === 'audio' && state.activeSound) {
-        loadAudioIntoTools(state.activeSound);
+      if (toolId === 'audio') {
+        if (state.activeSound) {
+          loadAudioIntoTools(state.activeSound);
+        }
+        requestAnimationFrame(function () {
+          if (typeof renderAtWaveform === 'function') {
+            renderAtWaveform();
+          }
+        });
       }
       if (toolId === 'analytics') {
         renderAnalyticsView();
@@ -1007,8 +1014,29 @@ var extendedCatalog = whooshCatalog;
       playBtn.addEventListener('click', function () {
         if (!atState.sound) return;
         state.analyticsData.auditions++;
+        var atTimer = null;
+        var startedAt = performance.now();
+        var durMs = Math.max(400, ((atState.trimEnd || atState.sound.duration || 2.67) - (atState.trimStart || 0)) * 1000);
+        if (atState.isPlaying) {
+          if (engine) engine.stopSample();
+          atState.isPlaying = false;
+          renderAtWaveform(0);
+          playBtn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+          return;
+        }
+        atState.isPlaying = true;
+        function tickAt() {
+          if (!atState.isPlaying) return;
+          var p = Math.min(1, (performance.now() - startedAt) / durMs);
+          renderAtWaveform(p);
+          if (p < 1) atTimer = requestAnimationFrame(tickAt);
+        }
+        atTimer = requestAnimationFrame(tickAt);
         if (engine && engine.playSampleWithFx) {
           engine.playSampleWithFx(atState.sound, atState, function () {
+            atState.isPlaying = false;
+            if (atTimer) cancelAnimationFrame(atTimer);
+            renderAtWaveform(0);
             playBtn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
           });
         }
@@ -1016,9 +1044,22 @@ var extendedCatalog = whooshCatalog;
       });
     }
 
+    var atCanvas = document.getElementById('at-center-waveform');
+    if (atCanvas) {
+      atCanvas.style.cursor = 'pointer';
+      atCanvas.addEventListener('click', function (e) {
+        if (!atState.sound) return;
+        var rect = atCanvas.getBoundingClientRect();
+        var pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / (rect.width || 1)));
+        renderAtWaveform(pct);
+      });
+    }
+
     if (stopBtn) {
       stopBtn.addEventListener('click', function () {
+        atState.isPlaying = false;
         if (engine) engine.stopSample();
+        renderAtWaveform(0);
         if (playBtn) playBtn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
       });
     }
@@ -1352,6 +1393,20 @@ var extendedCatalog = whooshCatalog;
     var step = w / bars;
     var barW = Math.max(1.8, step - 1.6);
     var dur = atState.sound.duration || 2.67;
+
+    var readoutEl = document.getElementById('at-transport-readout');
+    if (readoutEl) {
+      var p = (typeof playProgress === 'number' && !isNaN(playProgress)) ? Math.max(0, Math.min(1, playProgress)) : 0;
+      var curSec = p * dur;
+      var fmt = function (sec) {
+        var m = Math.floor(sec / 60);
+        var s = (sec % 60).toFixed(2);
+        return m + ':' + (parseFloat(s) < 10 ? '0' : '') + s;
+      };
+      var sr = atState.sound.sampleRate || 48000;
+      var ch = atState.sound.channels || 2;
+      readoutEl.textContent = fmt(curSec) + ' / ' + fmt(dur) + ' · ' + sr + ' Hz · ' + ch + ' ch';
+    }
     var gainMult = Math.pow(10, (atState.gainDb || 0) / 20);
     var buf = atState.sound.buffer;
     var chData = buf && buf.numberOfChannels > 0 ? buf.getChannelData(0) : null;
@@ -2107,7 +2162,7 @@ var extendedCatalog = whooshCatalog;
 
     // Beat Canvas Drawing
     function drawBeatSyncCanvas() {
-      var canvas = document.getElementById('bgm-beat-canvas');
+      var canvas = document.getElementById('bgm-beatsync-canvas') || document.getElementById('bgm-beat-canvas');
       if (!canvas) return;
       var ctx = canvas.getContext('2d');
       var w = canvas.width;

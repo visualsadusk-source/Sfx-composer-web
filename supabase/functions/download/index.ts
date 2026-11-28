@@ -148,18 +148,46 @@ Deno.serve(async (req: Request) => {
 
   // 5. Deliver authorized asset
   if (downloadType === 'sfx-library') {
-    const driveUrl = (Deno.env.get('SFX_LIBRARY_DRIVE_URL') || '').trim();
-    if (!driveUrl) {
+    const rawDriveIdOrUrl = (Deno.env.get('SFX_LIBRARY_DRIVE_FILE_ID') || Deno.env.get('SFX_LIBRARY_DRIVE_URL') || '').trim();
+    const extractId = (val: string): string => {
+      if (!val) return '';
+      if (/^[A-Za-z0-9_-]{15,80}$/.test(val)) return val;
+      const d = val.match(/\/d\/([A-Za-z0-9_-]{15,80})/);
+      if (d) return d[1];
+      const q = val.match(/[?&]id=([A-Za-z0-9_-]{15,80})/);
+      return q ? q[1] : '';
+    };
+    const fileId = extractId(rawDriveIdOrUrl);
+    if (!fileId) {
       return json({
         ok: false,
         code: 'LIBRARY_URL_NOT_CONFIGURED',
-        message: 'SFX Library download URL is not configured on the server.'
+        message: 'SFX Library Google Drive file ID is not configured or invalid.'
       }, 503);
     }
-    if (req.method === 'GET') {
-      return Response.redirect(driveUrl, 302);
+
+    const directDriveUrl = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download&confirm=t`;
+    try {
+      const probe = await fetch(directDriveUrl, { method: 'HEAD', redirect: 'follow' });
+      const ct = (probe.headers.get('content-type') || '').toLowerCase();
+      if (probe.status === 404) {
+        return json({ ok: false, code: 'DRIVE_FILE_NOT_FOUND', message: 'The 7GB Master SFX Library archive was not found on storage.' }, 404);
+      }
+      if (probe.status === 403 || probe.status === 401 || (probe.url && probe.url.includes('accounts.google.com'))) {
+        return json({ ok: false, code: 'DRIVE_PERMISSION_DENIED', message: 'Storage permission denied for the library archive.' }, 403);
+      }
+      if (probe.status === 429 || ct.includes('text/html')) {
+        return json({ ok: false, code: 'DRIVE_QUOTA_EXCEEDED', message: 'Google Drive download quota or confirmation wall encountered. Please try again shortly.' }, 503);
+      }
+    } catch (_probeErr) {
+      return json({ ok: false, code: 'DRIVE_UNAVAILABLE', message: 'Could not reach storage provider to prepare download.' }, 502);
     }
-    return json({ ok: true, type: 'sfx-library', download_url: driveUrl });
+
+    const accept = req.headers.get('Accept') || '';
+    if (req.method === 'GET' && !accept.includes('application/json') && url.searchParams.get('format') !== 'json') {
+      return Response.redirect(directDriveUrl, 302);
+    }
+    return json({ ok: true, type: 'sfx-library', download_ready: true, download_url: directDriveUrl });
   }
 
   // Plugin ZXP / ZIP resolved dynamically from Single Latest-Release Resolver

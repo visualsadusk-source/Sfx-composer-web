@@ -13,7 +13,7 @@
 const fs = require('fs');
 const path = require('path');
 const { handleCors, memoryStore, verifySignedDownloadToken } = require('./_shared');
-const { streamSfxLibrary, isDriveStreamingConfigured } = require('./drive-stream');
+const { streamSfxLibrary, isDriveStreamingConfigured, extractDriveFileId, probePublicDriveFile } = require('./drive-stream');
 const { verifyLicenseKey } = require('./library-download');
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://wyjazmiihwjlrkggeeez.supabase.co';
@@ -284,6 +284,30 @@ module.exports = async function handler(req, res) {
 
     const acceptHeader = req.headers['accept'] || '';
     if (acceptHeader.includes('application/json') || url.searchParams.get('format') === 'json') {
+      const configuredId = extractDriveFileId(process.env.SFX_LIBRARY_DRIVE_FILE_ID || process.env.SFX_LIBRARY_DRIVE_URL || '');
+      if (configuredId && !process.env.GOOGLE_SERVICE_ACCOUNT_JSON) {
+        const probe = await probePublicDriveFile(configuredId);
+        if (!probe.ok) {
+          res.statusCode = probe.status || 502;
+          res.setHeader('Content-Type', 'application/json');
+          return res.end(JSON.stringify({
+            ok: false,
+            code: probe.code || 'DRIVE_UNAVAILABLE',
+            message: probe.message || 'Unable to prepare library download.'
+          }));
+        }
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'application/json');
+        return res.end(JSON.stringify({
+          ok: true,
+          has_access: true,
+          verified: true,
+          product: '7GB Master SFX Library',
+          download_ready: true,
+          content_length: probe.contentLength || null,
+          download_url: `/api/download?type=sfx-library&token=${encodeURIComponent(token || licenseKeyParam)}`
+        }));
+      }
       res.statusCode = 200;
       res.setHeader('Content-Type', 'application/json');
       return res.end(JSON.stringify({

@@ -68,14 +68,35 @@ Deno.serve(async (req: Request) => {
 
     const payload = JSON.parse(rawBody);
     const event = payload.event;
-    console.log('Verified Razorpay webhook event:', event);
+    const eventId = (req.headers.get('x-razorpay-event-id') || payload.id || '').toString().trim();
+    console.log('Verified Razorpay webhook event:', event, eventId ? `(event_id=${eventId})` : '');
+
+    const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
+    const supabaseServiceKey = getSupabaseSecretKey();
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    // Deduplicate webhook events using Razorpay event ID
+    if (eventId) {
+      try {
+        const { error: dedupErr } = await supabase
+          .from('webhook_events')
+          .insert({ event_id: eventId, event_type: String(event || 'unknown') });
+        if (dedupErr && dedupErr.code === '23505') {
+          return new Response(JSON.stringify({ status: 'ok', duplicate_ignored: true }), {
+            status: 200,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          });
+        }
+      } catch (_e) {
+        // Proceed with DB-level order idempotency if webhook_events table is not yet migrated
+      }
+    }
 
     if (event === 'payment.captured' || event === 'order.paid') {
       const paymentEntity = payload.payload?.payment?.entity || {};
       const orderId = paymentEntity.order_id || payload.payload?.order?.entity?.id;
       const paymentId = paymentEntity.id;
       const email = paymentEntity.email || paymentEntity.notes?.customer_email;
-      const customerName = paymentEntity.notes?.customer_name || '';
 
       // Verify payment amount = 19900 paise and currency = INR
       const paymentAmount = paymentEntity.amount;
@@ -89,16 +110,11 @@ Deno.serve(async (req: Request) => {
       }
 
       if (orderId && email) {
-        const cleanEmail = email.trim().toLowerCase();
         const rawKey = generateLicenseKey();
         const keyHash = await sha256(rawKey);
         const encryptedKey = await encryptLicenseKey(rawKey);
 
-        const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
-        const supabaseServiceKey = getSupabaseSecretKey();
-        const supabase = createClient(supabaseUrl, supabaseServiceKey);
-
-        const { data: compData, error: compError } = await supabase.rpc('sfx_complete_payment_order', {
+        const { error: compError } = await supabase.rpc('sfx_complete_payment_order', {
           p_provider_order_id: orderId,
           p_provider_payment_id: paymentId,
           p_signature: signature,
@@ -111,6 +127,16 @@ Deno.serve(async (req: Request) => {
         if (compError) {
           console.error('Error in webhook complete order:', compError);
         }
+      }
+    } else if (event === 'payment.failed') {
+      const paymentEntity = payload.payload?.payment?.entity || {};
+      const orderId = paymentEntity.order_id || payload.payload?.order?.entity?.id;
+      if (orderId) {
+        await supabase
+          .from('payment_orders')
+          .update({ payment_status: 'failed' })
+          .eq('provider_order_id', orderId)
+          .eq('payment_status', 'pending');
       }
     }
 

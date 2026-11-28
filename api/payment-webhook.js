@@ -19,9 +19,13 @@ module.exports = async function handler(req, res) {
   const signature = req.headers['x-razorpay-signature'];
   const webhookSecret = (process.env.RAZORPAY_WEBHOOK_SECRET || '').trim();
 
-  // Read raw body
+  // Read raw body (prefer req.rawBody preserved by server.js before JSON parsing)
   let rawBody = '';
-  if (typeof req.body === 'string') {
+  if (typeof req.rawBody === 'string') {
+    rawBody = req.rawBody;
+  } else if (Buffer.isBuffer(req.rawBody)) {
+    rawBody = req.rawBody.toString('utf8');
+  } else if (typeof req.body === 'string') {
     rawBody = req.body;
   } else if (Buffer.isBuffer(req.body)) {
     rawBody = req.body.toString('utf8');
@@ -74,7 +78,18 @@ module.exports = async function handler(req, res) {
   }
 
   const event = eventPayload.event;
-  console.log('Received Razorpay Webhook Event:', event);
+  const eventId = (req.headers['x-razorpay-event-id'] || eventPayload.id || '').toString().trim();
+  console.log('Received Razorpay Webhook Event:', event, eventId ? `(event_id=${eventId})` : '');
+
+  // Deduplicate webhook events by event ID
+  if (eventId && memoryStore.processedWebhookEvents.has(eventId)) {
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'application/json');
+    return res.end(JSON.stringify({ status: 'ok', duplicate_ignored: true }));
+  }
+  if (eventId) {
+    memoryStore.processedWebhookEvents.add(eventId);
+  }
 
   if (event === 'payment.captured' || event === 'order.paid') {
     const paymentEntity = eventPayload.payload?.payment?.entity || {};
@@ -90,7 +105,7 @@ module.exports = async function handler(req, res) {
       return res.end(JSON.stringify({ status: 'ignored', reason: 'Amount mismatch' }));
     }
 
-    if (orderId && !memoryStore.processedPayments.has(paymentId)) {
+    if (orderId && paymentId && !memoryStore.processedPayments.has(paymentId) && !memoryStore.licenses.has(orderId)) {
       const licenseKey = generateLicenseKey();
       memoryStore.processedPayments.add(paymentId);
       memoryStore.licenses.set(orderId, {
@@ -105,6 +120,26 @@ module.exports = async function handler(req, res) {
       });
       console.log(`Webhook successfully fulfilled order ${orderId} -> License generated`);
     }
+  } else if (event === 'payment.failed') {
+    const paymentEntity = eventPayload.payload?.payment?.entity || {};
+    const orderId = paymentEntity.order_id || '';
+    const paymentId = paymentEntity.id || '';
+    const reason = paymentEntity.error_description || paymentEntity.error_reason || 'payment_failed';
+    if (paymentId) {
+      memoryStore.failedPayments.set(paymentId, {
+        order_id: orderId,
+        payment_id: paymentId,
+        reason,
+        failed_at: new Date().toISOString()
+      });
+    }
+    if (orderId && memoryStore.orders.has(orderId)) {
+      const ord = memoryStore.orders.get(orderId);
+      if (ord.status !== 'completed') {
+        ord.status = 'failed';
+      }
+    }
+    console.warn(`Webhook recorded payment.failed for order ${orderId || 'unknown'}`);
   }
 
   res.statusCode = 200;

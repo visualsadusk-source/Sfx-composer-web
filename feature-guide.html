@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SFX Composer — Feature Guide 2.0</title>
+  <link rel="stylesheet" href="css/feature-guide.css" />
+</head>
+<body class="fg-body">
+  <div class="fg-app" id="fg-app">
+    <!-- Header -->
+    <header class="fg-header">
+      <div class="fg-header__left">
+        <span class="fg-brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M4 12h3l2-6 4 12 2-6h5" />
+          </svg>
+        </span>
+        <div class="fg-brand-text">
+          <span class="fg-brand-title">SFX Composer</span>
+          <span class="fg-brand-sub">Feature Guide 2.0</span>
+        </div>
+      </div>
+
+      <div class="fg-header__right">
+        <span class="fg-module-pill" id="fg-module-pill">Main SFX Library</span>
+        <span class="fg-sync-badge" id="fg-sync-badge" title="Live synchronized with SFX Composer">
+          <span class="fg-sync-dot"></span>
+          <span id="fg-sync-label">Synced</span>
+        </span>
+        <div class="fg-win-controls" role="group" aria-label="Window Controls">
+          <button type="button" class="fg-win-btn" id="fg-btn-min" title="Minimize" aria-label="Minimize">─</button>
+          <button type="button" class="fg-win-btn" id="fg-btn-max" title="Maximize / Restore" aria-label="Maximize">□</button>
+          <button type="button" class="fg-win-btn fg-win-btn--close" id="fg-btn-close" title="Close Companion Window" aria-label="Close">✕</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="fg-main" id="fg-main">
+      <div class="fg-content" id="fg-content">
+        <!-- Populated dynamically by js/feature-guide-window.js -->
+      </div>
+    </main>
+
+    <!-- Footer: History, Back, Documentation Search -->
+    <footer class="fg-footer">
+      <div class="fg-footer__nav">
+        <button type="button" class="fg-back-btn" id="fg-btn-back" disabled>
+          ← Back
+        </button>
+        <span class="fg-history-meta" id="fg-history-meta">1 / 1</span>
+      </div>
+      <div class="fg-search-wrap">
+        <input type="search" id="fg-search-input" class="fg-search-input" placeholder="Search documentation & controls..." autocomplete="off" />
+        <div class="fg-search-results" id="fg-search-results" hidden></div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/universal-explain.js" defer></script>
+  <script src="js/feature-guide-window.js" defer></script>
+</body>
+</html>

@@ -474,8 +474,8 @@
         return '<svg viewBox="0 0 240 76">' +
           '<rect x="10" y="16" width="220" height="44" rx="4" fill="#080b12" stroke="#1d2638"/>' +
           '<line x1="10" y1="38" x2="230" y2="38" stroke="#182235" stroke-width="1"/>' +
-          '<path class="sfx-sg-anim-draw" d="M 38 54 Q 78 52 108 24 L 220 24" fill="none" stroke="#38bdf8" stroke-width="2.2"/>' +
-          '<g class="sfx-sg-anim-slide">' +
+          '<path class="fg-anim-draw" d="M 38 54 Q 78 52 108 24 L 220 24" fill="none" stroke="#38bdf8" stroke-width="2.2"/>' +
+          '<g class="fg-anim-slide">' +
             '<line x1="38" y1="12" x2="38" y2="64" stroke="#0a84ff" stroke-width="2"/>' +
             '<circle cx="38" cy="14" r="3.5" fill="#7ec8ff"/>' +
           '</g>' +
@@ -485,8 +485,8 @@
       case 'music-end':
         return '<svg viewBox="0 0 240 76">' +
           '<rect x="10" y="16" width="220" height="44" rx="4" fill="#080b12" stroke="#1d2638"/>' +
-          '<path class="sfx-sg-anim-draw" d="M 20 24 L 132 24 Q 168 52 202 54" fill="none" stroke="#38bdf8" stroke-width="2.2"/>' +
-          '<g class="sfx-sg-anim-slide">' +
+          '<path class="fg-anim-draw" d="M 20 24 L 132 24 Q 168 52 202 54" fill="none" stroke="#38bdf8" stroke-width="2.2"/>' +
+          '<g class="fg-anim-slide">' +
             '<line x1="202" y1="12" x2="202" y2="64" stroke="#0a84ff" stroke-width="2"/>' +
             '<circle cx="202" cy="14" r="3.5" fill="#7ec8ff"/>' +
           '</g>' +
@@ -495,19 +495,19 @@
 
       case 'beat-sync':
         return '<svg viewBox="0 0 240 76">' +
-          '<rect x="10" y="16" width="220" height="44" rx="4" fill="#080b12" stroke="#1d2638"/>' +
-          '<rect class="sfx-sg-anim-beat" x="42" y="22" width="4" height="32" rx="2" fill="#0a84ff" style="animation-delay:0s"/>' +
-          '<rect class="sfx-sg-anim-beat" x="86" y="26" width="4" height="24" rx="2" fill="#38bdf8" style="animation-delay:0.25s"/>' +
-          '<rect class="sfx-sg-anim-beat" x="130" y="20" width="4" height="36" rx="2" fill="#0a84ff" style="animation-delay:0.5s"/>' +
-          '<rect class="sfx-sg-anim-beat" x="174" y="26" width="4" height="24" rx="2" fill="#38bdf8" style="animation-delay:0.75s"/>' +
-          '<line class="sfx-sg-anim-sweep" x1="28" y1="14" x2="28" y2="62" stroke="#7ec8ff" stroke-width="1.5"/>' +
+          '<rect x="10" y="14" width="220" height="48" rx="4" fill="#080b12" stroke="#1d2638"/>' +
+          '<line x1="54" y1="14" x2="54" y2="62" stroke="#25324a" stroke-dasharray="3 2"/>' +
+          '<line x1="98" y1="14" x2="98" y2="62" stroke="#0a84ff" stroke-width="1.5"/>' +
+          '<line x1="142" y1="14" x2="142" y2="62" stroke="#25324a" stroke-dasharray="3 2"/>' +
+          '<line x1="186" y1="14" x2="186" y2="62" stroke="#0a84ff" stroke-width="1.5"/>' +
+          '<rect class="fg-anim-slide" x="98" y="34" width="44" height="14" rx="3" fill="rgba(10,132,255,0.28)" stroke="#0a84ff"/>' +
         '</svg>';
 
       case 'fade':
       case 'bgm-params':
         return '<svg viewBox="0 0 240 76">' +
           '<rect x="10" y="14" width="220" height="48" rx="4" fill="#080b12" stroke="#1d2638"/>' +
-          '<path class="sfx-sg-anim-draw" d="M 20 56 C 55 56, 65 22, 105 22 L 155 22 C 185 22, 195 56, 220 56" fill="none" stroke="#0a84ff" stroke-width="2.4"/>' +
+          '<path class="fg-anim-draw" d="M 20 56 C 55 56, 65 22, 105 22 L 155 22 C 185 22, 195 56, 220 56" fill="none" stroke="#0a84ff" stroke-width="2.4"/>' +
           '<circle cx="105" cy="22" r="3.5" fill="#7ec8ff"/>' +
           '<circle cx="155" cy="22" r="3.5" fill="#7ec8ff"/>' +
         '</svg>';
@@ -525,15 +525,15 @@
           '<rect x="138" y="22" width="4" height="32" rx="1.5" fill="#0a84ff"/>' +
           '<rect x="154" y="26" width="4" height="24" rx="1.5" fill="#38bdf8"/>' +
           '<rect x="190" y="28" width="4" height="20" rx="1.5" fill="#334155"/>' +
-          '<line class="sfx-sg-anim-trim-l" x1="56" y1="12" x2="56" y2="64" stroke="#7ec8ff" stroke-width="2"/>' +
-          '<line class="sfx-sg-anim-trim-r" x1="184" y1="12" x2="184" y2="64" stroke="#7ec8ff" stroke-width="2"/>' +
+          '<line class="fg-anim-trim-l" x1="64" y1="12" x2="64" y2="64" stroke="#7ec8ff" stroke-width="2"/>' +
+          '<line class="fg-anim-trim-r" x1="176" y1="12" x2="176" y2="64" stroke="#7ec8ff" stroke-width="2"/>' +
         '</svg>';
 
       case 'timeline-import':
         return '<svg viewBox="0 0 240 76">' +
           '<rect x="12" y="42" width="216" height="22" rx="4" fill="#080b12" stroke="#1d2638"/>' +
           '<text x="18" y="56" fill="#64748b" font-size="8.5" font-family="monospace">A1</text>' +
-          '<g class="sfx-sg-anim-slide">' +
+          '<g class="fg-anim-slide">' +
             '<rect x="48" y="45" width="96" height="16" rx="3" fill="#0a84ff"/>' +
             '<text x="64" y="56" fill="#ffffff" font-size="8" font-family="sans-serif">SFX CLIP</text>' +
           '</g>' +
@@ -543,7 +543,7 @@
       case 'analytics':
         return '<svg viewBox="0 0 240 76">' +
           '<rect x="10" y="12" width="220" height="52" rx="4" fill="#080b12" stroke="#1d2638"/>' +
-          '<polyline class="sfx-sg-anim-draw" points="22,52 62,48 102,42 142,24 182,36 216,20" fill="none" stroke="#0a84ff" stroke-width="2.4"/>' +
+          '<polyline class="fg-anim-draw" points="22,52 62,48 102,42 142,24 182,36 216,20" fill="none" stroke="#0a84ff" stroke-width="2.4"/>' +
           '<circle cx="142" cy="24" r="3.5" fill="#7ec8ff"/>' +
           '<circle cx="216" cy="20" r="3.5" fill="#38bdf8"/>' +
         '</svg>';
@@ -555,15 +555,15 @@
           '<rect x="22" y="18" width="148" height="12" rx="3" fill="#121622" stroke="#232a3b"/>' +
           '<rect x="176" y="18" width="40" height="12" rx="3" fill="#0a84ff"/>' +
           '<rect x="22" y="38" width="194" height="8" rx="3" fill="#141926"/>' +
-          '<rect class="sfx-sg-anim-sweep" x="22" y="50" width="38" height="6" rx="3" fill="#38bdf8"/>' +
+          '<rect class="fg-anim-progress" x="22" y="50" width="194" height="6" rx="3" fill="#38bdf8"/>' +
         '</svg>';
 
       case 'ai-sfx':
       case 'scene-ai':
         return '<svg viewBox="0 0 240 76">' +
           '<rect x="14" y="12" width="212" height="16" rx="4" fill="#101522" stroke="#0a84ff"/>' +
-          '<rect class="sfx-sg-anim-beat" x="22" y="34" width="196" height="12" rx="3" fill="#0b101b" stroke="#1e293b"/>' +
-          '<rect class="sfx-sg-anim-beat" x="22" y="50" width="196" height="12" rx="3" fill="#0b101b" stroke="#1e293b" style="animation-delay:0.3s"/>' +
+          '<rect class="fg-anim-search" x="22" y="34" width="196" height="12" rx="3" fill="#0b101b" stroke="#1e293b" style="animation-delay:60ms"/>' +
+          '<rect class="fg-anim-search" x="22" y="50" width="196" height="12" rx="3" fill="#0b101b" stroke="#1e293b" style="animation-delay:140ms"/>' +
           '<rect x="174" y="36" width="38" height="8" rx="2" fill="#0a84ff"/>' +
           '<rect x="174" y="52" width="38" height="8" rx="2" fill="#0a84ff"/>' +
         '</svg>';
@@ -574,22 +574,15 @@
           '<rect x="66" y="12" width="46" height="14" rx="3" fill="#0a84ff"/>' +
           '<rect x="118" y="12" width="50" height="14" rx="3" fill="#111520" stroke="#232838"/>' +
           '<rect x="174" y="12" width="52" height="14" rx="3" fill="#111520" stroke="#232838"/>' +
-          '<rect class="sfx-sg-anim-bar" x="32" y="34" width="8" height="28" rx="3" fill="#38bdf8"/>' +
-          '<rect class="sfx-sg-anim-bar" x="56" y="38" width="8" height="24" rx="3" fill="#0a84ff" style="animation-delay:0.2s"/>' +
-          '<rect class="sfx-sg-anim-bar" x="80" y="32" width="8" height="30" rx="3" fill="#7ec8ff" style="animation-delay:0.4s"/>' +
-          '<rect class="sfx-sg-anim-bar" x="104" y="40" width="8" height="22" rx="3" fill="#0a84ff" style="animation-delay:0.6s"/>' +
-          '<line x1="132" y1="42" x2="220" y2="42" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>' +
-          '<circle cx="176" cy="42" r="4" fill="#0a84ff"/>' +
-          '<line x1="132" y1="56" x2="220" y2="56" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>' +
-          '<circle cx="194" cy="56" r="4" fill="#38bdf8"/>' +
+          '<path class="fg-anim-draw" d="M 24 54 Q 60 28 96 44 T 168 38 T 220 46" fill="none" stroke="#38bdf8" stroke-width="2.2"/>' +
         '</svg>';
 
       case 'search':
         return '<svg viewBox="0 0 240 76">' +
           '<rect x="18" y="14" width="204" height="18" rx="4" fill="#0d111a" stroke="#0a84ff"/>' +
           '<circle cx="30" cy="23" r="4" fill="none" stroke="#7ec8ff" stroke-width="1.5"/>' +
-          '<rect x="18" y="38" width="204" height="10" rx="3" fill="#101828"/>' +
-          '<rect class="sfx-sg-anim-beat" x="18" y="52" width="160" height="10" rx="3" fill="#0d1422"/>' +
+          '<rect class="fg-anim-search" x="18" y="38" width="204" height="10" rx="3" fill="#101828"/>' +
+          '<rect class="fg-anim-search" x="18" y="52" width="160" height="10" rx="3" fill="#0d1422" style="animation-delay:80ms"/>' +
         '</svg>';
 
       case 'favorites':
@@ -597,13 +590,13 @@
       case 'settings':
         return '<svg viewBox="0 0 240 76">' +
           '<rect x="14" y="14" width="66" height="48" rx="4" fill="#080b12" stroke="#1d2638"/>' +
-          '<rect x="20" y="22" width="54" height="10" rx="2" fill="rgba(10,132,255,0.22)" stroke="#0a84ff"/>' +
-          '<rect x="20" y="36" width="54" height="8" rx="2" fill="#131824"/>' +
+          '<rect class="fg-anim-expand" x="20" y="22" width="54" height="10" rx="2" fill="rgba(10,132,255,0.22)" stroke="#0a84ff"/>' +
+          '<rect class="fg-anim-expand" x="20" y="36" width="54" height="8" rx="2" fill="#131824" style="animation-delay:70ms"/>' +
           '<rect x="90" y="14" width="136" height="48" rx="4" fill="#080b12" stroke="#1d2638"/>' +
-          '<circle class="sfx-sg-anim-beat" cx="112" cy="38" r="7" fill="#0a84ff"/>' +
+          '<circle cx="112" cy="38" r="7" fill="#0a84ff"/>' +
           '<circle cx="136" cy="38" r="7" fill="#a855f7"/>' +
           '<circle cx="160" cy="38" r="7" fill="#38bdf8"/>' +
-          '<circle cx="184" cy="38" r="7" fill="#22c55e"/>' +
+          '<circle cx="184" cy="38" r="7" fill="#10b981"/>' +
         '</svg>';
 
       case 'neutral':
@@ -618,22 +611,29 @@
       default:
         return '<svg viewBox="0 0 240 76">' +
           '<rect x="10" y="14" width="220" height="48" rx="4" fill="#080b12" stroke="#1d2638"/>' +
-          '<rect class="sfx-sg-anim-bar" x="30" y="30" width="4" height="16" rx="2" fill="#38bdf8"/>' +
-          '<rect class="sfx-sg-anim-bar" x="44" y="24" width="4" height="28" rx="2" fill="#0a84ff" style="animation-delay:0.15s"/>' +
-          '<rect class="sfx-sg-anim-bar" x="58" y="20" width="4" height="36" rx="2" fill="#7ec8ff" style="animation-delay:0.3s"/>' +
-          '<rect class="sfx-sg-anim-bar" x="72" y="26" width="4" height="24" rx="2" fill="#0a84ff" style="animation-delay:0.45s"/>' +
-          '<rect class="sfx-sg-anim-bar" x="86" y="18" width="4" height="40" rx="2" fill="#38bdf8" style="animation-delay:0.6s"/>' +
-          '<rect class="sfx-sg-anim-bar" x="100" y="24" width="4" height="28" rx="2" fill="#0a84ff" style="animation-delay:0.75s"/>' +
-          '<rect class="sfx-sg-anim-bar" x="114" y="28" width="4" height="20" rx="2" fill="#38bdf8" style="animation-delay:0.2s"/>' +
-          '<rect class="sfx-sg-anim-bar" x="128" y="22" width="4" height="32" rx="2" fill="#7ec8ff" style="animation-delay:0.35s"/>' +
-          '<rect class="sfx-sg-anim-bar" x="142" y="28" width="4" height="20" rx="2" fill="#0a84ff" style="animation-delay:0.5s"/>' +
-          '<rect class="sfx-sg-anim-bar" x="156" y="24" width="4" height="28" rx="2" fill="#38bdf8" style="animation-delay:0.65s"/>' +
-          '<rect class="sfx-sg-anim-bar" x="170" y="30" width="4" height="16" rx="2" fill="#0a84ff" style="animation-delay:0.4s"/>' +
-          '<rect class="sfx-sg-anim-bar" x="184" y="32" width="4" height="12" rx="2" fill="#38bdf8" style="animation-delay:0.1s"/>' +
-          '<line class="sfx-sg-anim-sweep" x1="24" y1="14" x2="24" y2="62" stroke="#7ec8ff" stroke-width="1.5"/>' +
+          '<rect x="30" y="30" width="4" height="16" rx="2" fill="#38bdf8"/>' +
+          '<rect x="44" y="24" width="4" height="28" rx="2" fill="#0a84ff"/>' +
+          '<rect x="58" y="20" width="4" height="36" rx="2" fill="#7ec8ff"/>' +
+          '<rect x="72" y="26" width="4" height="24" rx="2" fill="#0a84ff"/>' +
+          '<rect x="86" y="18" width="4" height="40" rx="2" fill="#38bdf8"/>' +
+          '<rect x="100" y="24" width="4" height="28" rx="2" fill="#0a84ff"/>' +
+          '<rect x="114" y="28" width="4" height="20" rx="2" fill="#38bdf8"/>' +
+          '<rect x="128" y="22" width="4" height="32" rx="2" fill="#7ec8ff"/>' +
+          '<rect x="142" y="28" width="4" height="20" rx="2" fill="#0a84ff"/>' +
+          '<rect x="156" y="24" width="4" height="28" rx="2" fill="#38bdf8"/>' +
+          '<rect x="170" y="30" width="4" height="16" rx="2" fill="#0a84ff"/>' +
+          '<rect x="184" y="32" width="4" height="12" rx="2" fill="#38bdf8"/>' +
+          '<line class="fg-anim-playhead" x1="24" y1="14" x2="24" y2="62" stroke="#7ec8ff" stroke-width="1.8"/>' +
         '</svg>';
     }
   }
+
+  window.SFX_FEATURE_GUIDE_CATALOG = {
+    RULES: RULES,
+    DEFAULT_ITEM: DEFAULT_ITEM,
+    NEUTRAL_UNKNOWN: NEUTRAL_UNKNOWN,
+    renderVisualSvg: renderVisualSvg
+  };
 
   function resolveRule(target) {
     if (!target || !target.closest) return NEUTRAL_UNKNOWN;
@@ -645,88 +645,155 @@
     return NEUTRAL_UNKNOWN;
   }
 
-  function renderContent(item) {
-    if (!contentWrap) return;
-    var stepsHtml = (item.how || []).map(function (step) {
-      return '<li>' + escapeHtml(step) + '</li>';
-    }).join('');
-
-    contentWrap.classList.remove('is-updating');
-    void contentWrap.offsetWidth;
-    contentWrap.innerHTML =
-      '<div>' +
-        '<span class="sfx-side-guide__category">' + escapeHtml(item.category) + '</span>' +
-        '<h4 class="sfx-side-guide__title">' + escapeHtml(item.name) + '</h4>' +
-      '</div>' +
-      '<div class="sfx-sg-visual" aria-hidden="true">' + renderVisualSvg(item.anim) + '</div>' +
-      '<div class="sfx-side-guide__sections">' +
-        '<div class="sfx-side-guide__sec">' +
-          '<div class="sfx-side-guide__sec-label">WHAT</div>' +
-          '<p class="sfx-side-guide__sec-text">' + escapeHtml(item.what) + '</p>' +
-        '</div>' +
-        '<div class="sfx-side-guide__sec">' +
-          '<div class="sfx-side-guide__sec-label">WHY</div>' +
-          '<p class="sfx-side-guide__sec-text">' + escapeHtml(item.why) + '</p>' +
-        '</div>' +
-        '<div class="sfx-side-guide__sec">' +
-          '<div class="sfx-side-guide__sec-label">HOW</div>' +
-          '<ol class="sfx-side-guide__steps">' + stepsHtml + '</ol>' +
-        '</div>' +
-      '</div>';
-    contentWrap.classList.add('is-updating');
+  function getActiveModuleLabel() {
+    var activeBtn = document.querySelector('#sfx-header-menu .sfx-hm__btn.is-active');
+    if (activeBtn) {
+      var t = activeBtn.getAttribute('data-tool');
+      var map = {
+        browser: 'Browser',
+        ai: 'AI SFX',
+        bgm: 'BGM Flow',
+        analytics: 'Analytics',
+        scene: 'Scene AI',
+        audio: 'Audio Tools'
+      };
+      return map[t] || 'Main SFX Library';
+    }
+    return 'Main SFX Library';
   }
 
-  function toggleCollapse(forceCollapsed) {
-    if (!panel) return;
-    var collapsed = typeof forceCollapsed === 'boolean' ? forceCollapsed : !panel.classList.contains('is-collapsed');
-    panel.classList.toggle('is-collapsed', collapsed);
-    var btn = panel.querySelector('.sfx-side-guide__toggle');
-    if (btn) {
-      btn.textContent = collapsed ? '‹' : '✕';
-      btn.setAttribute('aria-label', collapsed ? 'Open Guide' : 'Minimize Guide');
-      btn.setAttribute('title', collapsed ? 'Reopen Interactive Guide' : 'Minimize Guide');
+  var guideWin = null;
+  var bc = typeof BroadcastChannel === 'function' ? new BroadcastChannel('sfx_feature_guide_v2') : null;
+  var lastSelectedItem = DEFAULT_ITEM;
+  var lastModuleName = 'Main SFX Library';
+  var launcherBtn = null;
+  var fallbackBox = null;
+  var fallbackIframe = null;
+
+  function broadcastSelection(item, moduleName) {
+    lastSelectedItem = item || DEFAULT_ITEM;
+    lastModuleName = moduleName || getActiveModuleLabel();
+    var msg = {
+      type: 'SFX_GUIDE_SELECT',
+      item: lastSelectedItem,
+      moduleName: lastModuleName,
+      timestamp: Date.now()
+    };
+    if (bc) {
+      try { bc.postMessage(msg); } catch (_e) {}
+    }
+    if (guideWin && !guideWin.closed) {
+      try { guideWin.postMessage(msg, window.location.origin); } catch (_e) {}
+    }
+    if (fallbackIframe && fallbackIframe.contentWindow) {
+      try { fallbackIframe.contentWindow.postMessage(msg, window.location.origin); } catch (_e) {}
     }
   }
 
-  function init() {
-    var viewport = document.querySelector('#live-plugin-demo .sfx-plugin-viewport');
-    var shell = document.querySelector('#live-plugin-demo .sfx-shell');
-    if (!viewport || !shell || document.getElementById('sfx-side-guide')) return;
-
-    panel = document.createElement('aside');
-    panel.id = 'sfx-side-guide';
-    panel.className = 'sfx-side-guide';
-    panel.setAttribute('aria-label', 'Interactive Feature Guide');
-
-    panel.innerHTML =
-      '<div class="sfx-side-guide__header">' +
-        '<div class="sfx-side-guide__brand">' +
-          '<span class="sfx-side-guide__dot"></span>' +
-          '<span class="sfx-side-guide__brand-label">Feature Guide</span>' +
+  function openFallbackModeless() {
+    if (!fallbackBox) {
+      fallbackBox = document.createElement('div');
+      fallbackBox.id = 'sfx-fg-fallback';
+      fallbackBox.className = 'sfx-fg-fallback';
+      fallbackBox.innerHTML =
+        '<div class="sfx-fg-fallback__bar">' +
+          '<span class="sfx-fg-fallback__title">SFX Composer — Feature Guide 2.0</span>' +
+          '<div style="display:flex;gap:4px;">' +
+            '<button type="button" class="fg-win-btn" id="fg-fb-min" title="Minimize">─</button>' +
+            '<button type="button" class="fg-win-btn" id="fg-fb-max" title="Maximize">□</button>' +
+            '<button type="button" class="fg-win-btn fg-win-btn--close" id="fg-fb-close" title="Close">✕</button>' +
+          '</div>' +
         '</div>' +
-        '<button type="button" class="sfx-side-guide__toggle" aria-label="Minimize Guide" title="Minimize Guide">✕</button>' +
-        '<span class="sfx-side-guide__reopen-rail">Open Guide</span>' +
-      '</div>' +
-      '<div class="sfx-side-guide__body">' +
-        '<div class="sfx-side-guide__content" id="sfx-side-guide-content"></div>' +
-      '</div>' +
-      '<div class="sfx-side-guide__footer">Click any control in the workspace to inspect it.</div>';
+        '<iframe class="sfx-fg-fallback__iframe" src="feature-guide.html" title="Feature Guide 2.0"></iframe>';
+      document.body.appendChild(fallbackBox);
+      fallbackIframe = fallbackBox.querySelector('iframe');
+      fallbackIframe.addEventListener('load', function () {
+        broadcastSelection(lastSelectedItem, lastModuleName);
+      });
+      document.getElementById('fg-fb-min').addEventListener('click', function () {
+        fallbackBox.classList.toggle('is-minimized');
+      });
+      document.getElementById('fg-fb-max').addEventListener('click', function () {
+        fallbackBox.classList.remove('is-minimized');
+        fallbackBox.classList.toggle('is-maximized');
+      });
+      document.getElementById('fg-fb-close').addEventListener('click', function () {
+        fallbackBox.hidden = true;
+        if (launcherBtn) launcherBtn.classList.remove('is-open');
+      });
+    }
+    fallbackBox.hidden = false;
+    if (launcherBtn) launcherBtn.classList.add('is-open');
+    broadcastSelection(lastSelectedItem, lastModuleName);
+  }
 
-    viewport.appendChild(panel);
-    contentWrap = document.getElementById('sfx-side-guide-content');
+  function openCompanionWindow() {
+    if (guideWin && !guideWin.closed) {
+      try { guideWin.focus(); } catch (_e) {}
+      if (launcherBtn) launcherBtn.classList.add('is-open');
+      broadcastSelection(lastSelectedItem, lastModuleName);
+      return;
+    }
 
-    var toggleBtn = panel.querySelector('.sfx-side-guide__toggle');
-    var rail = panel.querySelector('.sfx-side-guide__reopen-rail');
-    if (toggleBtn) toggleBtn.addEventListener('click', function () { toggleCollapse(); });
-    if (rail) rail.addEventListener('click', function () { toggleCollapse(false); });
+    var features = 'width=440,height=720,resizable=yes,scrollbars=yes';
+    var win = null;
+    try {
+      win = window.open('feature-guide.html', 'sfx_feature_guide', features);
+    } catch (_e) {
+      win = null;
+    }
 
-    renderContent(DEFAULT_ITEM);
+    if (win && !win.closed) {
+      guideWin = win;
+      if (fallbackBox) fallbackBox.hidden = true;
+      if (launcherBtn) launcherBtn.classList.add('is-open');
+      setTimeout(function () { broadcastSelection(lastSelectedItem, lastModuleName); }, 250);
+    } else {
+      openFallbackModeless();
+    }
+  }
+
+  function handleReadyPing() {
+    broadcastSelection(lastSelectedItem, lastModuleName);
+  }
+
+  if (bc) {
+    bc.addEventListener('message', function (e) {
+      if (e.data && e.data.type === 'SFX_GUIDE_READY') handleReadyPing();
+    });
+  }
+  window.addEventListener('message', function (e) {
+    if (e.origin !== window.location.origin) return;
+    if (e.data && e.data.type === 'SFX_GUIDE_READY') handleReadyPing();
+  });
+
+  function init() {
+    var shell = document.querySelector('#live-plugin-demo .sfx-shell');
+    if (!shell) return;
+
+    if (!document.getElementById('sfx-fg-launcher-btn')) {
+      var headerRight = shell.querySelector('.sfx-shell__header-right') || shell.querySelector('.sfx-header__right') || shell.querySelector('#sfx-header-menu');
+      if (headerRight) {
+        launcherBtn = document.createElement('button');
+        launcherBtn.type = 'button';
+        launcherBtn.id = 'sfx-fg-launcher-btn';
+        launcherBtn.className = 'sfx-fg-launcher';
+        launcherBtn.setAttribute('title', 'Open Feature Guide 2.0 in an independent companion window');
+        launcherBtn.innerHTML = '<span class="sfx-fg-launcher__dot"></span><span>Feature Guide</span>';
+        launcherBtn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          openCompanionWindow();
+        });
+        headerRight.appendChild(launcherBtn);
+      }
+    }
 
     if (boundShell !== shell) {
       boundShell = shell;
       shell.addEventListener('click', function (e) {
+        if (e.target && e.target.closest && e.target.closest('#sfx-fg-launcher-btn')) return;
         var item = resolveRule(e.target);
-        renderContent(item);
+        broadcastSelection(item, getActiveModuleLabel());
       }, true);
     }
   }

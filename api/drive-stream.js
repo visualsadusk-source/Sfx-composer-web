@@ -305,7 +305,67 @@ const METADATA_TTL = 10 * 60 * 1000; // 10 minutes
 
 // ─── Main Export ─────────────────────────────────────────────────────────────
 
-const DEFAULT_SFX_LIBRARY_FILE_ID = '1NBpzJIUwErF6RPNaIOxcoGtWYL50Hw5s';
+const DEFAULT_SFX_LIBRARY_FILE_ID = '1rF1f3KEKSpri1KoZqP8SCv-Q0-NYxvGD';
+
+function extractDriveFileId(input) {
+  const raw = String(input || '').trim();
+  if (!raw) return '';
+  if (/^[A-Za-z0-9_-]{15,80}$/.test(raw)) return raw;
+  const dMatch = raw.match(/\/d\/([A-Za-z0-9_-]{15,80})/);
+  if (dMatch) return dMatch[1];
+  const idMatch = raw.match(/[?&]id=([A-Za-z0-9_-]{15,80})/);
+  if (idMatch) return idMatch[1];
+  return '';
+}
+
+function probePublicDriveFile(fileId, redirectUrl, depth) {
+  const cleanId = extractDriveFileId(fileId);
+  if (!cleanId) {
+    return Promise.resolve({ ok: false, status: 400, code: 'INVALID_DRIVE_FILE_ID', message: 'Invalid Google Drive file ID configuration.' });
+  }
+  const hop = depth || 0;
+  if (hop > 5) {
+    return Promise.resolve({ ok: false, status: 502, code: 'DRIVE_REDIRECT_LOOP', message: 'Too many redirects from storage provider.' });
+  }
+  const targetUrl = redirectUrl || `https://drive.usercontent.google.com/download?id=${encodeURIComponent(cleanId)}&export=download&confirm=t`;
+  return new Promise((resolve) => {
+    const req = https.request(targetUrl, { method: 'HEAD' }, (res) => {
+      res.resume();
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+        const nextUrl = new URL(res.headers.location, targetUrl).toString();
+        if (nextUrl.includes('accounts.google.com')) {
+          return resolve({ ok: false, status: 403, code: 'DRIVE_PERMISSION_DENIED', message: 'Storage file requires authentication or permission.' });
+        }
+        return probePublicDriveFile(cleanId, nextUrl, hop + 1).then(resolve);
+      }
+      const ct = (res.headers['content-type'] || '').toLowerCase();
+      if (res.statusCode === 404) {
+        return resolve({ ok: false, status: 404, code: 'DRIVE_FILE_NOT_FOUND', message: 'The 7GB Master SFX Library archive was not found on storage.' });
+      }
+      if (res.statusCode === 403 || res.statusCode === 401) {
+        return resolve({ ok: false, status: 403, code: 'DRIVE_PERMISSION_DENIED', message: 'Storage permission denied for the library archive.' });
+      }
+      if (res.statusCode === 429) {
+        return resolve({ ok: false, status: 429, code: 'DRIVE_QUOTA_EXCEEDED', message: 'Google Drive download quota exceeded. Please try again later.' });
+      }
+      if ((res.statusCode === 200 || res.statusCode === 206) && !ct.includes('text/html')) {
+        return resolve({
+          ok: true,
+          status: res.statusCode,
+          contentLength: parseInt(res.headers['content-length'] || '0', 10) || null,
+          contentType: ct
+        });
+      }
+      return resolve({ ok: false, status: 502, code: 'DRIVE_CONFIRMATION_OR_QUOTA', message: 'Storage provider did not return a direct archive stream.' });
+    });
+    req.on('error', (err) => resolve({ ok: false, status: 502, code: 'DRIVE_UNAVAILABLE', message: err.message || 'Storage provider unreachable.' }));
+    req.setTimeout(10000, () => {
+      req.destroy();
+      resolve({ ok: false, status: 504, code: 'DRIVE_TIMEOUT', message: 'Storage check timed out.' });
+    });
+    req.end();
+  });
+}
 
 /**
  * Stream a shared Google Drive file via drive.usercontent.google.com with
@@ -339,16 +399,38 @@ function streamPublicDriveToResponse(fileId, req, res, redirectUrl, depth) {
       const contentType = (driveRes.headers['content-type'] || '').toLowerCase();
       if ((driveRes.statusCode !== 200 && driveRes.statusCode !== 206) || contentType.includes('text/html')) {
         let errBody = '';
-        driveRes.on('data', (c) => { if (errBody.length < 1024) errBody += c; });
+        driveRes.on('data', (c) => { if (errBody.length < 4096) errBody += c; });
         driveRes.on('end', () => {
+          // Follow Google Drive confirmation form if present
+          const confirmMatch = errBody.match(/name="confirm"\s+value="([^"]+)"/i);
+          const uuidMatch = errBody.match(/name="uuid"\s+value="([^"]+)"/i);
+          if (contentType.includes('text/html') && confirmMatch && hop < 3) {
+            const nextUrl = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download&confirm=${encodeURIComponent(confirmMatch[1])}` +
+              (uuidMatch ? `&uuid=${encodeURIComponent(uuidMatch[1])}` : '');
+            return streamPublicDriveToResponse(fileId, req, res, nextUrl, hop + 1).then(resolve);
+          }
+
           console.error(`Drive direct stream error (${driveRes.statusCode}, ${contentType}):`, errBody.substring(0, 300));
+          let outStatus = 502;
+          let outCode = 'DRIVE_ERROR';
+          let outMsg = 'Unable to stream the Master SFX Library archive from storage. Please try again.';
+          if (driveRes.statusCode === 404) {
+            outStatus = 404;
+            outCode = 'DRIVE_FILE_NOT_FOUND';
+            outMsg = 'The 7GB Master SFX Library archive could not be found on storage.';
+          } else if (driveRes.statusCode === 403 || driveRes.statusCode === 401) {
+            outStatus = 403;
+            outCode = 'DRIVE_PERMISSION_DENIED';
+            outMsg = 'Storage access permission denied for the library archive.';
+          } else if (driveRes.statusCode === 429 || /quota|too many users/i.test(errBody)) {
+            outStatus = 429;
+            outCode = 'DRIVE_QUOTA_EXCEEDED';
+            outMsg = 'Google Drive download quota temporarily exceeded. Please wait and retry.';
+          }
+
           if (!res.headersSent) {
-            res.writeHead(502, { 'Content-Type': 'application/json' });
-            res.end(JSON.stringify({
-              ok: false,
-              code: 'DRIVE_ERROR',
-              message: 'Unable to stream the Master SFX Library archive from storage. Please try again.'
-            }));
+            res.writeHead(outStatus, { 'Content-Type': 'application/json' });
+            res.end(JSON.stringify({ ok: false, code: outCode, message: outMsg }));
           }
           resolve();
         });
@@ -422,8 +504,16 @@ function streamPublicDriveToResponse(fileId, req, res, redirectUrl, depth) {
  * @returns {Promise<void>}
  */
 async function streamSfxLibrary(req, res) {
-  // 1. Load credentials from environment
-  const fileId = process.env.SFX_LIBRARY_DRIVE_FILE_ID || DEFAULT_SFX_LIBRARY_FILE_ID;
+  // 1. Load and validate Drive File ID from environment
+  const fileId = extractDriveFileId(process.env.SFX_LIBRARY_DRIVE_FILE_ID || process.env.SFX_LIBRARY_DRIVE_URL || DEFAULT_SFX_LIBRARY_FILE_ID);
+  if (!fileId) {
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({
+      ok: false,
+      code: 'INVALID_DRIVE_FILE_ID',
+      message: 'Google Drive file ID is missing or invalid.'
+    }));
+  }
   const saJsonStr = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
 
   if (!saJsonStr) {
@@ -487,12 +577,14 @@ async function streamSfxLibrary(req, res) {
  * Returns true if both env vars are set.
  */
 function isDriveStreamingConfigured() {
-  return !!(process.env.SFX_LIBRARY_DRIVE_FILE_ID || DEFAULT_SFX_LIBRARY_FILE_ID);
+  return !!extractDriveFileId(process.env.SFX_LIBRARY_DRIVE_FILE_ID || process.env.SFX_LIBRARY_DRIVE_URL || DEFAULT_SFX_LIBRARY_FILE_ID);
 }
 
 module.exports = {
   streamSfxLibrary,
   isDriveStreamingConfigured,
+  extractDriveFileId,
+  probePublicDriveFile,
   getAccessToken,
   getFileMetadata
 };

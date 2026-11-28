@@ -57,8 +57,8 @@ function check(desc, fn) {
   }
 }
 
-const LIVE_KEY_ID = 'rzp_live_U2wwoc5khZUxlm';
-const LIVE_KEY_SECRET = 'uV8H0QGodwWPAQKpj9ofqxv1';
+const LIVE_KEY_ID = (process.env.RAZORPAY_KEY_ID || '').trim();
+const LIVE_KEY_SECRET = (process.env.RAZORPAY_KEY_SECRET || '').trim();
 const EXPECTED_DRIVE_URL = 'https://drive.google.com/file/d/1rF1f3KEKSpri1KoZqP8SCv-Q0-NYxvGD/view?usp=sharing';
 
 function makeRequest(urlPath, method, payload, headers = {}) {
@@ -101,11 +101,11 @@ async function runVerification() {
   console.log('--- TEST GROUP 1: CREDENTIALS & SECURITY HYGIENE ---');
 
   await check('Razorpay LIVE Key ID is properly configured in environment', () => {
-    assert.strictEqual(process.env.RAZORPAY_KEY_ID, LIVE_KEY_ID, 'Live key ID must match exactly');
+    assert.ok(LIVE_KEY_ID.startsWith('rzp_live_'), 'Live key ID must use rzp_live_ prefix');
   });
 
   await check('Razorpay LIVE Key Secret is properly configured in environment', () => {
-    assert.strictEqual(process.env.RAZORPAY_KEY_SECRET, LIVE_KEY_SECRET, 'Live key secret must match exactly');
+    assert.ok(LIVE_KEY_SECRET.length >= 16, 'Live key secret must be configured in environment');
   });
 
   await check('.env file is strictly ignored by git (.gitignore)', () => {
