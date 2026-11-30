@@ -1,6 +1,13 @@
 import { getSupabaseSecretKey } from '../_shared/supabase-admin.ts';
 import { corsHeaders, handleCors } from '../_shared/cors.ts';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+declare namespace Deno {
+  function serve(handler: (req: Request) => Response | Promise<Response>): unknown;
+
+  const env: {
+    get(name: string): string | undefined;
+  };
+}
 
 Deno.serve(async (req: Request) => {
   const corsResponse = handleCors(req);
@@ -114,3 +121,4 @@ Deno.serve(async (req: Request) => {
     });
   }
 });
+[]
