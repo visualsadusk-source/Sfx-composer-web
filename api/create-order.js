@@ -4,7 +4,7 @@
  * Enforces price = ₹199 INR (19900 paise).
  */
 
-const { handleCors, makeRazorpayRequest, memoryStore } = require('./_shared');
+const { handleCors, makeRazorpayRequest, memoryStore, getSupabaseRestHeaders } = require('./_shared');
 
 module.exports = async function handler(req, res) {
   if (handleCors(req, res)) return;
@@ -105,14 +105,11 @@ module.exports = async function handler(req, res) {
     // Synchronize pending order to Supabase payment_orders
     try {
       const SUPABASE_URL = process.env.SUPABASE_URL || 'https://wyjazmiihwjlrkggeeez.supabase.co';
-      const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
       await fetch(`${SUPABASE_URL}/rest/v1/rpc/sfx_record_payment_order`, {
         method: 'POST',
-        headers: {
-          'apikey': SERVICE_KEY,
-          'Authorization': `Bearer ${SERVICE_KEY}`,
+        headers: getSupabaseRestHeaders({
           'Content-Type': 'application/json'
-        },
+        }),
         body: JSON.stringify({
           p_customer_email: email,
           p_payment_provider: 'razorpay',

@@ -23,7 +23,7 @@
  */
 
 const crypto = require('crypto');
-const { handleCors, makeRazorpayRequest, memoryStore, createSignedDownloadToken, verifySignedDownloadToken } = require('./_shared');
+const { handleCors, makeRazorpayRequest, memoryStore, createSignedDownloadToken, verifySignedDownloadToken, getSupabaseRestHeaders, getSupabaseFunctionHeaders } = require('./_shared');
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://wyjazmiihwjlrkggeeez.supabase.co';
 const ANON_KEY = process.env.SUPABASE_ANON_KEY || '';
@@ -312,7 +312,7 @@ module.exports = async function handler(req, res) {
     try {
       // Check if paymentRef exists for ANY email (cross-customer mismatch detection)
       const crossRes = await fetch(`${SUPABASE_URL}/rest/v1/payment_orders?select=id,customer_email,payment_status,provider_payment_id,provider_order_id,license_id,amount,currency,created_at&or=(provider_payment_id.eq.${encodeURIComponent(paymentRef)},provider_order_id.eq.${encodeURIComponent(paymentRef)})&limit=5`, {
-        headers: { 'apikey': SERVICE_KEY, 'Authorization': `Bearer ${SERVICE_KEY}` }
+        headers: getSupabaseRestHeaders()
       });
       if (crossRes.ok) {
         const crossRows = await crossRes.json();
@@ -361,7 +361,7 @@ module.exports = async function handler(req, res) {
               // 1. Ensure order recorded in Supabase
               await fetch(`${SUPABASE_URL}/rest/v1/rpc/sfx_record_payment_order`, {
                 method: 'POST',
-                headers: { 'apikey': SERVICE_KEY, 'Authorization': `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json' },
+                headers: getSupabaseRestHeaders({ 'Content-Type': 'application/json' }),
                 body: JSON.stringify({
                   p_customer_email: targetEmail,
                   p_payment_provider: 'razorpay',
@@ -376,7 +376,7 @@ module.exports = async function handler(req, res) {
               if (!licId) {
                 const edgeLicRes = await fetch(`${SUPABASE_URL}/functions/v1/create-license`, {
                   method: 'POST',
-                  headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${SERVICE_KEY}` },
+                  headers: getSupabaseFunctionHeaders({ 'Content-Type': 'application/json' }),
                   body: JSON.stringify({ email: targetEmail, license_type: 'lifetime' })
                 });
                 if (edgeLicRes.ok) {
@@ -388,12 +388,10 @@ module.exports = async function handler(req, res) {
               // 3. Update order in Supabase
               await fetch(`${SUPABASE_URL}/rest/v1/payment_orders?provider_order_id=eq.${encodeURIComponent(rzpOrderId)}`, {
                 method: 'PATCH',
-                headers: {
-                  'apikey': SERVICE_KEY,
-                  'Authorization': `Bearer ${SERVICE_KEY}`,
+                headers: getSupabaseRestHeaders({
                   'Content-Type': 'application/json',
                   'Prefer': 'return=minimal'
-                },
+                }),
                 body: JSON.stringify({
                   provider_payment_id: payObj.id,
                   payment_status: 'completed',
@@ -525,7 +523,7 @@ module.exports = async function handler(req, res) {
   // 5B. Supabase Database
   try {
     const ordRes = await fetch(`${SUPABASE_URL}/rest/v1/payment_orders?select=*&customer_email=eq.${encodeURIComponent(targetEmail)}&payment_status=in.(completed,captured,paid)&order=created_at.asc`, {
-      headers: { 'apikey': SERVICE_KEY, 'Authorization': `Bearer ${SERVICE_KEY}` }
+      headers: getSupabaseRestHeaders()
     });
     if (ordRes.ok) {
       const dbOrders = await ordRes.json();
@@ -535,7 +533,7 @@ module.exports = async function handler(req, res) {
     }
 
     const licRes = await fetch(`${SUPABASE_URL}/rest/v1/licenses?select=*,customers!inner(email)&customers.email=eq.${encodeURIComponent(targetEmail)}&status=eq.active&order=created_at.asc`, {
-      headers: { 'apikey': SERVICE_KEY, 'Authorization': `Bearer ${SERVICE_KEY}` }
+      headers: getSupabaseRestHeaders()
     });
     if (licRes.ok) {
       const dbLicenses = await licRes.json();
@@ -569,12 +567,10 @@ module.exports = async function handler(req, res) {
     try {
       await fetch(`${SUPABASE_URL}/rest/v1/licenses?id=eq.${encodeURIComponent(licId)}`, {
         method: 'PATCH',
-        headers: {
-          'apikey': SERVICE_KEY,
-          'Authorization': `Bearer ${SERVICE_KEY}`,
+        headers: getSupabaseRestHeaders({
           'Content-Type': 'application/json',
           'Prefer': 'return=minimal'
-        },
+        }),
         body: JSON.stringify({
           encrypted_license_key: newEncrypted,
           license_key_hash: crypto.createHash('sha256').update(newKey).digest('hex')
@@ -634,11 +630,9 @@ module.exports = async function handler(req, res) {
     try {
       const edgeRes = await fetch(`${SUPABASE_URL}/functions/v1/customer-portal`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': SERVICE_KEY,
-          'Authorization': `Bearer ${SERVICE_KEY}`
-        },
+        headers: getSupabaseFunctionHeaders({
+          'Content-Type': 'application/json'
+        }),
         body: JSON.stringify({ email: targetEmail, payment_id: paymentRef || verifiedPaymentOrder?.provider_payment_id || 'verified_purchase' })
       });
       if (edgeRes.ok) {

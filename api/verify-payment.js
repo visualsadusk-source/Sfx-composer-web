@@ -4,7 +4,7 @@
  * Automatically generates license and unlocks Google Drive product delivery upon payment.
  */
 
-const { handleCors, verifyHmacSha256, makeRazorpayRequest, generateLicenseKey, memoryStore, createSignedDownloadToken } = require('./_shared');
+const { handleCors, verifyHmacSha256, makeRazorpayRequest, generateLicenseKey, memoryStore, createSignedDownloadToken, getSupabaseRestHeaders, getSupabaseFunctionHeaders } = require('./_shared');
 
 module.exports = async function handler(req, res) {
   if (handleCors(req, res)) return;
@@ -151,12 +151,11 @@ module.exports = async function handler(req, res) {
 
   try {
     const SUPABASE_URL = process.env.SUPABASE_URL || 'https://wyjazmiihwjlrkggeeez.supabase.co';
-    const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
     // 1. Record pending order if not already in payment_orders
     await fetch(`${SUPABASE_URL}/rest/v1/rpc/sfx_record_payment_order`, {
       method: 'POST',
-      headers: { 'apikey': SERVICE_KEY, 'Authorization': `Bearer ${SERVICE_KEY}`, 'Content-Type': 'application/json' },
+      headers: getSupabaseRestHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({
         p_customer_email: cleanEmail,
         p_payment_provider: 'razorpay',
@@ -170,7 +169,7 @@ module.exports = async function handler(req, res) {
     if (hasPlugin) {
       const edgeLicRes = await fetch(`${SUPABASE_URL}/functions/v1/create-license`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${SERVICE_KEY}` },
+        headers: getSupabaseFunctionHeaders({ 'Content-Type': 'application/json' }),
         body: JSON.stringify({
           email: cleanEmail,
           name: name || '',
@@ -187,12 +186,10 @@ module.exports = async function handler(req, res) {
     // 3. Mark payment completed in payment_orders
     await fetch(`${SUPABASE_URL}/rest/v1/payment_orders?provider_order_id=eq.${encodeURIComponent(razorpay_order_id)}`, {
       method: 'PATCH',
-      headers: {
-        'apikey': SERVICE_KEY,
-        'Authorization': `Bearer ${SERVICE_KEY}`,
+      headers: getSupabaseRestHeaders({
         'Content-Type': 'application/json',
         'Prefer': 'return=minimal'
-      },
+      }),
       body: JSON.stringify({
         provider_payment_id: razorpay_payment_id,
         payment_status: 'completed',

@@ -165,6 +165,31 @@ function verifySignedDownloadToken(token) {
   return null;
 }
 
+function getSupabaseSecretKey() {
+  return (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+}
+
+function getSupabaseRestHeaders(extraHeaders = {}) {
+  const key = getSupabaseSecretKey();
+  const headers = { ...extraHeaders };
+  if (key) {
+    headers['apikey'] = key;
+    if (!key.startsWith('sb_secret_')) {
+      headers['Authorization'] = `Bearer ${key}`;
+    }
+  }
+  return headers;
+}
+
+function getSupabaseFunctionHeaders(extraHeaders = {}) {
+  const key = getSupabaseSecretKey();
+  const headers = { ...extraHeaders };
+  if (key) {
+    headers['Authorization'] = `Bearer ${key}`;
+  }
+  return headers;
+}
+
 module.exports = {
   getCorsHeaders,
   handleCors,
@@ -173,5 +198,8 @@ module.exports = {
   makeRazorpayRequest,
   memoryStore,
   createSignedDownloadToken,
-  verifySignedDownloadToken
+  verifySignedDownloadToken,
+  getSupabaseSecretKey,
+  getSupabaseRestHeaders,
+  getSupabaseFunctionHeaders
 };
