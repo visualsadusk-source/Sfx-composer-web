@@ -34,7 +34,7 @@
       phrases: ['hello', 'hi', 'hey', 'namaste', 'good morning', 'good evening', 'hii', 'helo'],
       keywords: ['hi', 'hello', 'hey', 'namaste'],
       answer:
-        "Hello! 👋 I'm Your Personal Product Expert for SFX Composer. Ask me about the ₹199 Ultimate Bundle, the 7GB / 17,111+ SFX Library, BGM Flow, Audio Tools, presets, installation, updates, or troubleshooting.",
+        "Hello! 👋 I'm Your Personal Product Expert for SFX Composer. Ask me about the ₹199 Ultimate Bundle, the 6GB / 17,111+ SFX Library, BGM Flow, Audio Tools, presets, installation, updates, or troubleshooting.",
       followUp:
         'You can click any suggested question above or ask about a specific feature like BGM Flow, Waveform Trimmer, or installation.'
     },
@@ -52,16 +52,16 @@
       phrases: ['how much', 'what is the price', 'whats included in the 199', '199 bundle', 'one-time payment', 'kitne ka hai', 'kitna price', 'pricing', 'cost', 'buy', 'subscription'],
       keywords: ['price', 'cost', '199', '₹199', 'bundle', 'buy', 'purchase', 'subscription', 'lifetime', 'kitne', 'daam', 'rupees', 'payment', 'razorpay'],
       answer:
-        'The **SFX Composer Ultimate Bundle** is a **₹199 one-time payment** (no monthly or annual subscriptions).\n\nWhat is included:\n• SFX Composer Pro desktop extension (.zxp for Windows & macOS)\n• Lifetime activation license key\n• Complete 7GB Master SFX Library (20 organized folders, 4,500+ 24-bit / 48kHz WAVs)\n• Commercial Royalty-Free Audio License\n• Lifetime access to the My License & Downloads portal\n\nSee [Pricing](index.html#pricing) to purchase.',
+        'The **SFX Composer Ultimate Bundle** is a **₹199 one-time payment** (no monthly or annual subscriptions).\n\nWhat is included:\n• SFX Composer Pro desktop extension (.zxp for Windows & macOS)\n• Lifetime activation license key\n• Complete 6GB Master SFX Library (20 organized folders, 4,500+ 24-bit / 48kHz WAVs)\n• Commercial Royalty-Free Audio License\n• Lifetime access to the My License & Downloads portal\n\nSee [Pricing](index.html#pricing) to purchase.',
       followUp:
-        'Immediately after your ₹199 Razorpay checkout, your payment is verified server-side, your license key is generated on screen, and both the .zxp installer and 7GB SFX Library unlock in My License & Downloads.'
+        'Immediately after your ₹199 Razorpay checkout, your payment is verified server-side, your license key is generated on screen, and both the .zxp installer and 6GB SFX Library unlock in My License & Downloads.'
     },
     {
       id: 'compatibility',
       phrases: ['compatible with', 'premiere pro and after effects', 'does it support', 'which software', 'operating system', 'windows or mac', 'davinci', 'final cut'],
       keywords: ['compatible', 'compatibility', 'premiere', 'after effects', 'windows', 'macos', 'mac', 'apple silicon', 'support', 'host', 'cc 2019', 'davinci', 'final cut'],
       answer:
-        'The SFX Composer `.zxp` extension officially supports **Adobe Premiere Pro (CC 2019 / 13.0 and newer)** and **Adobe After Effects (CC 2019 / 16.0 and newer)** on **Windows 10/11** and **macOS 11+ (Intel & Apple Silicon)**.\n\nNote: The standalone 24-bit WAV files in the 7GB Master SFX Library can be imported into any video editor (including DaVinci Resolve or Final Cut Pro), while the integrated `.zxp` panel runs inside Premiere Pro and After Effects.',
+        'The SFX Composer `.zxp` extension officially supports **Adobe Premiere Pro (CC 2019 / 13.0 and newer)** and **Adobe After Effects (CC 2019 / 16.0 and newer)** on **Windows 10/11** and **macOS 11+ (Intel & Apple Silicon)**.\n\nNote: The standalone 24-bit WAV files in the 6GB Master SFX Library can be imported into any video editor (including DaVinci Resolve or Final Cut Pro), while the integrated `.zxp` panel runs inside Premiere Pro and After Effects.',
       followUp:
         'A single installed `.zxp` bundle (`com.sfxcomposer.panel`) automatically appears under **Window → Extensions → SFX Composer** in both Premiere Pro and After Effects.'
     },
@@ -76,10 +76,10 @@
     },
     {
       id: 'library',
-      phrases: ['sound library', '17k', '17,111', '7gb', '20 categories', 'folder categories', 'how does the sound library work'],
-      keywords: ['library', '7gb', '17k', '17111', '4500', 'categories', 'folders', 'folder', 'wav', 'favorites', 'collections', 'search'],
+      phrases: ['sound library', '17k', '17,111', '6gb', '7gb', '20 categories', 'folder categories', 'how does the sound library work'],
+      keywords: ['library', '6gb', '7gb', '17k', '17111', '4500', 'categories', 'folders', 'folder', 'wav', 'favorites', 'collections', 'search'],
       answer:
-        'The **7GB Master SFX Library** includes 4,500+ broadcast-ready 24-bit / 48kHz WAV files (17,111+ indexed sounds in the production library) organized into **20 categories**:\nButton, Countdown & List, Devin SFX, Foley, General Music, Glitch & Flicker, Granular Combo, Granular, Human, Impact & Hit, Music Sounds Effect, Power Down & Up, sfx 1, SFX Monster, sound effect important 2.0, Sound Effects, Transition, Typing, UE SFX PACK, and ui sfx.\n\nBrowse all 20 folders in the [7GB SFX Library](library.html).',
+        'The **6GB Master SFX Library** includes 4,500+ broadcast-ready 24-bit / 48kHz WAV files (17,111+ indexed sounds in the production library) organized into **20 categories**:\nButton, Countdown & List, Devin SFX, Foley, General Music, Glitch & Flicker, Granular Combo, Granular, Human, Impact & Hit, Music Sounds Effect, Power Down & Up, sfx 1, SFX Monster, sound effect important 2.0, Sound Effects, Transition, Typing, UE SFX PACK, and ui sfx.\n\nBrowse all 20 folders in the [6GB SFX Library](library.html).',
       followUp:
         'Inside the plugin you can filter by category, star Favorites, build custom Collections, index your own local folders with `+ Folder`, and adjust preview Gain.'
     },
@@ -178,7 +178,7 @@
       phrases: ['how do i install', 'install the plugin', 'installation', 'activate license', 'kaise install', 'setup'],
       keywords: ['install', 'installation', 'zxp', 'activate', 'activation', 'license', 'key', 'extension', 'setup', 'kaise'],
       answer:
-        'To install and activate SFX Composer:\n1. Purchase the ₹199 bundle on [Pricing](index.html#pricing) to receive your license key immediately.\n2. Download the `.zxp` installer and 7GB SFX Library from **My License & Downloads**.\n3. Install the `.zxp` file using a ZXP installer (such as ZXPInstaller or Anastasiy’s Extension Manager) for Windows or macOS.\n4. Restart Premiere Pro or After Effects, open **Window → Extensions → SFX Composer**, and enter your license key.',
+        'To install and activate SFX Composer:\n1. Purchase the ₹199 bundle on [Pricing](index.html#pricing) to receive your license key immediately.\n2. Download the `.zxp` installer and 6GB SFX Library from **My License & Downloads**.\n3. Install the `.zxp` file using a ZXP installer (such as ZXPInstaller or Anastasiy’s Extension Manager) for Windows or macOS.\n4. Restart Premiere Pro or After Effects, open **Window → Extensions → SFX Composer**, and enter your license key.',
       followUp:
         'If you ever lose your download link or license key, open **My License & Downloads** using your purchase email and Razorpay Payment ID, or email [sfxcomposer@gmail.com](mailto:sfxcomposer@gmail.com).'
     },
@@ -196,7 +196,7 @@
       phrases: ['not working', 'error', 'troubleshooting', 'recover download', 'lost license', 'help', 'support', 'contact'],
       keywords: ['error', 'troubleshoot', 'troubleshooting', 'problem', 'issue', 'missing', 'recover', 'lost', 'support', 'contact', 'email', 'gmail', 'help'],
       answer:
-        'Common troubleshooting tips:\n• **Plugin not visible in Extensions menu**: Ensure Premiere Pro / After Effects is CC 2019 or newer, reinstall the `.zxp`, and restart the Adobe app.\n• **Recover license or 7GB library download**: Open **My License & Downloads** with your purchase email and Razorpay Payment ID.\n• **AI SFX / Scene AI shows Offline**: Start local Ollama on your machine and verify a model (e.g. `llama3.2`) is installed.\n\nNeed human help? Email [sfxcomposer@gmail.com](mailto:sfxcomposer@gmail.com).',
+        'Common troubleshooting tips:\n• **Plugin not visible in Extensions menu**: Ensure Premiere Pro / After Effects is CC 2019 or newer, reinstall the `.zxp`, and restart the Adobe app.\n• **Recover license or 6GB library download**: Open **My License & Downloads** with your purchase email and Razorpay Payment ID.\n• **AI SFX / Scene AI shows Offline**: Start local Ollama on your machine and verify a model (e.g. `llama3.2`) is installed.\n\nNeed human help? Email [sfxcomposer@gmail.com](mailto:sfxcomposer@gmail.com).',
       followUp:
         'When emailing [sfxcomposer@gmail.com](mailto:sfxcomposer@gmail.com), include your purchase email or Razorpay Payment ID so support can assist you quickly.'
     }

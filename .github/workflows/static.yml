@@ -35,7 +35,8 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Strip backend, tests, secrets, and protected downloads from static publish
         run: |
-          rm -rf downloads private_storage api supabase "Sfx Composer Website"
+          rm -rf private_storage api supabase "Sfx Composer Website"
+          find downloads -mindepth 1 ! -name 'latest.zxp' ! -name 'auto.html' -delete
           rm -f server.js package.json package-lock.json netlify.toml bundle-manifest.js generate-audio.js start.bat README.md .env .env.* .gitignore test_*.js
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

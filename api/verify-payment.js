@@ -115,8 +115,8 @@ module.exports = async function handler(req, res) {
         token: existingToken,
         already_processed: true,
         downloads: {
-          version: 'v2.2.0',
-          zxp_url: `/downloads/sfx-composer-pro-v2.2.0.zxp?token=${encodeURIComponent(existingToken)}`,
+          version: 'v2.2.2',
+          zxp_url: `/downloads/sfx-composer-pro-v2.2.2.zxp?token=${encodeURIComponent(existingToken)}`,
           sfx_library_url: `/api/download?type=sfx-library&token=${encodeURIComponent(existingToken)}`
         }
       }));
@@ -277,8 +277,8 @@ module.exports = async function handler(req, res) {
       info: hasPlugin ? 'License generated and ready for instant activation in My License & Downloads.' : 'Master SFX Library unlocked.'
     },
     downloads: {
-      version: 'v2.2.0',
-      zxp_url: hasPlugin ? `/downloads/sfx-composer-pro-v2.2.0.zxp?token=${encodeURIComponent(sessionToken)}` : null,
+      version: 'v2.2.2',
+      zxp_url: hasPlugin ? `/downloads/sfx-composer-pro-v2.2.2.zxp?token=${encodeURIComponent(sessionToken)}` : null,
       sfx_library_url: hasLibrary ? `/api/download?type=sfx-library&token=${encodeURIComponent(sessionToken)}` : null
     }
   }));

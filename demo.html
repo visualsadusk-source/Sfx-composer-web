@@ -40,7 +40,6 @@
   <!-- High-Fidelity Audio Manifest (With Bundled Assets & Base64 Data URIs) -->
   <script src="assets/audio/audio-manifest.js"></script>
   <link rel="stylesheet" href="css/product-expert.css" />
-  <link rel="stylesheet" href="css/universal-explain.css" />
   <script src="js/feature-flags.js"></script>
 </head>
 <body class="ew-body sfx-has-header-menu">
@@ -62,7 +61,7 @@
         <div class="ew-page-switcher" role="navigation" aria-label="Product Pages">
           <a href="index.html" class="ew-switch-pill">Overview</a>
           <a href="demo.html" class="ew-switch-pill is-active">Live Demo</a>
-          <a href="library.html" class="ew-switch-pill">7GB Library</a>
+          <a href="library.html" class="ew-switch-pill">6GB Library</a>
           <a href="screenshots.html" class="ew-switch-pill">Gallery</a>
         </div>
         <button type="button" class="ew-nav-account-btn open-customer-dashboard-link" id="open-customer-dashboard-btn">My License</button>
@@ -75,7 +74,7 @@
     <div class="ew-mobile-drawer" id="ew-mobile-drawer">
       <a href="index.html" class="ew-nav-link">Overview</a>
       <a href="demo.html" class="ew-nav-link is-active">Live Software Demo</a>
-      <a href="library.html" class="ew-nav-link">7GB SFX Library</a>
+      <a href="library.html" class="ew-nav-link">6GB SFX Library</a>
       <a href="screenshots.html" class="ew-nav-link">Studio Gallery</a>
       <a href="index.html#pricing" class="ew-nav-link">Pricing</a>
       <a href="index.html#faq" class="ew-nav-link">FAQ</a>
@@ -133,6 +132,14 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width: 13px; height: 13px;"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 3l.6 1.7L21 5.3l-1.4.6L19 7.6l-.6-1.7L17 5.3l1.4-.6L19 3z"/></svg>
                   <span>AI SFX</span>
                 </button>
+                <button type="button" class="sfx-hm__btn" data-tool="downloader" title="Downloader — Online Downloader media &amp; audio manager">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width: 13px; height: 13px;"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242M12 12v9M8 17l4 4 4-4"/></svg>
+                  <span>Downloader</span>
+                </button>
+                <button type="button" class="sfx-hm__btn" data-tool="presets" title="Presets — SFX Timeline Preset Manager">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width: 13px; height: 13px;"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/><path d="M13 13h4M13 17h2"/></svg>
+                  <span>Presets</span>
+                </button>
                 <button type="button" class="sfx-hm__btn" data-tool="bgm" title="BGM Flow">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width: 13px; height: 13px;"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
                   <span>BGM Flow</span>
@@ -141,18 +148,23 @@
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width: 13px; height: 13px;"><path d="M4 19V5M4 19h16M8 17V9M12 17v-6M16 17v-3"/></svg>
                   <span>Analytics</span>
                 </button>
-                <button type="button" class="sfx-hm__btn" data-tool="scene" title="Scene AI">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width: 13px; height: 13px;"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 12h18"/></svg>
-                  <span>Scene AI</span>
-                </button>
                 <button type="button" class="sfx-hm__btn" data-tool="audio" title="Audio Tools">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" style="width: 13px; height: 13px;"><path d="M3 12h2l2-6 3 12 3-9 2 3h6"/></svg>
                   <span>Audio Tools</span>
                 </button>
               </div>
 
-              <!-- Right: Sample profile + AR avatar -->
-              <div style="margin-left: auto; display: flex; align-items: center; gap: 8px; cursor: pointer;" id="sfx-btn-profile" title="Studio Settings & Preferences">
+              <!-- Right: Creator Announcements + Workspace Settings + Profile -->
+              <div class="sfx-hm__utils" id="sfx-hm-right-utils">
+                <button type="button" class="sfx-hm__util-btn" id="sfx-hm-ann-btn" title="Message from Creator &amp; Plugin Updates">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                  <span id="sfx-hm-ann-badge" class="sfx-hm__unread-dot">1</span>
+                </button>
+                <button type="button" class="sfx-hm__util-btn" id="sfx-hm-ws-btn" title="Workspace Settings (Display Mode, Visible Tabs, Auto Save)">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                </button>
+              </div>
+              <div style="margin-left: 10px; display: flex; align-items: center; gap: 7px; cursor: pointer; flex-shrink: 0;" id="sfx-btn-profile" title="Studio Settings &amp; Preferences">
                 <span style="font-size: 11.5px; color: #8e8e93; font-family: var(--sfx-font);">Alex Rivera</span>
                 <span style="display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: #0a84ff; color: #fff; font-size: 10px; font-weight: 700;">AR</span>
               </div>
@@ -188,6 +200,57 @@
                   <option>Auto</option>
                   <option>Manual</option>
                 </select>
+              </div>
+            </div>
+
+            <!-- 2.5 Inline Timeline Layer Color Labels Bar -->
+            <div class="sfx-ll" id="sfx-layer-labels">
+              <div class="sfx-ll__header">
+                <div class="sfx-ll__title-wrap">
+                  <span class="sfx-ll__dot"></span>
+                  <span class="sfx-ll__title">LABELS</span>
+                  <span class="sfx-ll__status" id="sfx-ll-status">No selection</span>
+                  <button type="button" class="sfx-ll__settings-btn" id="sfx-ll-settings-btn" title="Label Palette Settings" aria-label="Label Settings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                  </button>
+                </div>
+                <div class="sfx-ll__badges" role="group" aria-label="Label modes">
+                  <button type="button" class="sfx-ll__badge is-active" data-ll-mode="L" title="Layer Labels">L</button>
+                  <button type="button" class="sfx-ll__badge" data-ll-mode="C" title="Clear Cache">C</button>
+                  <button type="button" class="sfx-ll__badge" data-ll-mode="S" title="Auto Save">S</button>
+                </div>
+              </div>
+              <div class="sfx-ll__panel is-active" data-panel="L">
+                <div class="sfx-ll__bar" role="group" aria-label="Timeline Layer Color Swatches">
+                  <button type="button" class="sfx-ll__swatch" data-color="Red" style="background:#ff3b30;" title="Apply Red Label"></button>
+                  <button type="button" class="sfx-ll__swatch" data-color="Coral" style="background:#ff6961;" title="Apply Coral Label"></button>
+                  <button type="button" class="sfx-ll__swatch" data-color="Yellow" style="background:#ffcc00;" title="Apply Yellow Label"></button>
+                  <button type="button" class="sfx-ll__swatch" data-color="Green" style="background:#34c759;" title="Apply Green Label"></button>
+                  <button type="button" class="sfx-ll__swatch" data-color="Cyan" style="background:#32ade6;" title="Apply Cyan Label"></button>
+                  <button type="button" class="sfx-ll__swatch" data-color="Blue" style="background:#007aff;" title="Apply Blue Label"></button>
+                  <button type="button" class="sfx-ll__swatch" data-color="Purple" style="background:#af52de;" title="Apply Purple Label"></button>
+                  <button type="button" class="sfx-ll__swatch" data-color="Orange" style="background:#ff9500;" title="Apply Orange Label"></button>
+                </div>
+              </div>
+              <div class="sfx-ll__panel" id="sfx-ll-cache-panel" data-panel="C">
+                <div class="sfx-ll__cache-row">
+                  <button type="button" id="sfx-ll-clear-cache-btn" class="sfx-ll__cache-btn">
+                    <span class="sfx-ll__cache-txt-red">Clear</span> <span class="sfx-ll__cache-txt-white">Full Cache</span>
+                  </button>
+                  <div id="sfx-ll-cache-status" class="sfx-ll__cache-status">Premiere Pro Media Cache</div>
+                </div>
+              </div>
+              <div class="sfx-ll__panel" id="sfx-ll-autosave-panel" data-panel="S">
+                <div class="sfx-ll__as-row">
+                  <div class="sfx-ll__as-left">
+                    <span class="sfx-ll__as-label">Auto Save</span>
+                    <button type="button" id="sfx-ll-autosave-toggle" class="sfx-ll__as-toggle is-on" role="switch" aria-checked="true">
+                      <span class="sfx-ll__as-knob"></span>
+                      <span class="sfx-ll__as-state">ON</span>
+                    </button>
+                  </div>
+                  <div id="sfx-ll-autosave-status" class="sfx-ll__as-status">Ready</div>
+                </div>
               </div>
             </div>
 
@@ -1194,50 +1257,322 @@
               </div>
             </div>
 
-            <!-- ── OVERLAY 7: SETTINGS & APPEARANCE DRAWER ── -->
-            <div id="sfx-settings-drawer" class="sfx-overlay-panel">
-              <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #232326; padding-bottom: 10px; margin-bottom: 14px;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                  <button type="button" class="sfx-button sfx-button--quiet sfx-tool-back-btn" id="btn-back-settings" style="height: 26px; padding: 0 8px; font-size: 11px;">
-                    &larr; Back
-                  </button>
-                  <strong style="font-size: 13px; color: #fff;">Studio Settings &amp; Preferences</strong>
-                </div>
-                <button type="button" class="sfx-button sfx-button--primary" id="btn-close-settings" style="height: 26px; padding: 0 12px; font-size: 11px; background: #0a84ff; color: #fff; border: none; border-radius: 4px;">
+            <!-- ── OVERLAY 7: SETTINGS & PREFERENCES DRAWER (Complete Plugin Settings) ── -->
+            <div id="sfx-settings-drawer" class="sfx-overlay-panel sfx-settings">
+              <div class="sfx-settings__bar">
+                <button type="button" class="sfx-button sfx-button--quiet sfx-tool-back-btn" id="btn-back-settings" style="height: 26px; padding: 0 8px; font-size: 11px;">
+                  &larr; Back
+                </button>
+                <h2 class="sfx-settings__heading">Settings</h2>
+                <button type="button" class="sfx-button sfx-button--primary" id="btn-close-settings" style="height: 26px; padding: 0 12px; font-size: 11px; background: #0a84ff; color: #fff; border: none; border-radius: 4px; cursor: pointer;">
                   Done
                 </button>
               </div>
 
-              <div style="display: flex; flex-direction: column; gap: 16px;">
-                <div>
-                  <strong style="font-size: 11px; color: #fff; display: block; margin-bottom: 2px;">YOUR PROFILE</strong>
-                  <div style="font-size: 10.5px; color: #707076; margin-bottom: 6px;">Your name and avatar appear in the top-right corner.</div>
-                  <input type="text" class="sfx-input" value="Alex Rivera" style="max-width: 280px; height: 26px; background: #141416; border: 1px solid #28282c; color: #fff; font-size: 11.5px;" />
-                </div>
+              <div class="sfx-settings__body">
+                <!-- 1. Display Mode (from workspace-settings.js) -->
+                <section class="sfx-section" id="sfx-settings-display-mode">
+                  <h3 class="sfx-section__title">Display Mode</h3>
+                  <div class="sfx-ws-mode-grid">
+                    <button type="button" class="sfx-ws-mode-btn is-active" data-ws-mode="pc"><strong>PC Mode (100%)</strong><span>Default interface size &amp; spacing</span></button>
+                    <button type="button" class="sfx-ws-mode-btn" data-ws-mode="laptop"><strong>Laptop Mode (82%)</strong><span>Compact global UI scale for laptop displays</span></button>
+                  </div>
+                </section>
 
-                <div>
-                  <strong style="font-size: 11px; color: #fff; display: block; margin-bottom: 6px;">ACCENT COLOR</strong>
-                  <div style="display: flex; gap: 8px;">
-                    <span style="width: 20px; height: 20px; border-radius: 50%; background: #0a84ff; cursor: pointer; box-shadow: 0 0 0 2px #fff;"></span>
-                    <span style="width: 20px; height: 20px; border-radius: 50%; background: #a855f7; cursor: pointer;"></span>
-                    <span style="width: 20px; height: 20px; border-radius: 50%; background: #ec4899; cursor: pointer;"></span>
-                    <span style="width: 20px; height: 20px; border-radius: 50%; background: #f97316; cursor: pointer;"></span>
-                    <span style="width: 20px; height: 20px; border-radius: 50%; background: #22c55e; cursor: pointer;"></span>
+                <!-- 2. Your Profile -->
+                <section class="sfx-section">
+                  <h3 class="sfx-section__title">Your profile</h3>
+                  <p class="sfx-muted sfx-section__note">Your name and picture appear in the top-right corner.</p>
+                  <label class="sfx-row-setting">
+                    <span>Your name</span>
+                    <input type="text" id="sfx-set-username" class="sfx-input" value="Alex Rivera" maxlength="32" style="flex:1; max-width:260px; height:28px; background:#141416; border:1px solid #28282c; color:#fff; font-size:12px; padding:0 8px;" />
+                  </label>
+                  <div class="sfx-row-setting">
+                    <span>Accent color</span>
+                    <div class="sfx-swatches" id="sfx-set-accents">
+                      <button type="button" class="sfx-swatch sfx-swatch--on" data-accent="#0a84ff" style="background:#0a84ff;" title="Electric Blue"></button>
+                      <button type="button" class="sfx-swatch" data-accent="#a855f7" style="background:#a855f7;" title="Violet"></button>
+                      <button type="button" class="sfx-swatch" data-accent="#ec4899" style="background:#ec4899;" title="Magenta"></button>
+                      <button type="button" class="sfx-swatch" data-accent="#f97316" style="background:#f97316;" title="Amber"></button>
+                      <button type="button" class="sfx-swatch" data-accent="#22c55e" style="background:#22c55e;" title="Emerald"></button>
+                    </div>
+                  </div>
+                </section>
+
+                <!-- 3. Library Folders -->
+                <section class="sfx-section">
+                  <h3 class="sfx-section__title">Library folders</h3>
+                  <ul class="sfx-locations" id="sfx-set-locations">
+                    <li class="sfx-location">
+                      <label class="sfx-location__toggle">
+                        <input type="checkbox" checked data-loc="bgm" />
+                        <span class="sfx-location__label">Backgrounds Music</span>
+                      </label>
+                      <span class="sfx-location__path">C:\Users\visua\Documents\SFX Library\Backgrounds Music</span>
+                      <button type="button" class="sfx-dl-mini-btn sfx-loc-remove" title="Remove (demo)">&times;</button>
+                    </li>
+                    <li class="sfx-location">
+                      <label class="sfx-location__toggle">
+                        <input type="checkbox" checked data-loc="sfx" />
+                        <span class="sfx-location__label">Master SFX Pack</span>
+                      </label>
+                      <span class="sfx-location__path">C:\Users\visua\Documents\SFX Library\Sfx</span>
+                      <button type="button" class="sfx-dl-mini-btn sfx-loc-remove" title="Remove (demo)">&times;</button>
+                    </li>
+                  </ul>
+                  <div class="sfx-section__actions">
+                    <button type="button" class="sfx-dl-mini-btn" id="sfx-set-add-folder">Add folder</button>
+                    <button type="button" class="sfx-dl-mini-btn" id="sfx-set-rescan">Rescan</button>
+                  </div>
+                  <p class="sfx-muted sfx-section__note" id="sfx-set-scan-note">18,645 sounds indexed &middot; Ready</p>
+                </section>
+
+                <!-- 4. Appearance -->
+                <section class="sfx-section">
+                  <h3 class="sfx-section__title">Appearance</h3>
+                  <div class="sfx-themes" id="sfx-set-themes" role="radiogroup" aria-label="Theme">
+                    <button type="button" class="sfx-themecard" data-theme="studio" role="radio" aria-checked="false">
+                      <span class="sfx-themecard__name">Studio Dark</span>
+                      <span style="font-size:10.5px; color:#8e8e93;">Matches docked Adobe panels</span>
+                    </button>
+                    <button type="button" class="sfx-themecard sfx-themecard--on" data-theme="ultra" role="radio" aria-checked="true">
+                      <span class="sfx-themecard__name">Ultra Dark</span>
+                      <span style="font-size:10.5px; color:#8e8e93;">Deep contrast for audio work</span>
+                    </button>
+                    <button type="button" class="sfx-themecard" data-theme="midnight" role="radio" aria-checked="false">
+                      <span class="sfx-themecard__name">Midnight Navy</span>
+                      <span style="font-size:10.5px; color:#8e8e93;">Cool navy studio surface</span>
+                    </button>
+                  </div>
+                </section>
+
+                <!-- 5. Playback -->
+                <section class="sfx-section">
+                  <h3 class="sfx-section__title">Playback</h3>
+                  <label class="sfx-row-setting">
+                    <span>Preview volume</span>
+                    <input type="range" id="sfx-set-volume" min="0" max="1" step="0.05" value="1" aria-label="Preview volume" />
+                    <span class="sfx-row-setting__value" id="sfx-set-volume-val">100%</span>
+                  </label>
+                </section>
+
+                <!-- 6. Licence -->
+                <section class="sfx-section">
+                  <h3 class="sfx-section__title">Licence</h3>
+                  <dl class="sfx-facts">
+                    <dt>Status</dt><dd style="color:#34d399; font-weight:600;">Active (Demo)</dd>
+                    <dt>Tier</dt><dd>Lifetime Pro</dd>
+                    <dt>Issued to</dt><dd id="sfx-set-lic-name">Alex Rivera</dd>
+                    <dt>Expires</dt><dd>Never</dd>
+                  </dl>
+                  <div class="sfx-section__actions">
+                    <button type="button" class="sfx-dl-mini-btn" id="sfx-set-check-lic">Check licence now</button>
+                  </div>
+                </section>
+
+                <!-- 7. Diagnostics -->
+                <section class="sfx-section">
+                  <h3 class="sfx-section__title">Diagnostics</h3>
+                  <label class="sfx-row-setting">
+                    <span>Log detail</span>
+                    <select id="sfx-set-log-level" class="sfx-select" style="height:28px; background:#141416; border:1px solid #28282c; color:#e4e4e7; font-size:11.5px; border-radius:5px; padding:0 8px;">
+                      <option value="error">Errors only</option>
+                      <option value="warn">Warnings</option>
+                      <option value="info" selected>Normal</option>
+                      <option value="debug">Verbose</option>
+                    </select>
+                  </label>
+                  <div class="sfx-section__actions">
+                    <button type="button" class="sfx-dl-mini-btn" id="sfx-set-toggle-log">Show recent activity</button>
+                  </div>
+                  <div class="sfx-log" id="sfx-set-log-box" style="display:none;">
+                    <div class="sfx-log__line"><span>[boot]</span> <span>SFX Composer v2.2.0 web demo initialized</span></div>
+                    <div class="sfx-log__line"><span>[library]</span> <span>18,645 sounds indexed across 20 categories</span></div>
+                    <div class="sfx-log__line"><span>[audio]</span> <span>Web Audio API preview engine ready (48kHz)</span></div>
+                  </div>
+                </section>
+
+                <!-- 8. About -->
+                <section class="sfx-section">
+                  <h3 class="sfx-section__title">About</h3>
+                  <p class="sfx-muted sfx-section__note">SFX Composer v2.2.0 (com.sfxcomposer.panel) &middot; Support: sfxcomposer@gmail.com</p>
+                </section>
+              </div>
+            </div>
+
+            <!-- ── OVERLAY 8: ONLINE DOWNLOADER (PRO) ── -->
+            <div id="sfx-downloader" class="sfx-overlay-panel">
+              <div class="sfx-dl-head">
+                <div class="sfx-dl-head__left">
+                  <button type="button" class="sfx-button sfx-button--quiet sfx-tool-back-btn" style="height: 26px; padding: 0 8px; font-size: 11px;">&larr; Back</button>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#0a84ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242M12 12v9M8 17l4 4 4-4"/></svg>
+                  <strong style="font-size: 13px; color: #fff;">Online Downloader</strong>
+                  <span class="sfx-dl-pro-badge">PRO</span>
+                </div>
+                <div class="sfx-dl-head__right">
+                  <button type="button" class="sfx-dl-mini-btn" id="sfx-dl-open-folder" title="Open Downloads Folder">Folder</button>
+                  <button type="button" class="sfx-dl-mini-btn" id="sfx-dl-show-history">Show All Downloads <span style="opacity:0.8;">4</span></button>
+                </div>
+              </div>
+              <div class="sfx-dl-body">
+                <div class="sfx-dl-box">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                    <span style="font-size:10.5px; font-weight:700; letter-spacing:0.06em; color:#a1a1aa;">MEDIA SOURCE URL</span>
+                    <span style="font-size:10px; color:#71717a;">SUPPORTS 100+ PUBLIC SOURCES</span>
+                  </div>
+                  <div class="sfx-dl-url-row">
+                    <input type="text" id="sfx-dl-url-input" class="sfx-dl-url-input" placeholder="Paste YouTube, Vimeo, SoundCloud, or direct video/audio link..." />
+                    <button type="button" class="sfx-dl-mini-btn" id="sfx-dl-paste-btn">Paste</button>
+                    <button type="button" class="sfx-dl-mini-btn" id="sfx-dl-clear-btn" title="Clear URL">&times;</button>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; font-size:10.5px; color:#8e8e93;">
+                    <span id="sfx-dl-url-status">&#9675; No URL entered</span>
+                    <span>Public &amp; authorized content only</span>
                   </div>
                 </div>
 
-                <div>
-                  <strong style="font-size: 11px; color: #fff; display: block; margin-bottom: 6px;">APPEARANCE THEME</strong>
-                  <div style="display: grid; grid-template-columns: 140px 140px; gap: 10px;">
-                    <div style="background: #141418; border: 1px solid #28282c; border-radius: 6px; padding: 10px; cursor: pointer;">
-                      <strong style="font-size: 11.5px; color: #fff; display: block;">Studio Dark</strong>
-                      <span style="font-size: 10px; color: #707076;">Matches docked Adobe panels</span>
+                <div class="sfx-dl-box">
+                  <div class="sfx-dl-two-col">
+                    <div>
+                      <label for="sfx-dl-quality" style="display:block; font-size:11px; color:#a1a1aa; margin-bottom:6px;">Quality &amp; Format</label>
+                      <select id="sfx-dl-quality" class="sfx-select" style="width:100%; height:32px; background:#09090c; border:1px solid #26262e; color:#f4f4f5; font-size:11.5px; border-radius:6px; padding:0 8px;">
+                        <option>Best Available (Auto)</option>
+                        <option>Audio Only — 24-bit WAV (48kHz)</option>
+                        <option>Audio Only — MP3 (320 kbps)</option>
+                        <option>Video + Audio — 1080p MP4</option>
+                      </select>
                     </div>
-                    <div style="background: #0c0c0e; border: 1px solid #0a84ff; border-radius: 6px; padding: 10px; cursor: pointer;">
-                      <strong style="font-size: 11.5px; color: #fff; display: block;">Ultra Dark</strong>
-                      <span style="font-size: 10px; color: #707076;">Deep contrast for audio work</span>
+                    <div>
+                      <label for="sfx-dl-dest" style="display:block; font-size:11px; color:#a1a1aa; margin-bottom:6px;">Save To Destination</label>
+                      <div style="display:flex; gap:6px;">
+                        <input type="text" id="sfx-dl-dest" class="sfx-input" value="C:\Users\visua\Downloads\SFX Composer Downloads" readonly style="flex:1; height:32px; background:#09090c; border:1px solid #26262e; color:#d4d4d8; font-size:11px; padding:0 8px;" />
+                        <button type="button" class="sfx-dl-mini-btn" id="sfx-dl-browse-btn" style="height:32px;">Browse...</button>
+                      </div>
                     </div>
                   </div>
+                  <div style="display:flex; gap:18px; margin-top:12px; font-size:11px; color:#a1a1aa;">
+                    <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="sfx-dl-exact-res" /> Force Exact Resolution</label>
+                    <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" id="sfx-dl-clip-section" /> Download Section (Clip)</label>
+                  </div>
+                </div>
+
+                <button type="button" class="sfx-dl-cta" id="sfx-dl-start-btn">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242M12 12v9M8 17l4 4 4-4"/></svg>
+                  <span>Download Media</span>
+                </button>
+
+                <div class="sfx-dl-logs-bar">
+                  <span style="font-size:11.5px; color:#d4d4d8; font-weight:600;">&gt;_ Download Logs</span>
+                  <div style="display:flex; gap:6px;">
+                    <button type="button" class="sfx-dl-mini-btn" id="sfx-dl-toggle-log">Show Log</button>
+                    <button type="button" class="sfx-dl-mini-btn" id="sfx-dl-copy-log">Copy Log</button>
+                  </div>
+                </div>
+                <pre class="sfx-dl-logs-drawer" id="sfx-dl-logs-drawer">[ready] yt-dlp &amp; ffmpeg bridge initialized (web demo simulation)&#10;[ready] Destination: C:\Users\visua\Downloads\SFX Composer Downloads</pre>
+              </div>
+            </div>
+
+            <!-- ── OVERLAY 9: SFX TIMELINE PRESET MANAGER ── -->
+            <div id="sfx-presets" class="sfx-overlay-panel">
+              <div class="sfx-pm-head">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <button type="button" class="sfx-button sfx-button--quiet sfx-tool-back-btn" style="height: 26px; padding: 0 8px; font-size: 11px;">&larr; Back</button>
+                  <div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <strong style="font-size:13.5px; color:#fff;">SFX Timeline Preset Manager</strong>
+                      <span class="sfx-pm-ready-pill">&bull; Timeline Ready</span>
+                    </div>
+                    <div style="font-size:11px; color:#8e8e93;">Save, export, and restore reusable multi-track SFX arrangements</div>
+                  </div>
+                </div>
+                <button type="button" class="sfx-button" id="sfx-pm-save-btn" style="height:30px; padding:0 12px; border-radius:6px; border:none; background:#0a84ff; color:#fff; font-size:11.5px; font-weight:700; cursor:pointer;">+ Save SFX Timeline</button>
+              </div>
+              <div class="sfx-pm-toolbar">
+                <span class="sfx-dl-mini-btn" id="sfx-pm-count-pill" style="cursor:default;">All Presets <strong id="sfx-pm-count">1</strong></span>
+                <div style="display:flex; align-items:center; gap:8px; margin-left:auto;">
+                  <input type="text" id="sfx-pm-search" class="sfx-input" placeholder="Search SFX presets..." style="width:190px; height:28px; background:#0c0e13; border:1px solid #242936; color:#fff; font-size:11.5px; padding:0 10px;" />
+                  <select id="sfx-pm-sort" class="sfx-select" style="height:28px; background:#0c0e13; border:1px solid #242936; color:#d4d4d8; font-size:11px; border-radius:5px; padding:0 8px;">
+                    <option value="newest">Newest First</option>
+                    <option value="name">Name (A-Z)</option>
+                  </select>
+                  <button type="button" class="sfx-dl-mini-btn" id="sfx-pm-view-toggle" title="Toggle Grid / List View">Grid / List</button>
+                </div>
+              </div>
+              <div class="sfx-pm-grid" id="sfx-pm-grid">
+                <div class="sfx-pm-card" data-preset-name="Are you looking SFX">
+                  <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <strong style="font-size:13px; color:#fff;">Are you looking SFX</strong>
+                    <span class="sfx-dl-pro-badge">PRESET</span>
+                  </div>
+                  <div style="font-size:11px; color:#71717a;">No description</div>
+                  <div class="sfx-pm-timeline-preview" aria-hidden="true">
+                    <div class="sfx-pm-track"><span class="sfx-pm-clip" style="width:45%;"></span><span class="sfx-pm-clip" style="width:28%; margin-left:8%;"></span><span class="sfx-pm-clip sfx-pm-clip--teal" style="width:14%;"></span></div>
+                    <div class="sfx-pm-track"><span class="sfx-pm-clip" style="width:18%; margin-left:12%;"></span><span class="sfx-pm-clip" style="width:35%; margin-left:6%;"></span><span class="sfx-pm-clip" style="width:20%;"></span></div>
+                    <div class="sfx-pm-track"><span class="sfx-pm-clip sfx-pm-clip--teal" style="width:24%; margin-left:4%;"></span><span class="sfx-pm-clip" style="width:42%; margin-left:10%;"></span></div>
+                    <div class="sfx-pm-track"><span class="sfx-pm-clip" style="width:82%;"></span><span class="sfx-pm-clip" style="width:14%; margin-left:4%;"></span></div>
+                  </div>
+                  <div style="display:flex; justify-content:space-between; font-size:11px; color:#8e8e93;">
+                    <span>24 Clips</span>
+                    <span>6 Tracks</span>
+                    <span>00:22.47</span>
+                  </div>
+                  <div style="display:flex; gap:8px;">
+                    <button type="button" class="sfx-dl-cta sfx-pm-place-btn" style="height:32px; font-size:11.5px; flex:1;">&#9654; Place at Playhead</button>
+                    <button type="button" class="sfx-dl-mini-btn sfx-pm-export-btn" style="height:32px;" title="Export .sfxpreset">.sfxpreset</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- ── WORKSPACE SETTINGS MODAL ── -->
+            <div id="sfx-ws-modal" class="sfx-ws-modal" role="dialog" aria-modal="true" aria-label="Workspace Settings">
+              <div class="sfx-ws-dialog">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                  <strong style="font-size:14px; color:#fff;">Workspace Settings</strong>
+                  <button type="button" class="sfx-dl-mini-btn" id="sfx-ws-close">&times;</button>
+                </div>
+                <div style="font-size:11px; font-weight:700; color:#a1a1aa; text-transform:uppercase; letter-spacing:0.05em;">Display Mode</div>
+                <div class="sfx-ws-mode-grid">
+                  <button type="button" class="sfx-ws-mode-btn is-active" data-ws-mode="pc"><strong>PC Mode (100%)</strong><span>Default interface size &amp; spacing</span></button>
+                  <button type="button" class="sfx-ws-mode-btn" data-ws-mode="laptop"><strong>Laptop Mode (82%)</strong><span>Compact global scale for laptop displays</span></button>
+                </div>
+                <div style="font-size:11px; font-weight:700; color:#a1a1aa; text-transform:uppercase; letter-spacing:0.05em; margin-top:16px; margin-bottom:8px;">Visible Navigation Tabs</div>
+                <div id="sfx-ws-tabs-list" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px;">
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" data-ws-tab="browser" checked /> Browser</label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" data-ws-tab="ai" checked /> AI SFX</label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" data-ws-tab="downloader" checked /> Downloader</label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" data-ws-tab="presets" checked /> Presets</label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" data-ws-tab="bgm" checked /> BGM Flow</label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" data-ws-tab="analytics" checked /> Analytics</label>
+                  <label style="display:flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" data-ws-tab="audio" checked /> Audio Tools</label>
+                </div>
+                <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#34d399;">
+                  <span>&#9679; Auto Save: Enabled</span>
+                  <button type="button" class="sfx-dl-cta" id="sfx-ws-done" style="width:auto; height:30px; padding:0 16px; font-size:11.5px;">Done</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- ── CREATOR ANNOUNCEMENTS & PLUGIN UPDATES MODAL ── -->
+            <div id="sfx-ann-modal" class="sfx-ws-modal" role="dialog" aria-modal="true" aria-label="Message from Creator and Plugin Updates">
+              <div class="sfx-ws-dialog">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                  <strong style="font-size:14px; color:#fff;">Message from Creator &amp; Updates</strong>
+                  <button type="button" class="sfx-dl-mini-btn" id="sfx-ann-close">&times;</button>
+                </div>
+                <div style="background:#0b0e14; border:1px solid #22293a; border-radius:8px; padding:12px; margin-bottom:10px;">
+                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                    <strong style="font-size:12.5px; color:#60a5fa;">SFX Composer v2.2.0</strong>
+                    <span class="sfx-pm-ready-pill">Up to Date</span>
+                  </div>
+                  <ul style="margin:0; padding-left:16px; font-size:11.5px; color:#cbd5e1; line-height:1.55;">
+                    <li>SFX Timeline Preset Manager: Save, export, and restore multi-track SFX arrangements.</li>
+                    <li>Inline Timeline Layer Color Labeling directly inside the main SFX Library.</li>
+                    <li>Online Downloader PRO with multi-platform detection and format/quality controls.</li>
+                  </ul>
+                </div>
+                <div style="display:flex; justify-content:flex-end;">
+                  <button type="button" class="sfx-dl-cta" id="sfx-ann-done" style="width:auto; height:30px; padding:0 16px; font-size:11.5px;">Got it</button>
                 </div>
               </div>
             </div>
@@ -1343,7 +1678,7 @@
             <li><a href="index.html" style="color: var(--sfx-text-muted); text-decoration: none;">Overview</a></li>
             <li><a href="demo.html" style="color: var(--sfx-text-muted); text-decoration: none;">Live Demo</a></li>
             <li><a href="screenshots.html" style="color: var(--sfx-text-muted); text-decoration: none;">Studio Gallery</a></li>
-            <li><a href="library.html" style="color: var(--sfx-text-muted); text-decoration: none;">7GB SFX Library</a></li>
+            <li><a href="library.html" style="color: var(--sfx-text-muted); text-decoration: none;">6GB SFX Library</a></li>
             <li><a href="#customer-dashboard" class="open-customer-dashboard-link" style="color: var(--sfx-accent); text-decoration: none;">My License &amp; Downloads</a></li>
           </ul>
         </div>
@@ -1553,7 +1888,7 @@
           <div style="background: #141f2e; border: 1px solid rgba(10, 132, 255, 0.3); border-radius: var(--sfx-radius); padding: 14px; display: flex; justify-content: space-between; align-items: center;">
             <div>
               <div style="font-weight: 700; font-size: 14px;" id="checkout-tier-name">SFX Composer Ultimate Bundle</div>
-              <div style="font-size: 11.5px; color: var(--sfx-text-muted);">Software + 7GB SFX Library (20 Folders) · Lifetime Access</div>
+              <div style="font-size: 11.5px; color: var(--sfx-text-muted);">Software + 6GB SFX Library (20 Folders) · Lifetime Access</div>
             </div>
             <strong style="font-size: 22px; color: var(--sfx-accent);" id="checkout-total-price">₹199</strong>
           </div>
@@ -1608,10 +1943,10 @@
             </a>
           </div>
 
-          <!-- Product 2: 7GB SFX Library Delivery -->
+          <!-- Product 2: 6GB SFX Library Delivery -->
           <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 8px; padding: 14px; margin-bottom: 16px;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-              <span style="font-size: 12px; font-weight: 800; color: #34d399;">PRODUCT 2: 7GB Master SFX Library</span>
+              <span style="font-size: 12px; font-weight: 800; color: #34d399;">PRODUCT 2: 6GB Master SFX Library</span>
               <span style="font-size: 10.5px; color: #a7f3d0; background: rgba(16, 185, 129, 0.2); padding: 1px 6px; border-radius: 4px;">High-Speed Delivery</span>
             </div>
             <p style="font-size: 11.5px; color: var(--sfx-text-muted); margin: 0 0 10px 0; line-height: 1.45;">
@@ -1619,7 +1954,7 @@
             </p>
             <a href="#" id="success-sfx-library-btn" target="_blank" rel="noopener noreferrer" class="sfx-site-btn-primary" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 11px; font-size: 13px; font-weight: 700; background: #059669; border-color: #10b981; text-decoration: none;">
               <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-              Download SFX Library (7GB)
+              Download SFX Library (6GB)
             </a>
           </div>
 
@@ -1962,7 +2297,6 @@
   <script src="js/audio-engine.js"></script>
   <script src="js/browser-demo-adapter.js"></script>
   <script src="js/plugin-controller.js"></script>
-  <script src="js/universal-explain.js" defer></script>
   <script src="js/payment-service.js"></script>
   <script src="js/content-service.js"></script>
     <script src="js/motion-system.js" defer></script>

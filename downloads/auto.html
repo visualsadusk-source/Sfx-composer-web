@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
+  <title>SFX Composer Installer</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #05070d;
+      color: #cbd5e1;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .msg { font-size: 13px; padding: 16px; }
+  </style>
+</head>
+<body>
+  <div class="msg" id="status">Starting SFX Composer installer download…</div>
+  <script>
+    (function () {
+      var statusEl = document.getElementById('status');
+      var prodOrigin = 'https://sfxcomposer.in';
+      var resolvedOrigin = (window.location && window.location.origin && window.location.origin !== 'null')
+        ? window.location.origin
+        : prodOrigin;
+      var target = resolvedOrigin + '/downloads/latest.zxp?t=' + Date.now();
+
+      function triggerDownload() {
+        var a = document.createElement('a');
+        a.href = target;
+        a.download = 'latest.zxp';
+        a.style.display = 'none';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        statusEl.textContent = 'Download started. You may close this tab.';
+
+        // Attempt to close the temporary tab shortly after download registration
+        setTimeout(function () {
+          try { window.open('', '_self'); } catch (_e) {}
+          try { window.close(); } catch (_e) {}
+        }, 700);
+      }
+
+      fetch(target, { method: 'HEAD', cache: 'no-store' })
+        .then(function (res) {
+          var ct = (res.headers.get('content-type') || '').toLowerCase();
+          if (!res.ok || ct.indexOf('text/html') !== -1) {
+            statusEl.textContent = 'Installer download is currently unavailable.';
+            return;
+          }
+          triggerDownload();
+        })
+        .catch(function () {
+          triggerDownload();
+        });
+    })();
+  </script>
+</body>
+</html>

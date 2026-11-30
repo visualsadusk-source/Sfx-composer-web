@@ -123,7 +123,41 @@ const server = http.createServer((req, res) => {
     }
   }
 
-  // 1.5. Secure Download Gateway: NEVER serve /downloads/ statically!
+  // 1.5. Direct Latest ZXP & Temporary Auto-Download Tab (public single-installer endpoint)
+  if (cleanPath === '/downloads/latest.zxp') {
+    const zxpPath = path.join(__dirname, 'downloads', 'latest.zxp');
+    return fs.stat(zxpPath, (err, stats) => {
+      if (err || !stats.isFile()) {
+        res.writeHead(404, { 'Content-Type': 'text/plain' });
+        return res.end('404 Not Found');
+      }
+      res.writeHead(200, {
+        'Content-Type': 'application/octet-stream',
+        'Content-Length': stats.size,
+        'Content-Disposition': 'attachment; filename="latest.zxp"',
+        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0',
+        'Pragma': 'no-cache',
+        'Expires': '0'
+      });
+      fs.createReadStream(zxpPath).pipe(res);
+    });
+  }
+  if (cleanPath === '/downloads/auto.html') {
+    const autoPath = path.join(__dirname, 'downloads', 'auto.html');
+    return fs.readFile(autoPath, (err, data) => {
+      if (err) {
+        res.writeHead(404, { 'Content-Type': 'text/plain' });
+        return res.end('404 Not Found');
+      }
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0'
+      });
+      res.end(data);
+    });
+  }
+
+  // Secure Download Gateway: NEVER serve other /downloads/ statically!
   if (cleanPath.startsWith('/downloads/')) {
     return apiHandlers['/api/download'](req, res);
   }

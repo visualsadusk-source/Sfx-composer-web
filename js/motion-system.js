@@ -223,7 +223,7 @@
     var routeLabels = {
       overview: 'Overview \u2022 Sound Awakening',
       demo: 'Live Demo \u2022 Studio in Action',
-      library: '7GB Library \u2022 Infinite Sound',
+      library: '6GB Library \u2022 Infinite Sound',
       gallery: 'Studio Gallery \u2022 Visual Exploration'
     };
 

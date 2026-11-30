@@ -1,11 +1,11 @@
 /**
  * js/feature-flags.js
  * Central feature flags for SFX Composer website.
- * Toggle ENABLE_AUDIO_EFFECTS_STORE to true to restore the Audio Effects / 7GB SFX Library store.
+ * Toggle ENABLE_AUDIO_EFFECTS_STORE to true to restore the Audio Effects / 6GB SFX Library store.
  */
 (function () {
   window.SFX_FEATURE_FLAGS = Object.freeze({
-    ENABLE_AUDIO_EFFECTS_STORE: false
+    ENABLE_AUDIO_EFFECTS_STORE: true
   });
 
   if (!window.SFX_FEATURE_FLAGS.ENABLE_AUDIO_EFFECTS_STORE) {
@@ -33,7 +33,7 @@
         if (link) li.style.display = 'none';
       });
 
-      // Update checkout & pricing copy on public pages so Audio Effects / 7GB Library is not offered for sale
+      // Update checkout & pricing copy on public pages so Audio Effects / 6GB Library is not offered for sale
       document.querySelectorAll('.ew-pricing-card h3').forEach(function (el) {
         if (el.textContent.indexOf('Ultimate Bundle') !== -1) {
           el.textContent = 'SFX Composer Pro Software';
@@ -45,7 +45,7 @@
         }
       });
       document.querySelectorAll('.ew-pricing-card .ew-check-list li').forEach(function (li) {
-        if (li.textContent.indexOf('7GB Master SFX Library') !== -1) {
+        if (li.textContent.indexOf('6GB Master SFX Library') !== -1) {
           li.style.display = 'none';
         }
       });
@@ -55,14 +55,14 @@
         }
       });
       document.querySelectorAll('#sfx-checkout-modal div').forEach(function (div) {
-        if (div.children.length === 0 && div.textContent.indexOf('Software + 7GB SFX Library') !== -1) {
+        if (div.children.length === 0 && div.textContent.indexOf('Software + 6GB SFX Library') !== -1) {
           div.textContent = 'SFX Composer Pro Software · Lifetime License';
         }
       });
 
-      // On index.html, hide the "7GB Master SFX Library Included" feature card & 7GB stat if present
+      // On index.html, hide the "6GB Master SFX Library Included" feature card & 6GB stat if present
       document.querySelectorAll('.ew-feature-card').forEach(function (card) {
-        if (card.textContent.indexOf('7GB Master SFX Library') !== -1) {
+        if (card.textContent.indexOf('6GB Master SFX Library') !== -1) {
           card.style.display = 'none';
         }
       });

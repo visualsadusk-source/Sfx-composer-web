@@ -468,7 +468,7 @@
             currency: orderData.currency || 'INR',
             name: 'SFX Composer',
             description: (window.SFX_FEATURE_FLAGS && window.SFX_FEATURE_FLAGS.ENABLE_AUDIO_EFFECTS_STORE)
-              ? 'SFX Composer Ultimate Bundle (Software + 7GB SFX Library)'
+              ? 'SFX Composer Ultimate Bundle (Software + 6GB SFX Library)'
               : 'SFX Composer Pro Software (Premiere Pro & After Effects Extension)',
             image: 'assets/brand/mark-128.png',
             order_id: orderData.order_id,
@@ -1058,7 +1058,7 @@
       }
 
       var productName = portal.entitlements?.product_name || 
-        ((hasPlugin && hasLibrary) ? 'SFX Composer Complete Bundle' : (hasPlugin ? 'SFX Composer Pro Software' : '7GB Master SFX Library'));
+        ((hasPlugin && hasLibrary) ? 'SFX Composer Complete Bundle' : (hasPlugin ? 'SFX Composer Pro Software' : '6GB Master SFX Library'));
 
       // ── 1. Render Account Entitlement Status Banner ──
       if (statusBanner) {
@@ -1272,8 +1272,8 @@
         }
       }
 
-      // ── 3. Render Downloads (Plugin and/or 7GB Library) ──
-      // Requirement: If customer purchased only plugin, do not show 7GB library download.
+      // ── 3. Render Downloads (Plugin and/or 6GB Library) ──
+      // Requirement: If customer purchased only plugin, do not show 6GB library download.
       // If customer purchased only library, do not show plugin license.
       if (downloadsContainer) {
         if (!isPaid) {
@@ -1350,7 +1350,7 @@
               '<div class="sfx-dl-card sfx-dl-card--library">' +
                 '<div class="sfx-dl-card__head">' +
                   '<div>' +
-                    '<h5 class="sfx-dl-card__name">7GB Master SFX Library</h5>' +
+                    '<h5 class="sfx-dl-card__name">6GB Master SFX Library</h5>' +
                     '<div class="sfx-dl-card__sub">24-bit / 48kHz Broadcast WAV Archive</div>' +
                   '</div>' +
                   '<span class="sfx-dl-badge sfx-dl-badge--green">Unlocked</span>' +
@@ -1358,13 +1358,13 @@
                 '<div class="sfx-dl-meta">' +
                   '<div class="sfx-dl-meta__item"><span class="sfx-dl-meta__label">Sound Effects</span><span class="sfx-dl-meta__value">4,500+ Files</span></div>' +
                   '<div class="sfx-dl-meta__item"><span class="sfx-dl-meta__label">Categories</span><span class="sfx-dl-meta__value">18 Categories</span></div>' +
-                  '<div class="sfx-dl-meta__item"><span class="sfx-dl-meta__label">Archive Size</span><span class="sfx-dl-meta__value">~6.2–7.0 GB ZIP</span></div>' +
+                  '<div class="sfx-dl-meta__item"><span class="sfx-dl-meta__label">Archive Size</span><span class="sfx-dl-meta__value">~6.0 GB ZIP</span></div>' +
                   '<div class="sfx-dl-meta__item"><span class="sfx-dl-meta__label">Access Status</span><span class="sfx-dl-meta__value sfx-dl-meta__value--green">Authorized</span></div>' +
                 '</div>' +
                 '<div class="sfx-dl-card__actions">' +
                   '<button type="button" id="cdm-sfx-library-btn" data-dl-url="' + sfxLibUrl + '" class="sfx-dl-btn sfx-dl-btn--green">' +
                     dlIconSvg +
-                    '<span class="sfx-dl-btn__label">Download 7GB Master SFX Library</span>' +
+                    '<span class="sfx-dl-btn__label">Download 6GB Master SFX Library</span>' +
                   '</button>' +
                   '<div id="cdm-lib-status" class="sfx-dl-status">' +
                     '<div class="sfx-dl-status__row"><span id="cdm-lib-status-text"></span><button type="button" id="cdm-lib-retry-btn" class="sfx-dl-retry-btn" style="display:none;">Retry</button></div>' +

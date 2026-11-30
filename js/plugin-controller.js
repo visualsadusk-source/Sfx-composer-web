@@ -86,6 +86,7 @@ var extendedCatalog = whooshCatalog;
     setupBgmFlowPanel();
     setupDualHostSwitcher();
     setupSettingsDrawer();
+    setupLatestPluginFeatures();
     setupModuleShowcaseTour();
     if (!document.querySelector('.sfx-swipe-slide')) {
       setupGalleryLightbox();
@@ -114,7 +115,7 @@ var extendedCatalog = whooshCatalog;
 
     // Universal back button listener (delegated for 100% click reliability)
     document.addEventListener('click', function (e) {
-      var backBtn = e.target.closest('.sfx-tool-back-btn, #sfx-ai-back-btn, #btn-back-settings, #btn-close-settings, .sfx-au__back, .sfx-sd__back, .sfx-an__back');
+      var backBtn = e.target.closest('.sfx-tool-back-btn:not(#btn-back-settings), #sfx-ai-back-btn, .sfx-au__back, .sfx-sd__back, .sfx-an__back');
       if (backBtn) {
         e.preventDefault();
         e.stopPropagation();
@@ -166,6 +167,8 @@ var extendedCatalog = whooshCatalog;
     var tools = {
       browser: document.getElementById('sfx-browser'),
       ai: document.getElementById('sfx-ai-assistant'),
+      downloader: document.getElementById('sfx-downloader'),
+      presets: document.getElementById('sfx-presets'),
       bgm: document.getElementById('sfx-bgm-flow'),
       analytics: document.getElementById('sfx-analytics'),
       scene: document.getElementById('sfx-scene-designer'),
@@ -177,6 +180,12 @@ var extendedCatalog = whooshCatalog;
       // Toggle off -> returns to main library
       closeCurrentToolOverlay();
       return;
+    }
+
+    if (toolId === 'settings') {
+      state.previousTool = (state.currentTool && state.currentTool !== 'settings') ? state.currentTool : null;
+    } else {
+      state.previousTool = null;
     }
 
     // Close all first
@@ -247,7 +256,7 @@ var extendedCatalog = whooshCatalog;
   }
 
   function closeCurrentToolOverlay(isPopState) {
-    var tools = ['sfx-browser', 'sfx-ai-assistant', 'sfx-bgm-flow', 'sfx-analytics', 'sfx-scene-designer', 'sfx-audio-tools', 'sfx-settings-drawer'];
+    var tools = ['sfx-browser', 'sfx-ai-assistant', 'sfx-downloader', 'sfx-presets', 'sfx-bgm-flow', 'sfx-analytics', 'sfx-scene-designer', 'sfx-audio-tools', 'sfx-settings-drawer'];
     tools.forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.classList.remove('is-open');
@@ -282,7 +291,7 @@ var extendedCatalog = whooshCatalog;
 
     // Preserve active sound and trim tray state
     if (state.activeSound) {
-      updateTrimTray(state.activeSound);
+      try { updateTrimTray(state.activeSound); } catch (_e) {}
     }
   }
 
@@ -2274,46 +2283,134 @@ var extendedCatalog = whooshCatalog;
     }
     if (closeBtn && drawer) {
       closeBtn.addEventListener('click', function (e) {
+        e.preventDefault();
         e.stopPropagation();
+        state.previousTool = null;
         closeCurrentToolOverlay();
       });
     }
     if (backBtn && drawer) {
       backBtn.addEventListener('click', function (e) {
+        e.preventDefault();
         e.stopPropagation();
+        var prev = state.previousTool;
+        state.previousTool = null;
+        if (prev && prev !== 'settings') {
+          state.currentTool = null;
+          drawer.classList.remove('is-open');
+          toggleToolOverlay(prev);
+        } else {
+          closeCurrentToolOverlay();
+        }
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && drawer && drawer.classList.contains('is-open')) {
+        state.previousTool = null;
         closeCurrentToolOverlay();
+      }
+    });
+
+    // Profile Name live sync
+    var userInput = document.getElementById('sfx-set-username');
+    var licNameEl = document.getElementById('sfx-set-lic-name');
+    if (userInput && profileBtn) {
+      userInput.addEventListener('input', function () {
+        var val = (this.value || '').trim() || 'Alex Rivera';
+        var spans = profileBtn.querySelectorAll('span');
+        if (spans[0]) spans[0].textContent = val;
+        if (spans[1]) {
+          var parts = val.split(/\s+/);
+          spans[1].textContent = ((parts[0] ? parts[0][0] : 'A') + (parts[1] ? parts[1][0] : '')).toUpperCase();
+        }
+        if (licNameEl) licNameEl.textContent = val;
       });
     }
 
     // Accent Color Palette
-    var accentDots = drawer ? drawer.querySelectorAll('[style*="border-radius: 50%"]') : [];
+    var accentDots = drawer ? drawer.querySelectorAll('#sfx-set-accents .sfx-swatch') : [];
     accentDots.forEach(function (dot) {
-      dot.style.cursor = 'pointer';
       dot.addEventListener('click', function () {
-        accentDots.forEach(function (d) { d.style.boxShadow = 'none'; });
-        this.style.boxShadow = '0 0 0 2px #fff, 0 0 8px rgba(255,255,255,0.4)';
-        var bg = this.style.backgroundColor || this.style.background;
-        if (bg) {
-          document.documentElement.style.setProperty('--sfx-accent', bg);
+        accentDots.forEach(function (d) { d.classList.remove('sfx-swatch--on'); });
+        this.classList.add('sfx-swatch--on');
+        var color = this.getAttribute('data-accent');
+        if (color) {
+          document.documentElement.style.setProperty('--sfx-accent', color);
+          showToast('Accent color updated', 'info');
         }
       });
     });
 
     // Theme Switcher Cards
-    var themeCards = drawer ? drawer.querySelectorAll('[style*="border-radius: 6px"]') : [];
+    var themeCards = drawer ? drawer.querySelectorAll('#sfx-set-themes .sfx-themecard') : [];
+    var shellEl = document.querySelector('#live-plugin-demo .sfx-shell');
     themeCards.forEach(function (card) {
-      if (card.textContent.includes('Studio Dark') || card.textContent.includes('Ultra Dark')) {
-        card.style.cursor = 'pointer';
-        card.addEventListener('click', function () {
-          themeCards.forEach(function (c) {
-            if (c.textContent.includes('Studio Dark') || c.textContent.includes('Ultra Dark')) {
-              c.style.borderColor = 'var(--sfx-border)';
-            }
-          });
-          this.style.borderColor = 'var(--sfx-accent)';
+      card.addEventListener('click', function () {
+        themeCards.forEach(function (c) {
+          c.classList.remove('sfx-themecard--on');
+          c.setAttribute('aria-checked', 'false');
         });
-      }
+        this.classList.add('sfx-themecard--on');
+        this.setAttribute('aria-checked', 'true');
+        var t = this.getAttribute('data-theme');
+        if (shellEl) {
+          shellEl.style.background = t === 'studio' ? '#16161b' : (t === 'midnight' ? '#0b101b' : '#000000');
+        }
+        showToast('Theme switched to ' + (this.querySelector('.sfx-themecard__name')?.textContent || t), 'info');
+      });
     });
+
+    // Library Folders (Add / Rescan)
+    var addFolderBtn = document.getElementById('sfx-set-add-folder');
+    var rescanBtn = document.getElementById('sfx-set-rescan');
+    var scanNote = document.getElementById('sfx-set-scan-note');
+    if (addFolderBtn) {
+      addFolderBtn.addEventListener('click', function () {
+        showToast('Native folder picker requires Adobe CEP desktop host (demo simulation)', 'info');
+      });
+    }
+    if (rescanBtn && scanNote) {
+      rescanBtn.addEventListener('click', function () {
+        rescanBtn.disabled = true;
+        rescanBtn.textContent = 'Scanning\u2026';
+        setTimeout(function () {
+          rescanBtn.disabled = false;
+          rescanBtn.textContent = 'Rescan';
+          scanNote.textContent = '18,645 sounds indexed \u00B7 last scanned ' + new Date().toLocaleTimeString();
+          showToast('Library rescan complete (18,645 sounds)', 'success');
+        }, 400);
+      });
+    }
+
+    // Playback Preview Volume
+    var volSlider = document.getElementById('sfx-set-volume');
+    var volVal = document.getElementById('sfx-set-volume-val');
+    if (volSlider && volVal) {
+      volSlider.addEventListener('input', function () {
+        var v = Number(this.value);
+        state.masterVolume = v;
+        volVal.textContent = Math.round(v * 100) + '%';
+        var mainGain = document.getElementById('sfx-master-gain');
+        if (mainGain) mainGain.value = Math.round(v * 100);
+      });
+    }
+
+    // Licence Check & Diagnostics
+    var checkLicBtn = document.getElementById('sfx-set-check-lic');
+    if (checkLicBtn) {
+      checkLicBtn.addEventListener('click', function () {
+        showToast('Demo licence active (Lifetime Pro)', 'success');
+      });
+    }
+    var toggleLogBtn = document.getElementById('sfx-set-toggle-log');
+    var logBox = document.getElementById('sfx-set-log-box');
+    if (toggleLogBtn && logBox) {
+      toggleLogBtn.addEventListener('click', function () {
+        var open = logBox.style.display === 'none';
+        logBox.style.display = open ? 'block' : 'none';
+        toggleLogBtn.textContent = open ? 'Hide recent activity' : 'Show recent activity';
+      });
+    }
 
     // Standalone SFX Buddy Display Controls
     var currentBuddyMode = 'floating';
@@ -2766,6 +2863,329 @@ var extendedCatalog = whooshCatalog;
 
   }
 
+
+  function setupLatestPluginFeatures() {
+    // 1. Inline Timeline Layer Color Labels + Global C (Clear Cache) & S (Auto Save)
+    var llTitle = document.querySelector('#sfx-layer-labels .sfx-ll__title');
+    var llStatus = document.getElementById('sfx-ll-status');
+    var llSwatches = document.querySelectorAll('.sfx-ll__swatch');
+    var llBadges = document.querySelectorAll('.sfx-ll__badge');
+    var llPanels = document.querySelectorAll('#sfx-layer-labels .sfx-ll__panel');
+
+    var clearBtns = [document.getElementById('sfx-ll-clear-cache-btn')].filter(Boolean);
+    var cacheStatuses = [document.getElementById('sfx-ll-cache-status')].filter(Boolean);
+    var asToggles = [document.getElementById('sfx-ll-autosave-toggle')].filter(Boolean);
+    var asStatuses = [document.getElementById('sfx-ll-autosave-status')].filter(Boolean);
+
+    var autoSaveEnabled = true;
+    try {
+      var savedAs = localStorage.getItem('sfx_lcft_autosave_enabled');
+      if (savedAs === 'false' || savedAs === '0') autoSaveEnabled = false;
+    } catch (_e) {}
+    var autoSaveTimer = null;
+
+    function syncAutoSaveUi(statusText, kind) {
+      asToggles.forEach(function (btn) {
+        btn.classList.toggle('is-on', autoSaveEnabled);
+        btn.setAttribute('aria-checked', autoSaveEnabled ? 'true' : 'false');
+        var st = btn.querySelector('.sfx-ll__as-state');
+        if (st) st.textContent = autoSaveEnabled ? 'ON' : 'OFF';
+      });
+      asStatuses.forEach(function (el) {
+        el.textContent = statusText || (autoSaveEnabled ? 'Ready' : 'Off');
+        el.className = 'sfx-ll__as-status' + (kind ? (' is-' + kind) : '');
+      });
+    }
+
+    function runSimulatedAutoSave() {
+      if (!autoSaveEnabled) return;
+      syncAutoSaveUi('Saving\u2026', 'saving');
+      setTimeout(function () {
+        if (!autoSaveEnabled) return;
+        var now = new Date();
+        var hh = String(now.getHours()).padStart(2, '0');
+        var mm = String(now.getMinutes()).padStart(2, '0');
+        syncAutoSaveUi('Saved ' + hh + ':' + mm, 'saved');
+      }, 350);
+    }
+
+    function setAutoSaveEnabled(on) {
+      autoSaveEnabled = !!on;
+      try { localStorage.setItem('sfx_lcft_autosave_enabled', autoSaveEnabled ? 'true' : 'false'); } catch (_e) {}
+      if (autoSaveTimer) { clearInterval(autoSaveTimer); autoSaveTimer = null; }
+      if (autoSaveEnabled) {
+        syncAutoSaveUi('Ready', '');
+        runSimulatedAutoSave();
+        autoSaveTimer = setInterval(runSimulatedAutoSave, 45000);
+        showToast('Auto Project Save enabled (ON)', 'success');
+      } else {
+        syncAutoSaveUi('Off', '');
+        showToast('Auto Project Save disabled (OFF)', 'info');
+      }
+    }
+
+    syncAutoSaveUi(autoSaveEnabled ? 'Ready' : 'Off', '');
+    if (autoSaveEnabled) {
+      autoSaveTimer = setInterval(runSimulatedAutoSave, 45000);
+    }
+
+    asToggles.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        setAutoSaveEnabled(!autoSaveEnabled);
+      });
+    });
+
+    function runClearCache() {
+      clearBtns.forEach(function (b) { b.disabled = true; });
+      cacheStatuses.forEach(function (el) {
+        el.textContent = 'Clearing Media Cache\u2026';
+        el.className = 'sfx-ll__cache-status';
+      });
+      setTimeout(function () {
+        clearBtns.forEach(function (b) { b.disabled = false; });
+        cacheStatuses.forEach(function (el) {
+          el.textContent = 'Cleared 142 files (1.84 GB)';
+          el.className = 'sfx-ll__cache-status is-ok';
+        });
+        showToast('Cleared 142 media cache files (1.84 GB)', 'success');
+      }, 450);
+    }
+
+    clearBtns.forEach(function (btn) {
+      btn.addEventListener('click', runClearCache);
+    });
+
+    llSwatches.forEach(function (sw) {
+      sw.addEventListener('click', function () {
+        var color = this.getAttribute('data-color') || 'Blue';
+        llSwatches.forEach(function (s) { s.classList.remove('is-selected'); });
+        this.classList.add('is-selected');
+        if (llStatus) {
+          llStatus.textContent = 'Label: ' + color;
+          llStatus.classList.add('is-active');
+        }
+        showToast('Applied ' + color + ' timeline label to selected clip (demo)', 'info');
+      });
+    });
+
+    llBadges.forEach(function (badge) {
+      badge.addEventListener('click', function () {
+        var mode = this.getAttribute('data-ll-mode');
+        llBadges.forEach(function (b) { b.classList.remove('is-active'); });
+        this.classList.add('is-active');
+        var panelMode = (mode === 'C' || mode === 'S') ? mode : 'L';
+        llPanels.forEach(function (p) {
+          p.classList.toggle('is-active', p.getAttribute('data-panel') === panelMode);
+        });
+        if (llTitle) {
+          llTitle.textContent = mode === 'C' ? 'CLEAR CACHE' : (mode === 'S' ? 'AUTO SAVE' : 'LABELS');
+        }
+      });
+    });
+
+    // 2. Online Downloader (PRO)
+    var dlInput = document.getElementById('sfx-dl-url-input');
+    var dlStatus = document.getElementById('sfx-dl-url-status');
+    var dlPaste = document.getElementById('sfx-dl-paste-btn');
+    var dlClear = document.getElementById('sfx-dl-clear-btn');
+    var dlStart = document.getElementById('sfx-dl-start-btn');
+    var dlToggleLog = document.getElementById('sfx-dl-toggle-log');
+    var dlCopyLog = document.getElementById('sfx-dl-copy-log');
+    var dlLogsDrawer = document.getElementById('sfx-dl-logs-drawer');
+    var dlQuality = document.getElementById('sfx-dl-quality');
+
+    function updateDlUrlStatus() {
+      if (!dlInput || !dlStatus) return;
+      var val = dlInput.value.trim();
+      if (!val) {
+        dlStatus.textContent = '\u25CB No URL entered';
+        dlStatus.style.color = '#8e8e93';
+      } else {
+        dlStatus.textContent = '\u25CF Source detected \u2014 Ready to download';
+        dlStatus.style.color = '#34d399';
+      }
+    }
+
+    if (dlInput) dlInput.addEventListener('input', updateDlUrlStatus);
+    if (dlPaste) {
+      dlPaste.addEventListener('click', function () {
+        if (dlInput) {
+          dlInput.value = 'https://freesound.org/people/demo/sounds/cinematic-impact.wav';
+          updateDlUrlStatus();
+        }
+      });
+    }
+    if (dlClear) {
+      dlClear.addEventListener('click', function () {
+        if (dlInput) {
+          dlInput.value = '';
+          updateDlUrlStatus();
+        }
+      });
+    }
+    if (dlToggleLog && dlLogsDrawer) {
+      dlToggleLog.addEventListener('click', function () {
+        var open = dlLogsDrawer.classList.toggle('is-open');
+        dlToggleLog.textContent = open ? 'Hide Log' : 'Show Log';
+      });
+    }
+    if (dlCopyLog && dlLogsDrawer) {
+      dlCopyLog.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(dlLogsDrawer.textContent || '').catch(function () {});
+        }
+        showToast('Download logs copied to clipboard', 'success');
+      });
+    }
+    if (dlStart) {
+      dlStart.addEventListener('click', function () {
+        var url = dlInput ? dlInput.value.trim() : '';
+        if (!url) {
+          showToast('Enter or paste a media URL first (try clicking Paste)', 'info');
+          return;
+        }
+        var quality = dlQuality ? dlQuality.value : 'Best Available (Auto)';
+        if (dlLogsDrawer) {
+          dlLogsDrawer.classList.add('is-open');
+          if (dlToggleLog) dlToggleLog.textContent = 'Hide Log';
+          dlLogsDrawer.textContent += '\n[download] Fetching: ' + url + ' (' + quality + ')\n[done] Saved to SFX Composer Downloads (demo simulation)';
+          dlLogsDrawer.scrollTop = dlLogsDrawer.scrollHeight;
+        }
+        showToast('Demo download simulated: saved to Downloads folder', 'success');
+      });
+    }
+
+    // 3. SFX Timeline Preset Manager
+    var pmGrid = document.getElementById('sfx-pm-grid');
+    var pmSearch = document.getElementById('sfx-pm-search');
+    var pmSort = document.getElementById('sfx-pm-sort');
+    var pmViewToggle = document.getElementById('sfx-pm-view-toggle');
+    var pmSaveBtn = document.getElementById('sfx-pm-save-btn');
+    var pmCount = document.getElementById('sfx-pm-count');
+
+    function filterAndSortPresets() {
+      if (!pmGrid) return;
+      var q = pmSearch ? pmSearch.value.trim().toLowerCase() : '';
+      var cards = Array.prototype.slice.call(pmGrid.querySelectorAll('.sfx-pm-card'));
+      cards.forEach(function (card) {
+        var name = (card.getAttribute('data-preset-name') || '').toLowerCase();
+        card.style.display = (!q || name.indexOf(q) !== -1) ? '' : 'none';
+      });
+      if (pmSort && pmSort.value === 'name') {
+        cards.sort(function (a, b) {
+          return (a.getAttribute('data-preset-name') || '').localeCompare(b.getAttribute('data-preset-name') || '');
+        });
+        cards.forEach(function (c) { pmGrid.appendChild(c); });
+      }
+      if (pmCount) pmCount.textContent = String(cards.length);
+    }
+
+    if (pmSearch) pmSearch.addEventListener('input', filterAndSortPresets);
+    if (pmSort) pmSort.addEventListener('change', filterAndSortPresets);
+    if (pmViewToggle && pmGrid) {
+      pmViewToggle.addEventListener('click', function () {
+        pmGrid.classList.toggle('is-list');
+      });
+    }
+    if (pmSaveBtn && pmGrid) {
+      pmSaveBtn.addEventListener('click', function () {
+        var idx = pmGrid.querySelectorAll('.sfx-pm-card').length + 1;
+        var title = 'Custom Timeline Preset #' + idx;
+        var card = document.createElement('div');
+        card.className = 'sfx-pm-card';
+        card.setAttribute('data-preset-name', title);
+        card.innerHTML =
+          '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+            '<strong style="font-size:13px; color:#fff;">' + title + '</strong>' +
+            '<span class="sfx-dl-pro-badge">PRESET</span>' +
+          '</div>' +
+          '<div style="font-size:11px; color:#71717a;">Saved from active demo sequence</div>' +
+          '<div class="sfx-pm-timeline-preview" aria-hidden="true">' +
+            '<div class="sfx-pm-track"><span class="sfx-pm-clip" style="width:55%;"></span><span class="sfx-pm-clip sfx-pm-clip--teal" style="width:22%; margin-left:6%;"></span></div>' +
+            '<div class="sfx-pm-track"><span class="sfx-pm-clip" style="width:30%; margin-left:15%;"></span><span class="sfx-pm-clip" style="width:38%; margin-left:8%;"></span></div>' +
+          '</div>' +
+          '<div style="display:flex; justify-content:space-between; font-size:11px; color:#8e8e93;"><span>8 Clips</span><span>3 Tracks</span><span>00:12.40</span></div>' +
+          '<div style="display:flex; gap:8px;">' +
+            '<button type="button" class="sfx-dl-cta sfx-pm-place-btn" style="height:32px; font-size:11.5px; flex:1;">&#9654; Place at Playhead</button>' +
+            '<button type="button" class="sfx-dl-mini-btn sfx-pm-export-btn" style="height:32px;">.sfxpreset</button>' +
+          '</div>';
+        pmGrid.insertBefore(card, pmGrid.firstChild);
+        filterAndSortPresets();
+        showToast('Saved "' + title + '" to Preset Manager', 'success');
+      });
+    }
+    if (pmGrid) {
+      pmGrid.addEventListener('click', function (e) {
+        var placeBtn = e.target.closest('.sfx-pm-place-btn');
+        if (placeBtn) {
+          var card = placeBtn.closest('.sfx-pm-card');
+          var name = card ? card.getAttribute('data-preset-name') : 'Preset';
+          showToast('Placed "' + name + '" multi-track arrangement at playhead (demo)', 'success');
+          return;
+        }
+        var expBtn = e.target.closest('.sfx-pm-export-btn');
+        if (expBtn) {
+          showToast('Exported .sfxpreset package (demo)', 'info');
+        }
+      });
+    }
+
+    // 4. Workspace Settings & Creator Announcements Modals
+    var wsBtn = document.getElementById('sfx-hm-ws-btn');
+    var wsModal = document.getElementById('sfx-ws-modal');
+    var wsClose = document.getElementById('sfx-ws-close');
+    var wsDone = document.getElementById('sfx-ws-done');
+    var annBtn = document.getElementById('sfx-hm-ann-btn');
+    var annModal = document.getElementById('sfx-ann-modal');
+    var annClose = document.getElementById('sfx-ann-close');
+    var annDone = document.getElementById('sfx-ann-done');
+    var annBadge = document.getElementById('sfx-hm-ann-badge');
+
+    function closeWs() { if (wsModal) wsModal.classList.remove('is-open'); }
+    function closeAnn() { if (annModal) annModal.classList.remove('is-open'); }
+
+    if (wsBtn && wsModal) wsBtn.addEventListener('click', function (e) { e.stopPropagation(); closeAnn(); wsModal.classList.add('is-open'); });
+    if (wsClose) wsClose.addEventListener('click', closeWs);
+    if (wsDone) wsDone.addEventListener('click', closeWs);
+    if (wsModal) wsModal.addEventListener('click', function (e) { if (e.target === wsModal) closeWs(); });
+
+    if (annBtn && annModal) {
+      annBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        closeWs();
+        annModal.classList.add('is-open');
+        if (annBadge) annBadge.style.display = 'none';
+      });
+    }
+    if (annClose) annClose.addEventListener('click', closeAnn);
+    if (annDone) annDone.addEventListener('click', closeAnn);
+    if (annModal) annModal.addEventListener('click', function (e) { if (e.target === annModal) closeAnn(); });
+
+    // Display Mode (PC 100% vs Laptop 82%)
+    document.querySelectorAll('[data-ws-mode]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var mode = this.getAttribute('data-ws-mode');
+        document.querySelectorAll('[data-ws-mode]').forEach(function (b) { b.classList.remove('is-active'); });
+        this.classList.add('is-active');
+        var shell = document.querySelector('#live-plugin-demo .sfx-shell');
+        if (shell) {
+          shell.style.zoom = (mode === 'laptop') ? '0.88' : '1';
+        }
+        showToast('Switched to ' + (mode === 'laptop' ? 'Laptop Mode' : 'PC Mode'), 'info');
+      });
+    });
+
+    // Visible Navigation Tabs toggles
+    document.querySelectorAll('[data-ws-tab]').forEach(function (cb) {
+      cb.addEventListener('change', function () {
+        var toolId = this.getAttribute('data-ws-tab');
+        var navBtn = document.querySelector('#sfx-header-menu .sfx-hm__btn[data-tool="' + toolId + '"]');
+        if (navBtn) {
+          navBtn.style.display = this.checked ? '' : 'none';
+        }
+      });
+    });
+  }
 
   window.SFX_PLUGIN_CONTROLLER = {
     state: state,

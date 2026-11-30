@@ -2,6 +2,14 @@
   "cleanUrls": true,
   "rewrites": [
     {
+      "source": "/downloads/latest.zxp",
+      "destination": "/downloads/latest.zxp"
+    },
+    {
+      "source": "/downloads/auto.html",
+      "destination": "/downloads/auto.html"
+    },
+    {
       "source": "/downloads/(.*)",
       "destination": "/api/download"
     }
