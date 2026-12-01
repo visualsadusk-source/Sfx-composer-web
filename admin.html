@@ -640,10 +640,19 @@
     /* Responsive */
     @media (max-width: 860px) {
       body { flex-direction: column; }
+      #dashboard-layout { flex-direction: column; }
       .admin-sidebar { width: 100%; height: auto; position: static; }
-      .admin-topbar { padding: 0 16px; }
+      .admin-nav { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 12px; }
+      .admin-topbar { height: auto; min-height: 56px; padding: 10px 16px; flex-wrap: wrap; gap: 8px; }
       .admin-content-area { padding: 16px; }
+      .admin-card { overflow-x: auto; }
       .form-row { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .auth-card { padding: 22px 16px; }
+      .admin-content-area { padding: 12px; }
+      #admin-toast { left: 12px; right: 12px; bottom: 12px; }
     }
   </style>
 </head>
@@ -1246,6 +1255,27 @@
         formAuthKey.style.display = 'flex';
       });
 
+      function formatAuthError(err, fallbackMsg) {
+        var msg = (err && err.message) ? String(err.message) : '';
+        var lower = msg.toLowerCase();
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          return 'Network error: You appear to be offline. Please check your internet connection and try again.';
+        }
+        if (lower.includes('failed to fetch') || lower.includes('networkerror') || lower.includes('load failed') || lower.includes('network request failed')) {
+          return 'Network error: Unable to reach the authentication server. Please check your connection and try again.';
+        }
+        if (lower.includes('invalid login credentials')) {
+          return 'Invalid email or password. Please verify your administrator credentials.';
+        }
+        if (lower.includes('email not confirmed')) {
+          return 'Administrator email is not confirmed. Please check your inbox.';
+        }
+        if (lower.includes('legacy api keys are disabled')) {
+          return 'Server configuration error: Legacy Supabase API keys are disabled. Please hard-refresh the page (Ctrl+Shift+R) and ensure Supabase Edge Functions are redeployed with modern secret keys.';
+        }
+        return msg || fallbackMsg || 'Authentication failed.';
+      }
+
       // Password Login
       formAuthLogin.addEventListener('submit', async function (e) {
         e.preventDefault();
@@ -1258,27 +1288,27 @@
         authErrorMsg.style.display = 'none';
 
         try {
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+            throw new Error('Network error: You appear to be offline. Please check your internet connection and try again.');
+          }
+
           var { data, error } = await supabase.auth.signInWithPassword({
             email: email,
             password: password
           });
 
           if (error) {
-            if (error.message && error.message.toLowerCase().includes('invalid login credentials')) {
-              throw new Error('Invalid email or password. Please verify your administrator credentials.');
-            }
-            if (error.message && error.message.toLowerCase().includes('email not confirmed')) {
-              throw new Error('Administrator email is not confirmed. Please check your inbox.');
-            }
-            throw error;
+            throw new Error(formatAuthError(error, 'Authentication failed.'));
           }
-          if (!data || !data.session) throw new Error('No session returned from authentication service.');
+          if (!data || !data.session || !data.session.access_token) {
+            throw new Error('No session returned from authentication service.');
+          }
 
-          // Verify admin role
+          // Verify admin role server-side
           var token = data.session.access_token;
           var authCheck = await verifyAdminSession(token);
           if (!authCheck.authorized) {
-            await supabase.auth.signOut();
+            await supabase.auth.signOut().catch(function () {});
             throw new Error(authCheck.message || 'Access denied: Account is not in authorized administrator list.');
           }
 
@@ -1291,7 +1321,7 @@
           sessionStorage.setItem('sfx_admin_user_email', adminEmail);
           launchDashboard(adminEmail);
         } catch (err) {
-          authErrorMsg.textContent = err.message || 'Authentication failed.';
+          authErrorMsg.textContent = formatAuthError(err, 'Authentication failed.');
           authErrorMsg.style.display = 'block';
           btn.disabled = false;
           btn.textContent = 'Sign In to Admin Dashboard';
@@ -1323,7 +1353,7 @@
           sessionStorage.setItem('sfx_admin_user_email', email);
           launchDashboard(email);
         } catch (err) {
-          authKeyErrorMsg.textContent = err.message || 'Authentication failed.';
+          authKeyErrorMsg.textContent = formatAuthError(err, 'Authentication failed.');
           authKeyErrorMsg.style.display = 'block';
           btn.disabled = false;
           btn.textContent = 'Authenticate with Admin Key';
@@ -1338,13 +1368,41 @@
               'apikey': ANON_KEY
             }
           });
-          var data = await res.json();
-          if (res.ok && data.ok) {
+          var data = null;
+          try {
+            data = await res.json();
+          } catch (_jsonErr) {
+            data = null;
+          }
+          if (res.ok && data && data.ok) {
             return { authorized: true, email: data.admin_email };
           }
-          return { authorized: false, message: data.message };
+          if (res.status === 401) {
+            return {
+              authorized: false,
+              expired: true,
+              status: 401,
+              message: (data && data.message) || 'Invalid or expired session token. Please sign in again.'
+            };
+          }
+          if (res.status === 403) {
+            return {
+              authorized: false,
+              status: 403,
+              message: (data && data.message) || 'Access denied: Account is not in authorized administrator list.'
+            };
+          }
+          return {
+            authorized: false,
+            status: res.status,
+            message: (data && data.message) || ('Verification failed (HTTP ' + res.status + ').')
+          };
         } catch (e) {
-          return { authorized: false, message: e.message };
+          return {
+            authorized: false,
+            networkError: true,
+            message: formatAuthError(e, 'Network error while verifying administrator session.')
+          };
         }
       }
 
@@ -1420,9 +1478,28 @@
               return;
             } else {
               sessionStorage.removeItem('sfx_admin_token');
+              sessionStorage.removeItem('sfx_admin_user_email');
               localStorage.removeItem('sfx_admin_token');
+              localStorage.removeItem('sfx_admin_user_email');
+              if (check.expired) {
+                authErrorMsg.textContent = 'Your previous admin session has expired. Please sign in again.';
+                authErrorMsg.style.display = 'block';
+              }
             }
           }
+
+          supabase.auth.onAuthStateChange(function (event, session) {
+            if (event === 'TOKEN_REFRESHED' && session && session.access_token) {
+              currentSession = session;
+              activeAuthToken = session.access_token;
+              localStorage.setItem('sfx_admin_token', activeAuthToken);
+              sessionStorage.setItem('sfx_admin_token', activeAuthToken);
+            } else if (event === 'SIGNED_OUT' && currentSession) {
+              logout();
+              authErrorMsg.textContent = 'Your session has expired. Please sign in again.';
+              authErrorMsg.style.display = 'block';
+            }
+          });
         } catch (e) {
           console.warn('Session check warning:', e);
         }

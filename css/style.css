@@ -6073,3 +6073,112 @@ img, svg {
   padding: 2px 0;
   color: #cbd5e1;
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   GLOBAL RESPONSIVE REFINEMENTS (MOBILE 320px–767px, TABLET 768px–1023px)
+   Desktop (1024px–1440px+) visual design remains unchanged.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@media (max-width: 1023px) {
+  .sfx-plugin-container {
+    margin-bottom: 32px;
+    min-height: 540px;
+  }
+
+  #sfx-header-menu {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #sfx-header-menu::-webkit-scrollbar {
+    display: none;
+  }
+
+  .sfx-hm__btn {
+    flex-shrink: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .sfx-main-toolbar {
+    height: auto !important;
+    min-height: 36px;
+    flex-wrap: wrap !important;
+    gap: 6px;
+    padding: 8px 10px !important;
+  }
+
+  .sfx-main-toolbar > div:first-child {
+    width: 100% !important;
+    flex: 1 1 100%;
+  }
+
+  .sfx-main-toolbar > div:last-child {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .sfx-library__split {
+    flex-direction: column !important;
+  }
+
+  .sfx-sidebar__panel {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-height: 155px;
+    border-right: none !important;
+    border-bottom: 1px solid #1c1c20 !important;
+  }
+
+  #sfx-btn-profile span:first-child {
+    display: none;
+  }
+
+  .sfx-host-titlebar {
+    padding: 0 8px;
+    gap: 6px;
+  }
+
+  .sfx-folder-title-wrap > div {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .sfx-folder-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .sfx-host-env-pill {
+    display: none;
+  }
+
+  .sfx-site-modal-box,
+  .sfx-modal-dialog,
+  .sfx-checkout-modal {
+    max-width: calc(100vw - 20px);
+  }
+}
+
+@media (max-width: 374px) {
+  .sfx-ll__header {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .sfx-ll__cache-row,
+  .sfx-ll__as-row {
+    flex-wrap: wrap;
+    height: auto;
+    gap: 6px;
+  }
+}
