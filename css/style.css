@@ -4750,7 +4750,7 @@ img, svg {
   .sfx-profile-avatar span:not(.sfx-avatar-dot) {
     display: none !important;
   }
-  .sfx-buy-trigger {
+  .sfx-shell .sfx-buy-trigger {
     padding: 2px 6px !important;
     font-size: 10px !important;
     white-space: nowrap !important;
@@ -6085,6 +6085,11 @@ img, svg {
     min-height: 540px;
   }
 
+  #sfx-brand-home {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
   #sfx-header-menu {
     flex: 1 1 auto;
     min-width: 0;
@@ -6103,6 +6108,43 @@ img, svg {
 }
 
 @media (max-width: 767px) {
+  .sfx-shell__header {
+    height: auto !important;
+    min-height: 38px !important;
+    max-height: none !important;
+    flex: 0 0 auto !important;
+    flex-wrap: wrap !important;
+    row-gap: 6px;
+    padding: 8px 10px !important;
+  }
+
+  #sfx-brand-home {
+    flex-shrink: 0;
+    white-space: nowrap;
+    order: 1;
+  }
+
+  #sfx-hm-right-utils {
+    margin-left: auto;
+    order: 2;
+  }
+
+  #sfx-btn-profile {
+    order: 3;
+    margin-left: 6px !important;
+  }
+
+  #sfx-header-menu {
+    order: 4;
+    flex: 1 1 100% !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin-left: 0 !important;
+    padding-top: 2px;
+    padding-bottom: 2px;
+    gap: 6px !important;
+  }
+
   .sfx-main-toolbar {
     height: auto !important;
     min-height: 36px;
@@ -6133,6 +6175,23 @@ img, svg {
     max-height: 155px;
     border-right: none !important;
     border-bottom: 1px solid #1c1c20 !important;
+  }
+
+  .sfx-row {
+    min-height: 44px;
+    padding: 7px 8px !important;
+    gap: 6px !important;
+  }
+
+  .sfx-row__meta,
+  .sfx-row__sub {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #sfx-trim-tray > div:first-child span:first-of-type {
+    display: none;
   }
 
   #sfx-btn-profile span:first-child {

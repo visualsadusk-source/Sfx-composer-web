@@ -60,7 +60,7 @@ body.ew-body {
 .ew-nav {
   position: sticky;
   top: 0;
-  z-index: 900;
+  z-index: 1000;
   height: 64px;
   background: #07080c;
   border-bottom: 1px solid var(--ew-border);
@@ -216,11 +216,32 @@ body.ew-body {
 
 .ew-mobile-drawer {
   display: none;
+  position: fixed;
+  top: 64px;
+  left: 0;
+  right: 0;
+  max-height: calc(100dvh - 64px);
+  overflow-y: auto;
+  z-index: 999;
   flex-direction: column;
-  gap: 10px;
-  padding: 16px 24px 20px;
-  background: #080a0f;
-  border-bottom: 1px solid var(--ew-border);
+  gap: 6px;
+  padding: 16px 20px 24px;
+  background: #07080c;
+  border-bottom: 1px solid var(--ew-border-strong);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.88);
+}
+
+.ew-mobile-drawer .ew-nav-link {
+  padding: 10px 8px;
+  border-radius: 8px;
+  font-size: 15px;
+  color: #e2e8f0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.ew-mobile-drawer .ew-nav-link.is-active {
+  color: #ffffff;
+  background: rgba(10, 132, 255, 0.14);
 }
 
 .ew-mobile-drawer.is-open {
@@ -1300,25 +1321,101 @@ body.ew-enter-gallery .sfx-screenshot-card:nth-child(3n) { animation-delay: 110m
 }
 
 /* ── RESPONSIVE ── */
-@media (max-width: 1040px) {
-  .ew-nav-links { display: none; }
+@media (max-width: 1023px) {
+  .ew-nav-links,
+  .ew-page-switcher { display: none; }
+  .ew-mobile-toggle { display: inline-flex; }
   .ew-features-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ew-steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ew-footer-grid { grid-template-columns: 1fr 1fr; }
+  .ew-showcase-card { grid-template-columns: 1fr; padding: 22px; gap: 20px; }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 767px) {
+  .ew-nav-inner { padding: 0 16px; }
   .ew-page-switcher,
   .ew-nav-account-btn,
   .ew-nav-cta { display: none; }
-  .ew-mobile-toggle { display: inline-flex; }
-  .ew-section { padding: 60px 0; }
-  .ew-hero { padding: 48px 0 40px; }
+  .ew-mobile-drawer .ew-nav-account-btn,
+  .ew-mobile-drawer .ew-nav-cta {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    font-size: 13.5px;
+    padding: 10px 14px;
+  }
+  .ew-container { padding: 0 16px; }
+  .ew-section { padding: 52px 0; }
+  .ew-section-tight { padding: 40px 0; }
+  .ew-hero { padding: 36px 0 36px; }
+  .ew-kicker {
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+    line-height: 1.45;
+    font-size: 10.5px;
+    padding: 6px 12px;
+    gap: 5px;
+    max-width: 100%;
+    border-radius: 14px;
+  }
+  .ew-hero-title {
+    font-size: clamp(28px, 8.4vw, 44px);
+    line-height: 1.12;
+    margin-bottom: 16px;
+  }
+  .ew-hero-desc {
+    font-size: 15px;
+    line-height: 1.6;
+    margin-bottom: 24px;
+  }
+  .ew-hero-ctas {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto 32px;
+    gap: 12px;
+  }
+  .ew-hero-ctas .ew-btn-primary,
+  .ew-hero-ctas .ew-btn-secondary {
+    width: 100%;
+    min-height: 48px;
+    padding: 13px 20px;
+    font-size: 15px;
+    border-radius: 10px;
+    box-sizing: border-box;
+  }
+  .ew-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto 36px;
+    gap: 10px;
+  }
+  .ew-stat-val { font-size: clamp(20px, 5.8vw, 26px); }
+  .ew-stat-lbl { font-size: 9.5px; letter-spacing: 0.05em; }
+  .ew-window-topbar { height: 36px; padding: 0 12px; }
+  .ew-window-body { padding: 8px; }
   .ew-features-grid,
   .ew-steps-grid,
   .ew-footer-grid { grid-template-columns: 1fr; }
-  .ew-stats { gap: 24px; }
-  .ew-pricing-card { padding: 24px; }
+  .ew-pricing-card { padding: 22px 18px; }
+  .ew-footer { padding-bottom: 84px; }
+  body.ew-body .sfx-site-main-content {
+    padding: 24px 12px 84px !important;
+  }
+}
+
+@media (max-width: 374px) {
+  .ew-container { padding: 0 12px; }
+  .ew-hero-title { font-size: 26px; }
+  .ew-stat-val { font-size: 19px; }
+  .ew-stat-lbl { font-size: 8.5px; }
+  .ew-window-pill { display: none; }
 }
 
 /* Subpages (demo.html, library.html, screenshots.html) using .sfx-site-main-content */
@@ -1409,8 +1506,7 @@ body.ew-body .sfx-site-main-content {
 
 /* ── UNIFIED AUDIO-PRODUCTION ATMOSPHERE & MOTION SYSTEM ── */
 
-/* Ensure main content sits cleanly above the fixed ambient stage */
-.ew-nav,
+/* Ensure main content sits cleanly above the fixed ambient stage (keep .ew-nav at z-index: 1000) */
 .ew-main,
 main,
 section,

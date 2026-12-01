@@ -361,13 +361,27 @@
 }
 
 /* Mobile Responsive */
-@media (max-width: 520px) {
+@media (max-width: 767px) {
   .sfx-pe-fab {
     right: 14px;
     bottom: 14px;
-    height: 42px;
-    padding: 0 13px 0 11px;
-    font-size: 12.5px;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+    border-radius: 50%;
+    background: #0c1424;
+    border-color: rgba(56, 189, 248, 0.42);
+  }
+
+  .sfx-pe-fab > span:not(.sfx-pe-fab__icon) {
+    display: none;
+  }
+
+  .sfx-pe-fab__icon {
+    width: 28px;
+    height: 28px;
   }
 
   .sfx-pe-panel {
