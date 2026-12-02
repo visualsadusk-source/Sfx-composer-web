@@ -2,6 +2,7 @@ import { getSupabaseSecretKey } from '../_shared/supabase-admin.ts';
 import { corsHeaders, handleCors } from '../_shared/cors.ts';
 import { verifyAdminRequest } from '../_shared/auth.ts';
 import { generateLicenseKey, sha256, encryptLicenseKey } from '../_shared/crypto.ts';
+import { sendLicenseEmailBrevo } from '../_shared/brevo.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 Deno.serve(async (req: Request) => {
@@ -94,6 +95,55 @@ Deno.serve(async (req: Request) => {
         status: 500,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
+    }
+
+    // Properly initialize email delivery status; email failure never invalidates the created license
+    let emailStatus: {
+      sent: boolean;
+      attempted: boolean;
+      info: string;
+      message_id?: string | null;
+      error?: string | null;
+    } = {
+      sent: false,
+      attempted: false,
+      info: 'Email delivery skipped (Send Email unchecked)'
+    };
+
+    if (send_email === true) {
+      emailStatus.attempted = true;
+      try {
+        const mailRes = await sendLicenseEmailBrevo({
+          toEmail: cleanEmail,
+          toName: typeof name === 'string' ? name : '',
+          licenseKey: rawKey,
+          orderId: 'ADMIN-ISSUED',
+          paymentId: 'COMPLIMENTARY',
+          isResend: false
+        });
+        if (mailRes.success) {
+          emailStatus = {
+            sent: true,
+            attempted: true,
+            info: 'License email sent to customer',
+            message_id: mailRes.messageId || null
+          };
+        } else {
+          emailStatus = {
+            sent: false,
+            attempted: true,
+            info: 'License created, but email delivery failed: ' + (mailRes.error || 'Email service error'),
+            error: mailRes.error || 'Email delivery failed'
+          };
+        }
+      } catch (mailErr: any) {
+        emailStatus = {
+          sent: false,
+          attempted: true,
+          info: 'License created, but email delivery failed: ' + (mailErr?.message || 'Unexpected error'),
+          error: mailErr?.message || 'Unexpected email delivery error'
+        };
+      }
     }
 
     // Return the plaintext key
