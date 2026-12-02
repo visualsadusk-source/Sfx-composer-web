@@ -720,7 +720,7 @@ module.exports = async function handler(req, res) {
       has_library: hasLibrary,
       product_id: (hasPlugin && hasLibrary) ? 'sfx-composer-bundle' : (hasPlugin ? 'sfx-composer-plugin' : 'sfx-library'),
       product_name: productName,
-      zxp_url: hasPlugin ? `/downloads/sfx-composer-pro-v2.2.2.zxp?token=${encodeURIComponent(sessionToken)}` : null,
+      zxp_url: hasPlugin ? `/downloads/sfx-composer-pro-v2.2.3.zxp?token=${encodeURIComponent(sessionToken)}` : null,
       sfx_library_url: hasLibrary ? `/api/download?type=sfx-library&token=${encodeURIComponent(sessionToken)}` : null
     }
   }));

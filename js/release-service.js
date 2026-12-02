@@ -9,7 +9,7 @@
 (function (window) {
   'use strict';
 
-  var BASELINE_VERSION = '2.2.0';
+  var BASELINE_VERSION = '2.2.3';
   var EXPECTED_EXTENSION_ID = 'com.sfxcomposer.panel';
   var CACHE_KEY = 'sfx_latest_release_cache_v1';
   var CACHE_TTL_MS = 5 * 60 * 1000;
