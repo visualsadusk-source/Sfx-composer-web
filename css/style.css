@@ -6241,3 +6241,127 @@ img, svg {
     gap: 6px;
   }
 }
+
+
+/* ── PRECISION VOLUME KNOB BAR (LIVE SOFTWARE DEMO) ── */
+.sfx-vk {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  background: linear-gradient(180deg, #101520 0%, #0b0f17 100%);
+  border-bottom: 1px solid rgba(10, 132, 255, 0.22);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.sfx-vk__left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sfx-vk__dial-wrap {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ns-resize;
+  border-radius: 50%;
+  flex-shrink: 0;
+  touch-action: none;
+  transition: transform 0.14s ease;
+}
+
+.sfx-vk__dial-wrap:hover,
+.sfx-vk__dial-wrap:focus-visible {
+  outline: 2px solid rgba(10, 132, 255, 0.55);
+  outline-offset: 2px;
+}
+
+.sfx-vk__dial-wrap.is-dragging {
+  transform: scale(1.04);
+}
+
+.sfx-vk__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.sfx-vk__title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sfx-vk__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #0a84ff;
+  box-shadow: 0 0 6px rgba(10, 132, 255, 0.7);
+}
+
+.sfx-vk__title {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #cbd5e1;
+}
+
+.sfx-vk__readout {
+  font-family: var(--sfx-font-mono, monospace);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #38bdf8;
+}
+
+.sfx-vk__presets {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.sfx-vk__preset {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.sfx-vk__preset:hover {
+  background: rgba(10, 132, 255, 0.15);
+  border-color: rgba(10, 132, 255, 0.4);
+  color: #ffffff;
+}
+
+.sfx-vk__preset.is-active {
+  background: rgba(10, 132, 255, 0.24);
+  border-color: #0a84ff;
+  color: #ffffff;
+}
+
+@media (max-width: 640px) {
+  .sfx-vk {
+    padding: 8px 10px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .sfx-vk__preset {
+    padding: 0 6px;
+    font-size: 10px;
+  }
+}

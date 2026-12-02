@@ -3197,3 +3197,132 @@ var extendedCatalog = whooshCatalog;
   };
 
 })();
+
+
+/* ── PRECISION VOLUME KNOB INTERACTIVE CONTROLLER (LIVE SOFTWARE DEMO) ── */
+(function (window, document) {
+  'use strict';
+
+  var MIN_DB = -60;
+  var MAX_DB = 12;
+  var ARC_FULL = 80; // 270-deg arc length on r=17 circle
+
+  function clamp(v, lo, hi) {
+    return Math.max(lo, Math.min(hi, v));
+  }
+
+  function dbToLinear(db) {
+    if (db <= MIN_DB) return 0;
+    return Math.min(2.0, Math.pow(10, db / 20));
+  }
+
+  function initVolumeKnob() {
+    var dial = document.getElementById('sfx-vk-dial');
+    var arc = document.getElementById('sfx-vk-arc');
+    var pointer = document.getElementById('sfx-vk-pointer');
+    var readout = document.getElementById('sfx-vk-readout');
+    var presetBtns = document.querySelectorAll('[data-vk-db]');
+    if (!dial || !arc || !pointer || !readout) return;
+
+    var currentDb = 0;
+
+    function applyDb(nextDb) {
+      currentDb = clamp(Math.round(nextDb * 2) / 2, MIN_DB, MAX_DB);
+      var frac = (currentDb - MIN_DB) / (MAX_DB - MIN_DB); // 0..1
+      var angleDeg = -135 + frac * 270; // -135 deg (mute) to +135 deg (+12 dB)
+      var dashLen = Math.max(0.5, frac * ARC_FULL);
+
+      arc.setAttribute('stroke-dasharray', dashLen.toFixed(1) + ' 107');
+      pointer.setAttribute('transform', 'rotate(' + angleDeg.toFixed(1) + ' 22 22)');
+
+      var label = currentDb <= MIN_DB ? '-∞ dB (Mute)' : ((currentDb > 0 ? '+' : '') + currentDb.toFixed(1) + ' dB');
+      readout.textContent = label;
+      dial.setAttribute('aria-valuenow', String(currentDb));
+      dial.setAttribute('aria-valuetext', label);
+
+      presetBtns.forEach(function (btn) {
+        var val = parseFloat(btn.getAttribute('data-vk-db'));
+        btn.classList.toggle('is-active', Math.abs(val - currentDb) < 0.01);
+      });
+
+      var lin = dbToLinear(currentDb);
+      if (window.SFXAudioEngine && typeof window.SFXAudioEngine.setMasterVolume === 'function') {
+        window.SFXAudioEngine.setMasterVolume(Math.min(1.5, lin));
+      }
+      var settingsSlider = document.getElementById('sfx-set-volume');
+      var settingsVal = document.getElementById('sfx-set-volume-val');
+      if (settingsSlider && settingsVal) {
+        var pct = Math.min(100, Math.round(lin * 100));
+        settingsSlider.value = String(Math.min(1, lin));
+        settingsVal.textContent = pct + '%';
+      }
+    }
+
+    // Drag up/down to rotate knob smoothly
+    var dragging = false;
+    var startY = 0;
+    var startDb = 0;
+
+    dial.addEventListener('pointerdown', function (e) {
+      dragging = true;
+      startY = e.clientY;
+      startDb = currentDb;
+      dial.classList.add('is-dragging');
+      if (dial.setPointerCapture) dial.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+
+    window.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dy = startY - e.clientY;
+      applyDb(startDb + dy * 0.35);
+    });
+
+    window.addEventListener('pointerup', function () {
+      if (!dragging) return;
+      dragging = false;
+      dial.classList.remove('is-dragging');
+    });
+
+    // Double-click resets cleanly to 0.0 dB
+    dial.addEventListener('dblclick', function () {
+      applyDb(0);
+    });
+
+    // Mouse wheel support
+    dial.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      applyDb(currentDb + (e.deltaY < 0 ? 1 : -1));
+    }, { passive: false });
+
+    // Keyboard accessibility
+    dial.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        applyDb(currentDb + 1);
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        applyDb(currentDb - 1);
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        applyDb(0);
+      }
+    });
+
+    // Preset buttons
+    presetBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var val = parseFloat(btn.getAttribute('data-vk-db'));
+        if (!isNaN(val)) applyDb(val);
+      });
+    });
+
+    applyDb(0);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initVolumeKnob);
+  } else {
+    initVolumeKnob();
+  }
+})(window, document);

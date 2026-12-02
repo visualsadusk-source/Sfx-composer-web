@@ -203,54 +203,34 @@
               </div>
             </div>
 
-            <!-- 2.5 Inline Timeline Layer Color Labels Bar -->
-            <div class="sfx-ll" id="sfx-layer-labels">
-              <div class="sfx-ll__header">
-                <div class="sfx-ll__title-wrap">
-                  <span class="sfx-ll__dot"></span>
-                  <span class="sfx-ll__title">LABELS</span>
-                  <span class="sfx-ll__status" id="sfx-ll-status">No selection</span>
-                  <button type="button" class="sfx-ll__settings-btn" id="sfx-ll-settings-btn" title="Label Palette Settings" aria-label="Label Settings">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                  </button>
+                        <!-- 2.5 Precision Volume Knob Bar -->
+            <div class="sfx-vk" id="sfx-volume-knob-bar" role="region" aria-label="Precision Volume Knob">
+              <div class="sfx-vk__left">
+                <div class="sfx-vk__dial-wrap" id="sfx-vk-dial" role="slider" tabindex="0" aria-label="Volume Knob" aria-valuemin="-60" aria-valuemax="12" aria-valuenow="0" aria-valuetext="0.0 dB" title="Drag up/down or scroll to adjust volume (double-click to reset to 0 dB)">
+                  <svg class="sfx-vk__svg" viewBox="0 0 44 44" width="40" height="40" aria-hidden="true">
+                    <circle class="sfx-vk__track" cx="22" cy="22" r="17" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="3" stroke-dasharray="80 107" stroke-linecap="round" transform="rotate(135 22 22)"></circle>
+                    <circle class="sfx-vk__arc" id="sfx-vk-arc" cx="22" cy="22" r="17" fill="none" stroke="#0a84ff" stroke-width="3" stroke-dasharray="66.7 107" stroke-linecap="round" transform="rotate(135 22 22)"></circle>
+                    <circle class="sfx-vk__cap" cx="22" cy="22" r="12.5" fill="#131924" stroke="rgba(10,132,255,0.4)" stroke-width="1.2"></circle>
+                    <g id="sfx-vk-pointer" transform="rotate(90 22 22)">
+                      <line x1="22" y1="22" x2="22" y2="12.5" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"></line>
+                      <circle cx="22" cy="12.5" r="1.6" fill="#ffffff"></circle>
+                    </g>
+                  </svg>
                 </div>
-                <div class="sfx-ll__badges" role="group" aria-label="Label modes">
-                  <button type="button" class="sfx-ll__badge is-active" data-ll-mode="L" title="Layer Labels">L</button>
-                  <button type="button" class="sfx-ll__badge" data-ll-mode="C" title="Clear Cache">C</button>
-                  <button type="button" class="sfx-ll__badge" data-ll-mode="S" title="Auto Save">S</button>
-                </div>
-              </div>
-              <div class="sfx-ll__panel is-active" data-panel="L">
-                <div class="sfx-ll__bar" role="group" aria-label="Timeline Layer Color Swatches">
-                  <button type="button" class="sfx-ll__swatch" data-color="Red" style="background:#ff3b30;" title="Apply Red Label"></button>
-                  <button type="button" class="sfx-ll__swatch" data-color="Coral" style="background:#ff6961;" title="Apply Coral Label"></button>
-                  <button type="button" class="sfx-ll__swatch" data-color="Yellow" style="background:#ffcc00;" title="Apply Yellow Label"></button>
-                  <button type="button" class="sfx-ll__swatch" data-color="Green" style="background:#34c759;" title="Apply Green Label"></button>
-                  <button type="button" class="sfx-ll__swatch" data-color="Cyan" style="background:#32ade6;" title="Apply Cyan Label"></button>
-                  <button type="button" class="sfx-ll__swatch" data-color="Blue" style="background:#007aff;" title="Apply Blue Label"></button>
-                  <button type="button" class="sfx-ll__swatch" data-color="Purple" style="background:#af52de;" title="Apply Purple Label"></button>
-                  <button type="button" class="sfx-ll__swatch" data-color="Orange" style="background:#ff9500;" title="Apply Orange Label"></button>
-                </div>
-              </div>
-              <div class="sfx-ll__panel" id="sfx-ll-cache-panel" data-panel="C">
-                <div class="sfx-ll__cache-row">
-                  <button type="button" id="sfx-ll-clear-cache-btn" class="sfx-ll__cache-btn">
-                    <span class="sfx-ll__cache-txt-red">Clear</span> <span class="sfx-ll__cache-txt-white">Full Cache</span>
-                  </button>
-                  <div id="sfx-ll-cache-status" class="sfx-ll__cache-status">Premiere Pro Media Cache</div>
-                </div>
-              </div>
-              <div class="sfx-ll__panel" id="sfx-ll-autosave-panel" data-panel="S">
-                <div class="sfx-ll__as-row">
-                  <div class="sfx-ll__as-left">
-                    <span class="sfx-ll__as-label">Auto Save</span>
-                    <button type="button" id="sfx-ll-autosave-toggle" class="sfx-ll__as-toggle is-on" role="switch" aria-checked="true">
-                      <span class="sfx-ll__as-knob"></span>
-                      <span class="sfx-ll__as-state">ON</span>
-                    </button>
+                <div class="sfx-vk__meta">
+                  <div class="sfx-vk__title-row">
+                    <span class="sfx-vk__dot"></span>
+                    <span class="sfx-vk__title">VOLUME KNOB</span>
                   </div>
-                  <div id="sfx-ll-autosave-status" class="sfx-ll__as-status">Ready</div>
+                  <div class="sfx-vk__readout" id="sfx-vk-readout">0.0 dB</div>
                 </div>
+              </div>
+              <div class="sfx-vk__presets" role="group" aria-label="Volume Presets">
+                <button type="button" class="sfx-vk__preset" data-vk-db="-60" title="Mute (-∞ dB)">Mute</button>
+                <button type="button" class="sfx-vk__preset" data-vk-db="-12" title="Set -12 dB">-12</button>
+                <button type="button" class="sfx-vk__preset" data-vk-db="-6" title="Set -6 dB">-6</button>
+                <button type="button" class="sfx-vk__preset is-active" data-vk-db="0" title="Reset 0 dB">0 dB</button>
+                <button type="button" class="sfx-vk__preset" data-vk-db="6" title="Boost +6 dB">+6</button>
               </div>
             </div>
 
@@ -1567,7 +1547,7 @@
                   </div>
                   <ul style="margin:0; padding-left:16px; font-size:11.5px; color:#cbd5e1; line-height:1.55;">
                     <li>SFX Timeline Preset Manager: Save, export, and restore multi-track SFX arrangements.</li>
-                    <li>Inline Timeline Layer Color Labeling directly inside the main SFX Library.</li>
+                    <li>Precision Volume Knob with real-time dB control (-∞ to +12 dB) and instant presets (-12, -6, 0 dB).</li>
                     <li>Online Downloader PRO with multi-platform detection and format/quality controls.</li>
                   </ul>
                 </div>
