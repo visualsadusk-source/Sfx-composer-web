@@ -25,7 +25,9 @@ Deno.serve(async (req: Request) => {
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
   const serviceKey = getSupabaseSecretKey();
-  const supabase = createClient(supabaseUrl, serviceKey);
+  const supabase = createClient(supabaseUrl, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
 
   try {
     // ── 1. GET ALL VIDEOS & SECTIONS ──

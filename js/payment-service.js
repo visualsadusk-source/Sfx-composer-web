@@ -255,11 +255,12 @@
       }
       payload.email = cleanEmail;
 
+      var adminApiKey = (typeof authToken === 'string' && authToken.trim().indexOf('sb_secret_') === 0) ? authToken.trim() : CONFIG.SUPABASE_ANON_KEY;
       var res = await fetch(CONFIG.FUNCTIONS_URL + '/create-license', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'apikey': CONFIG.SUPABASE_ANON_KEY,
+          'apikey': adminApiKey,
           'Authorization': 'Bearer ' + authToken
         },
         body: JSON.stringify(payload)
@@ -286,11 +287,12 @@
 
     // ── 5. Admin API: Load Licenses, Stats, and Orders ──
     getAdminLicensesData: async function (authToken, query) {
+      var adminApiKey = (typeof authToken === 'string' && authToken.trim().indexOf('sb_secret_') === 0) ? authToken.trim() : CONFIG.SUPABASE_ANON_KEY;
       var res = await fetch(CONFIG.FUNCTIONS_URL + '/admin-licenses', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'apikey': CONFIG.SUPABASE_ANON_KEY,
+          'apikey': adminApiKey,
           'Authorization': 'Bearer ' + authToken
         },
         body: JSON.stringify({ action: 'list', query: query || '' })

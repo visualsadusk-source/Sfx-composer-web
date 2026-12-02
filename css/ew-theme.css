@@ -2501,12 +2501,19 @@ html.sfx-offer-expired .ew-regular-only-inline {
   height: 42px;
   border-radius: 50%;
   object-fit: cover;
-  object-position: center top;
+  object-position: center 20%;
   border: 1.5px solid rgba(10, 132, 255, 0.45);
   box-shadow: 0 0 0 2px rgba(10, 132, 255, 0.12);
   background: #0d1526;
   flex-shrink: 0;
   display: block;
+}
+
+.ew-review-avatar--logo {
+  object-fit: contain;
+  object-position: center;
+  padding: 2px;
+  background: #0b111d;
 }
 
 .ew-review-avatar-fallback {

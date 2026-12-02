@@ -12,11 +12,24 @@ function isServiceRoleToken(token: string, serviceKey: string): boolean {
   return Boolean(serviceKey && token && token === serviceKey);
 }
 
+function isLegacyServiceRoleJwt(token: string): boolean {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return false;
+    const b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+    const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+    const payload = JSON.parse(atob(padded));
+    return payload && payload.role === 'service_role' && !payload.sub;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Validates whether the incoming request is authorized to perform admin operations.
  * Accepts either:
- *  1. Supabase Service Role Key (both modern sb_secret_... and legacy JWT format)
- *  2. Authenticated Admin User Access Token (JWT verified via Supabase Auth + ADMIN_EMAILS check)
+ *  1. Modern Supabase Secret Key (sb_secret_...) for authorized maintenance/CLI access
+ *  2. Authenticated Admin User Access Token (JWT verified via Supabase Auth + server-side admin check)
  */
 export async function verifyAdminRequest(req: Request): Promise<AdminAuthResult> {
   const authHeader = req.headers.get('Authorization') || '';
@@ -32,7 +45,16 @@ export async function verifyAdminRequest(req: Request): Promise<AdminAuthResult>
   const serviceKey = getSupabaseSecretKey();
   const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
 
-  // 1. Modern secret key match (for internal CLI scripts or machine calls only — legacy service_role JWT disabled)
+  // Reject disabled legacy service_role JWTs explicitly with a clear message
+  if (isLegacyServiceRoleJwt(token)) {
+    return {
+      authorized: false,
+      statusCode: 401,
+      error: 'Legacy service_role API keys are disabled. Please sign in with your administrator email & password or use a modern Supabase secret key (sb_secret_...).'
+    };
+  }
+
+  // 1. Modern secret key match (for authorized maintenance or internal CLI scripts)
   if (isServiceRoleToken(token, serviceKey)) {
     return {
       authorized: true,
@@ -50,11 +72,19 @@ export async function verifyAdminRequest(req: Request): Promise<AdminAuthResult>
 
   // 2. Validate Supabase Auth user token
   const supabase = createClient(supabaseUrl, serviceKey, {
-    auth: { persistSession: false }
+    auth: { persistSession: false, autoRefreshToken: false }
   });
 
   const { data: userData, error: userError } = await supabase.auth.getUser(token);
   if (userError || !userData?.user) {
+    const errMsg = String(userError?.message || '');
+    if (errMsg.toLowerCase().includes('legacy api keys are disabled')) {
+      return {
+        authorized: false,
+        statusCode: 500,
+        error: 'Server configuration error: Edge Function could not resolve a modern Supabase secret key.'
+      };
+    }
     return {
       authorized: false,
       statusCode: 401,
