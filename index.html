@@ -49,7 +49,7 @@
           <a href="screenshots.html" class="ew-switch-pill">Gallery</a>
         </div>
         <button type="button" class="ew-nav-account-btn open-customer-dashboard-link" id="open-customer-dashboard-btn">My License</button>
-        <button type="button" class="ew-nav-cta sfx-buy-trigger">Buy — ₹199</button>
+        <button type="button" class="ew-nav-cta sfx-buy-trigger" data-offer-nav-cta>Buy — ₹199</button>
         <button type="button" class="ew-mobile-toggle" id="ew-mobile-toggle" aria-label="Toggle Menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
         </button>
@@ -67,7 +67,7 @@
       <a href="#faq" class="ew-nav-link">FAQ</a>
       <div style="display:flex; gap:10px; padding-top:8px;">
         <button type="button" class="ew-nav-account-btn open-customer-dashboard-link" style="display:inline-flex; flex:1; justify-content:center;">My License</button>
-        <button type="button" class="ew-nav-cta sfx-buy-trigger" style="display:inline-flex; flex:1; justify-content:center;">Buy — ₹199</button>
+        <button type="button" class="ew-nav-cta sfx-buy-trigger" data-offer-nav-cta style="display:inline-flex; flex:1; justify-content:center;">Buy — ₹199</button>
       </div>
     </div>
   </nav>
@@ -80,21 +80,61 @@
       <div class="ew-container">
         <span class="ew-kicker"><span class="ew-kicker-dot"></span> Premiere Pro &amp; After Effects Extension · Version <span data-sfx-version>2.2.0</span> <span data-sfx-new-release-badge style="display:none; margin-left:6px; padding:2px 7px; border-radius:999px; background:rgba(10,132,255,0.16); border:1px solid rgba(10,132,255,0.4); color:#5eaaff; font-size:10px;"></span></span>
         <h1 class="ew-hero-title">
-          Sound Design Workflow
-          <span class="ew-hero-title-accent">For Video Editors</span>
+          Broadcast Sound Design
+          <span class="ew-hero-title-accent">Inside Premiere &amp; After Effects.</span>
         </h1>
         <p class="ew-hero-desc">
-          Browse 4,500+ broadcast WAV sound effects, trim waveforms, shape fades, and drop audio directly onto your timeline — without leaving your edit.
+          Stop hunting through messy folders. Browse 4,500+ 24-bit WAV sound effects, trim waveforms visually, shape fades, and drop ready-to-mix audio straight onto your timeline.
         </p>
+
+        <!-- REGION SELECTOR (HERO) -->
+        <div class="ew-region-switcher" role="group" aria-label="Select Region">
+          <button type="button" class="ew-region-btn is-active" data-region-select="IN" aria-pressed="true">🇮🇳 India</button>
+          <button type="button" class="ew-region-btn" data-region-select="INTL" aria-pressed="false">🌍 International</button>
+        </div>
+
+        <!-- RECURRING 24-HOUR GLOBAL PROMOTIONAL OFFER BANNER (HERO) -->
+        <div class="ew-launch-offer" id="hero-launch-offer" role="region" aria-label="Ongoing Global Promotion">
+          <div class="ew-offer-top">
+            <span class="ew-offer-urgency"><span class="ew-offer-pulse-dot" aria-hidden="true"></span> ONGOING GLOBAL PROMOTION</span>
+            <span class="ew-offer-discount" data-offer-discount>80% OFF</span>
+          </div>
+          <p class="ew-offer-support"><strong style="color:#ffffff;"><span data-offer-discount>80% OFF</span> — SPECIAL PRICING</strong> · Next promotional cycle ends in:</p>
+          <div class="ew-offer-main">
+            <div class="ew-offer-price-wrap">
+              <span class="ew-offer-regular" data-offer-regular-price aria-label="Regular price">₹999</span>
+              <span class="ew-offer-launch" data-offer-active-price>₹199</span>
+              <span class="ew-offer-once">One-Time · <span data-offer-currency-label>India</span></span>
+            </div>
+            <div class="ew-countdown" aria-label="Next promotional cycle ends in">
+              <div class="ew-cd-unit">
+                <span class="ew-cd-val" data-offer-hours>24</span>
+                <span class="ew-cd-lbl">Hours</span>
+              </div>
+              <span class="ew-cd-sep" aria-hidden="true">:</span>
+              <div class="ew-cd-unit">
+                <span class="ew-cd-val" data-offer-minutes>00</span>
+                <span class="ew-cd-lbl">Minutes</span>
+              </div>
+              <span class="ew-cd-sep" aria-hidden="true">:</span>
+              <div class="ew-cd-unit">
+                <span class="ew-cd-val" data-offer-seconds>00</span>
+                <span class="ew-cd-lbl">Seconds</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="ew-hero-ctas">
-          <button type="button" class="ew-btn-primary sfx-buy-trigger">
-            Get SFX Composer — ₹199
+          <button type="button" class="ew-btn-primary sfx-buy-trigger" data-offer-cta>
+            <span data-offer-cta-label>GET SFX COMPOSER — ₹199</span>
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"></path><polyline points="12 5 19 12 12 19"></polyline></svg>
           </button>
           <a href="demo.html" class="ew-btn-secondary">
             Explore Live Demo
           </a>
         </div>
+        <p class="ew-offer-subnote">One-time lifetime payment · Instant key &amp; 6GB library download · No recurring subscription.</p>
 
         <div class="ew-stats">
           <div>
@@ -106,7 +146,7 @@
             <div class="ew-stat-lbl">Folder Categories</div>
           </div>
           <div>
-            <div class="ew-stat-val">₹199</div>
+            <div class="ew-stat-val" data-offer-active-price>₹199</div>
             <div class="ew-stat-lbl">One-Time Lifetime</div>
           </div>
         </div>
@@ -138,7 +178,7 @@
           <span class="ew-kicker"><span class="ew-kicker-dot"></span> Built for Speed</span>
           <h2 class="ew-sec-title">Stop hunting through messy folders</h2>
           <p class="ew-sec-desc">
-            SFX Composer brings your sound library, waveform trimmer, fade controls, and AI sound discovery directly inside Adobe Premiere Pro and After Effects — for a single ₹199 one-time payment.
+            SFX Composer brings your sound library, waveform trimmer, fade controls, and AI sound discovery directly inside Adobe Premiere Pro and After Effects — for a single <span data-offer-active-price>₹199</span> one-time payment.
           </p>
         </div>
       </div>
@@ -220,7 +260,7 @@
           <div class="ew-step-card ew-reveal">
             <span class="ew-step-num">01</span>
             <h3>Purchase Bundle</h3>
-            <p>Complete your ₹199 one-time Razorpay checkout using your email address.</p>
+            <p>Complete your <span data-offer-active-price>₹199</span> one-time Razorpay checkout using your email address.</p>
           </div>
           <div class="ew-step-card ew-reveal">
             <span class="ew-step-num">02</span>
@@ -267,24 +307,60 @@
       </div>
     </section>
 
+    <!-- CUSTOMER REVIEWS MARQUEE -->
+    <section class="ew-section ew-reviews-section" id="reviews" aria-labelledby="reviews-heading">
+      <div class="ew-container">
+        <div class="ew-sec-head ew-reveal">
+          <span class="ew-kicker"><span class="ew-kicker-dot"></span> Creator Feedback</span>
+          <h2 class="ew-sec-title" id="reviews-heading">What Creators Say About SFX Composer</h2>
+          <p class="ew-sec-desc">Designed to make sound design workflows simpler and more efficient.</p>
+          <p class="ew-review-sample-note" id="ew-review-sample-note">Illustrative sample workflow cards — fictional examples, not verified customer reviews.</p>
+        </div>
+      </div>
+
+      <!-- Full-bleed seamless right-to-left marquee viewport -->
+      <div class="ew-review-viewport" id="ew-review-viewport" role="region" aria-label="Creator workflow showcase carousel">
+        <div class="ew-review-track" id="ew-review-track"></div>
+      </div>
+    </section>
+
     <!-- PRICING SECTION -->
     <section class="ew-section" id="pricing">
       <div class="ew-container">
         <div class="ew-sec-head ew-reveal">
-          <span class="ew-kicker"><span class="ew-kicker-dot"></span> Simple Pricing</span>
+          <span class="ew-kicker"><span class="ew-kicker-dot"></span> Global Launch Pricing</span>
           <h2 class="ew-sec-title">One payment. Everything included.</h2>
-          <p class="ew-sec-desc">No monthly fees or hidden tiers. Get the complete extension and the full 6GB Master SFX Library.</p>
+          <p class="ew-sec-desc">Why pay full price later when you can secure your launch offer today? Both Indian and international customers receive the exact same product, 6GB SFX library, and lifetime license.</p>
+          <div class="ew-region-switcher" role="group" aria-label="Select Region" style="margin-top: 18px;">
+            <button type="button" class="ew-region-btn is-active" data-region-select="IN" aria-pressed="true">🇮🇳 India</button>
+            <button type="button" class="ew-region-btn" data-region-select="INTL" aria-pressed="false">🌍 International</button>
+          </div>
         </div>
 
         <div class="ew-pricing-wrap ew-reveal">
-          <div class="ew-pricing-card">
-            <span class="ew-kicker" style="margin-bottom:10px;"><span class="ew-kicker-dot"></span> Complete Bundle</span>
-            <h3 style="font-size:22px; font-weight:800; color:#fff; margin:0;">SFX Composer Ultimate Bundle</h3>
-            <div class="ew-price-row">
-              <span class="ew-price-amount">₹199</span>
-              <span class="ew-price-type">One-Time Payment • Lifetime Access</span>
+          <!-- TAB 1: INDIA -->
+          <div class="ew-pricing-card" id="pricing-panel-india">
+            <div class="ew-pricing-offer-head">
+              <span class="ew-kicker" style="margin-bottom:0;"><span class="ew-kicker-dot"></span> <span class="ew-offer-only-inline">ONGOING GLOBAL PROMOTION</span><span class="ew-regular-only-inline">India</span></span>
+              <span class="ew-offer-discount ew-offer-only-inline" data-offer-discount data-discount-region="IN">80% OFF</span>
             </div>
-            <p style="font-size:13.5px; color:var(--ew-text-secondary); margin:0;">Instant license key &amp; customer portal access immediately after checkout.</p>
+            <h3 style="font-size:22px; font-weight:800; color:#fff; margin:12px 0 0;">SFX Composer Ultimate Bundle</h3>
+            <div class="ew-price-row">
+              <span class="ew-offer-regular ew-offer-only-inline" aria-label="Regular price ₹999">₹999</span>
+              <span class="ew-price-amount">₹199</span>
+              <span class="ew-price-type">80% OFF — SPECIAL PRICING · India</span>
+            </div>
+            <div class="ew-pricing-countdown ew-offer-only-flex" aria-label="Next promotional cycle ends in">
+              <span class="ew-pricing-cd-text">Next promotional cycle ends in:</span>
+              <div class="ew-countdown ew-countdown--compact">
+                <div class="ew-cd-unit"><span class="ew-cd-val" data-offer-hours>24</span><span class="ew-cd-lbl">Hours</span></div>
+                <span class="ew-cd-sep" aria-hidden="true">:</span>
+                <div class="ew-cd-unit"><span class="ew-cd-val" data-offer-minutes>00</span><span class="ew-cd-lbl">Minutes</span></div>
+                <span class="ew-cd-sep" aria-hidden="true">:</span>
+                <div class="ew-cd-unit"><span class="ew-cd-val" data-offer-seconds>00</span><span class="ew-cd-lbl">Seconds</span></div>
+              </div>
+            </div>
+            <p style="font-size:13.5px; color:var(--ew-text-secondary); margin:0;">One-time payment. Powerful sound design workflow. No recurring subscription.</p>
 
             <ul class="ew-check-list">
               <li><span class="ew-check-dot">✓</span> SFX Composer Pro Extension (.zxp) for Windows &amp; macOS</li>
@@ -294,10 +370,56 @@
               <li><span class="ew-check-dot">✓</span> Instant download &amp; key recovery via My License portal</li>
             </ul>
 
-            <button type="button" class="ew-btn-primary sfx-buy-trigger" style="width:100%; padding:14px 24px; font-size:15px;">
-              Buy Complete Bundle — ₹199
+            <button type="button" id="btn-pay-india" class="ew-btn-primary sfx-buy-trigger" data-checkout-flow="india" style="width:100%; padding:14px 24px; font-size:15px;">
+              PAY ₹199
             </button>
-            <div style="text-align:center; margin-top:14px; font-size:12.5px; color:var(--ew-text-muted);">
+            <div style="text-align:center; margin-top:10px; font-size:11.5px; color:var(--ew-text-muted); line-height:1.5;">
+              🔒 Encrypted Razorpay Checkout · Instant Key &amp; 6GB Download
+            </div>
+            <div style="text-align:center; margin-top:10px; font-size:12.5px; color:var(--ew-text-muted);">
+              Already purchased? <a href="#customer-dashboard" class="open-customer-dashboard-link" style="color:var(--ew-sky); text-decoration:underline;">Open My License &amp; Downloads</a>
+            </div>
+          </div>
+
+          <!-- TAB 2: INTERNATIONAL -->
+          <div class="ew-pricing-card" id="pricing-panel-international" style="display:none;">
+            <div class="ew-pricing-offer-head">
+              <span class="ew-kicker" style="margin-bottom:0;"><span class="ew-kicker-dot"></span> <span class="ew-offer-only-inline">ONGOING GLOBAL PROMOTION</span><span class="ew-regular-only-inline">International</span></span>
+              <span class="ew-offer-discount ew-offer-only-inline" data-offer-discount data-discount-region="INTL">84% OFF</span>
+            </div>
+            <h3 style="font-size:22px; font-weight:800; color:#fff; margin:12px 0 0;">SFX Composer Ultimate Bundle</h3>
+            <div class="ew-price-row">
+              <span class="ew-offer-regular ew-offer-only-inline" aria-label="Regular price $24.95">$24.95</span>
+              <span class="ew-price-amount">$3.99</span>
+              <span class="ew-price-type">84% OFF — SPECIAL PRICING · International</span>
+            </div>
+            <div class="ew-pricing-countdown ew-offer-only-flex" aria-label="Next promotional cycle ends in">
+              <span class="ew-pricing-cd-text">Next promotional cycle ends in:</span>
+              <div class="ew-countdown ew-countdown--compact">
+                <div class="ew-cd-unit"><span class="ew-cd-val" data-offer-hours>24</span><span class="ew-cd-lbl">Hours</span></div>
+                <span class="ew-cd-sep" aria-hidden="true">:</span>
+                <div class="ew-cd-unit"><span class="ew-cd-val" data-offer-minutes>00</span><span class="ew-cd-lbl">Minutes</span></div>
+                <span class="ew-cd-sep" aria-hidden="true">:</span>
+                <div class="ew-cd-unit"><span class="ew-cd-val" data-offer-seconds>00</span><span class="ew-cd-lbl">Seconds</span></div>
+              </div>
+            </div>
+            <p style="font-size:13.5px; color:var(--ew-text-secondary); margin:0;">One-time global payment for international customers worldwide. Identical software, 6GB SFX Library, and lifetime license. No recurring subscription.</p>
+
+            <ul class="ew-check-list">
+              <li><span class="ew-check-dot">✓</span> SFX Composer Pro Extension (.zxp) for Windows &amp; macOS</li>
+              <li><span class="ew-check-dot">✓</span> 6GB Master SFX Library (20 Folders, 4,500+ 24-bit WAVs)</li>
+              <li><span class="ew-check-dot">✓</span> Adobe Premiere Pro &amp; After Effects support</li>
+              <li><span class="ew-check-dot">✓</span> Commercial Royalty-Free Audio License</li>
+              <li><span class="ew-check-dot">✓</span> Instant download &amp; key recovery via My License portal</li>
+            </ul>
+
+            <button type="button" id="btn-pay-international" class="ew-btn-primary sfx-buy-trigger" data-checkout-flow="international" style="width:100%; padding:14px 24px; font-size:15px;">
+              PAY $3.99
+            </button>
+            <div style="text-align:center; margin-top:10px; font-size:11.5px; color:var(--ew-text-muted); line-height:1.5;">
+              🔒 Encrypted Global Checkout · Instant Key &amp; 6GB Download
+            </div>
+            <div style="text-align:center; margin-top:10px; font-size:12.5px; color:var(--ew-text-muted);">
               Already purchased? <a href="#customer-dashboard" class="open-customer-dashboard-link" style="color:var(--ew-sky); text-decoration:underline;">Open My License &amp; Downloads</a>
             </div>
           </div>
@@ -338,7 +460,7 @@
         <div class="ew-faq-list">
           <div class="faq-item is-open">
             <button type="button" class="faq-question" aria-expanded="true">
-              <span>What is included in the ₹199 SFX Composer bundle?</span>
+              <span>What is included in the <span data-offer-active-price>₹199</span> SFX Composer bundle?</span>
               <svg class="faq-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
             <div class="faq-answer">
@@ -352,7 +474,7 @@
               <svg class="faq-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
             <div class="faq-answer">
-              It is a single ₹199 one-time payment with lifetime access. There are no recurring monthly or annual charges.
+              It is a single <span data-offer-active-price>₹199</span> one-time payment with lifetime access. There are no recurring monthly or annual charges.
             </div>
           </div>
 
@@ -378,6 +500,16 @@
 
           <div class="faq-item">
             <button type="button" class="faq-question" aria-expanded="false">
+              <span>Are the 4,500+ sound effects royalty-free for YouTube &amp; client projects?</span>
+              <svg class="faq-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+            <div class="faq-answer">
+              Yes. Every purchase includes a commercial royalty-free audio license covering YouTube videos, client commercials, reels, podcasts, and films with no ongoing royalties.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-question" aria-expanded="false">
               <span>How do I install the .zxp extension and get support?</span>
               <svg class="faq-chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
             </button>
@@ -394,9 +526,9 @@
       <div class="ew-container">
         <div class="ew-final-cta ew-reveal">
           <h2 class="ew-sec-title" style="margin-bottom:12px;">Ready to speed up your sound design?</h2>
-          <p class="ew-sec-desc" style="max-width:540px; margin:0 auto 26px;">Get the SFX Composer extension and the complete 6GB Master SFX Library for a one-time ₹199 payment.</p>
+          <p class="ew-sec-desc" style="max-width:540px; margin:0 auto 26px;">Get the SFX Composer extension and the complete 6GB Master SFX Library for a one-time <span data-offer-active-price>₹199</span> payment.</p>
           <div class="ew-hero-ctas" style="margin-bottom:0;">
-            <button type="button" class="ew-btn-primary sfx-buy-trigger">Buy Complete Bundle — ₹199</button>
+            <button type="button" class="ew-btn-primary sfx-buy-trigger" data-offer-cta><span data-offer-cta-label>GET SFX COMPOSER — ₹199</span></button>
             <a href="demo.html" class="ew-btn-secondary">Try Live Demo</a>
           </div>
         </div>
@@ -450,7 +582,7 @@
 
         <div class="ew-footer-bottom">
           <span>© 2026 SFX Composer. All rights reserved.</span>
-          <span>One-time payment ₹199 • Instant Digital Delivery</span>
+          <span>One-time payment <span data-offer-active-price>₹199</span> • Instant Digital Delivery</span>
         </div>
       </div>
     </footer>
@@ -650,12 +782,29 @@
       <div class="sfx-modal-body">
         <!-- Step 1: Purchase Form -->
         <form id="checkout-form" style="display: flex; flex-direction: column; gap: 14px;">
-          <div style="background: #141f2e; border: 1px solid rgba(10, 132, 255, 0.3); border-radius: var(--sfx-radius); padding: 14px; display: flex; justify-content: space-between; align-items: center;">
+          <div class="ew-region-switcher ew-region-switcher--compact" role="group" aria-label="Checkout Region">
+            <button type="button" class="ew-region-btn is-active" data-region-select="IN" aria-pressed="true">🇮🇳 India</button>
+            <button type="button" class="ew-region-btn" data-region-select="INTL" aria-pressed="false">🌍 International</button>
+          </div>
+          <div style="background: #141f2e; border: 1px solid rgba(10, 132, 255, 0.3); border-radius: var(--sfx-radius); padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
             <div>
               <div style="font-weight: 700; font-size: 14px;" id="checkout-tier-name">SFX Composer Ultimate Bundle</div>
-              <div style="font-size: 11.5px; color: var(--sfx-text-muted);">Software + 6GB SFX Library (20 Folders) · Lifetime Access</div>
+              <div style="font-size: 11.5px; color: var(--sfx-text-muted);">Software + 6GB SFX Library · <span data-offer-currency-label>India</span></div>
+              <div class="ew-checkout-offer-note ew-offer-only-flex" aria-label="Current promotional window ends in">
+                <span class="ew-offer-discount" data-offer-discount>80% OFF</span>
+                <span>Offer ends in <strong data-offer-hours>23</strong>:<strong data-offer-minutes>00</strong>:<strong data-offer-seconds>00</strong></span>
+              </div>
             </div>
-            <strong style="font-size: 22px; color: var(--sfx-accent);" id="checkout-total-price">₹199</strong>
+            <div style="text-align: right; flex-shrink: 0;">
+              <span class="ew-offer-regular ew-offer-only-inline" data-offer-regular-price style="font-size: 13px; display: block;">₹999</span>
+              <strong style="font-size: 24px; color: var(--sfx-accent);" id="checkout-total-price" data-offer-active-price>₹199</strong>
+            </div>
+          </div>
+          <div id="checkout-intl-card-note" style="display: none; background: rgba(10, 132, 255, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); color: #cbd5e1; padding: 8px 12px; border-radius: 8px; font-size: 11.5px; line-height: 1.45;">
+            International card payments are supported globally; availability depends on your issuing bank and Razorpay's supported countries and cards.
+          </div>
+          <div id="checkout-usd-notice" style="display: none; background: rgba(255, 159, 10, 0.14); border: 1px solid rgba(255, 159, 10, 0.45); color: #ffd180; padding: 10px 12px; border-radius: 8px; font-size: 12px; line-height: 1.45;">
+            International checkout is temporarily unavailable on the payment gateway. Please switch to <strong>India</strong> or contact support if your country or card is not supported.
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 6px;">
@@ -664,14 +813,14 @@
           </div>
 
           <div style="font-size: 11.5px; color: var(--sfx-text-muted); line-height: 1.5;">
-            🔒 256-bit encrypted checkout via Razorpay. Automatic server-side verification, instant license generation &amp; Google Drive library delivery.
+            🔒 256-bit encrypted checkout via Razorpay · Instant license key &amp; 6GB library delivery · Support: <a href="mailto:sfxcomposer@gmail.com" style="color: var(--sfx-accent); text-decoration: underline;">sfxcomposer@gmail.com</a>
           </div>
 
           <div id="checkout-error-msg" style="display: none; background: rgba(255, 69, 58, 0.15); border: 1px solid var(--sfx-critical); color: #ff8580; padding: 8px 12px; border-radius: 6px; font-size: 12px;"></div>
 
           <button type="submit" class="sfx-site-btn-primary" id="checkout-submit-btn" style="padding: 13px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
-            Pay ₹199 via Razorpay
+            <span id="checkout-submit-label">Pay ₹199 via Razorpay</span>
           </button>
         </form>
 
@@ -716,7 +865,7 @@
               <span style="font-size: 10.5px; color: #a7f3d0; background: rgba(16, 185, 129, 0.2); padding: 1px 6px; border-radius: 4px;">Direct Delivery</span>
             </div>
             <p style="font-size: 11.5px; color: var(--sfx-text-muted); margin: 0 0 10px 0; line-height: 1.45;">
-              Original 24-bit/48kHz broadcast WAV audio archive with 4,500+ sound effects across 18 categories.
+              Original 24-bit/48kHz broadcast WAV audio archive with 4,500+ sound effects across 20 categories.
             </p>
             <a href="#" id="success-sfx-library-btn" class="sfx-dl-btn sfx-dl-btn--green">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
@@ -1007,6 +1156,8 @@
   <script src="js/browser-demo-adapter.js"></script>
   <script src="js/plugin-controller.js"></script>
   <script src="js/payment-service.js"></script>
+  <script src="js/launch-offer.js"></script>
+  <script src="js/reviews-marquee.js"></script>
   <script src="js/content-service.js"></script>
   <script src="js/motion-system.js" defer></script>
   <script src="js/release-service.js"></script>

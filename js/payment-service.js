@@ -42,20 +42,45 @@
       return endpoints;
     },
 
-    // ── 1. Create Razorpay Order via Secure Backend ──
-    createOrder: async function (email) {
+    // ── 1A. Create India (INR) Razorpay Order ──
+    createIndiaOrder: async function (email, opts) {
+      return this._createRegionalOrder(email, 'INR', opts);
+    },
+
+    // ── 1B. Create International (USD) Razorpay Order ──
+    createInternationalOrder: async function (email, opts) {
+      return this._createRegionalOrder(email, 'USD', opts);
+    },
+
+    // Internal strict regional order creator — NEVER silently falls back USD -> INR
+    _createRegionalOrder: async function (email, requiredCurrency, opts) {
       var cleanEmail = String(email || '').trim().toLowerCase();
       if (!cleanEmail || !cleanEmail.includes('@')) {
         throw new Error('Please provide a valid email address.');
       }
 
-      var endpoints = this.getEndpoints('create-order');
-      var lastError = null;
+      var cur = String(requiredCurrency || 'INR').trim().toUpperCase();
+      if (cur !== 'INR' && cur !== 'USD') {
+        throw new Error('Unsupported currency: ' + cur);
+      }
 
+      var options = opts && typeof opts === 'object' ? opts : {};
+      var endpoints = [];
+      if (window.SFX_API_URL) {
+        var base = String(window.SFX_API_URL).replace(/\/$/, '');
+        endpoints.push(base + (cur === 'USD' ? '/create-international-order' : '/create-india-order'));
+      }
+      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        endpoints.push(cur === 'USD' ? '/api/create-international-order' : '/api/create-india-order');
+      }
+      endpoints.push(CONFIG.FUNCTIONS_URL + '/create-razorpay-order');
+
+      var lastError = null;
       for (var i = 0; i < endpoints.length; i++) {
         var url = endpoints[i];
+        var res;
         try {
-          var res = await fetch(url, {
+          res = await fetch(url, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -63,30 +88,44 @@
             },
             body: JSON.stringify({
               email: cleanEmail,
-              amount: CONFIG.PRICE_PAISE,
-              currency: CONFIG.CURRENCY
+              currency: cur,
+              expected_offer_active: options.expected_offer_active
             })
           });
-
-          var data = await res.json().catch(function () {
-            return { ok: false, message: 'Invalid response from payment server' };
-          });
-
-          if (res.ok && data.ok) {
-            return data;
-          } else if (res.status === 404 && i < endpoints.length - 1) {
-            // Try fallback endpoint
-            continue;
-          } else {
-            throw new Error(data.message || 'Failed to create order');
-          }
-        } catch (err) {
-          lastError = err;
+        } catch (netErr) {
+          lastError = netErr;
           if (i < endpoints.length - 1) continue;
+          throw lastError;
         }
+
+        if (res.status === 404 && i < endpoints.length - 1) {
+          continue;
+        }
+
+        var data = await res.json().catch(function () {
+          return { ok: false, message: 'Invalid response from payment server' };
+        });
+
+        if (!res.ok || !data.ok) {
+          // Do NOT fall back to another endpoint on explicit server rejection (400/409/502/503)
+          throw new Error(data.message || ('Failed to create ' + cur + ' order'));
+        }
+
+        // Strict guard: never allow an INR order to be returned for an International USD checkout
+        if (String(data.currency || '').toUpperCase() !== cur) {
+          throw new Error('Payment server returned ' + (data.currency || 'unknown') + ' instead of ' + cur + '. Please redeploy the create-razorpay-order Edge Function to enable USD checkout on production.');
+        }
+
+        return data;
       }
 
       throw lastError || new Error('Could not connect to payment backend');
+    },
+
+    // Backwards-compatible dispatcher
+    createOrder: async function (email, opts) {
+      var cur = (opts && opts.currency) ? String(opts.currency).toUpperCase() : 'INR';
+      return cur === 'USD' ? this.createInternationalOrder(email, opts) : this.createIndiaOrder(email, opts);
     },
 
     // ── 2. Verify Payment & Generate License via Backend (HMAC SHA-256) ──
@@ -220,6 +259,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'apikey': CONFIG.SUPABASE_ANON_KEY,
           'Authorization': 'Bearer ' + authToken
         },
         body: JSON.stringify(payload)
@@ -250,6 +290,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'apikey': CONFIG.SUPABASE_ANON_KEY,
           'Authorization': 'Bearer ' + authToken
         },
         body: JSON.stringify({ action: 'list', query: query || '' })
@@ -288,6 +329,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'apikey': CONFIG.SUPABASE_ANON_KEY,
           'Authorization': 'Bearer ' + authToken
         },
         body: JSON.stringify({
@@ -306,6 +348,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'apikey': CONFIG.SUPABASE_ANON_KEY,
           'Authorization': 'Bearer ' + authToken
         },
         body: JSON.stringify({
@@ -323,6 +366,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'apikey': CONFIG.SUPABASE_ANON_KEY,
           'Authorization': 'Bearer ' + authToken
         },
         body: JSON.stringify({
@@ -340,6 +384,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'apikey': CONFIG.SUPABASE_ANON_KEY,
           'Authorization': 'Bearer ' + authToken
         },
         body: JSON.stringify({
@@ -358,6 +403,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'apikey': CONFIG.SUPABASE_ANON_KEY,
           'Authorization': 'Bearer ' + authToken
         },
         body: JSON.stringify({
@@ -375,6 +421,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'apikey': CONFIG.SUPABASE_ANON_KEY,
           'Authorization': 'Bearer ' + authToken
         },
         body: JSON.stringify({
@@ -423,6 +470,7 @@
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
+          'apikey': CONFIG.SUPABASE_ANON_KEY,
           'Authorization': 'Bearer ' + authToken
         },
         body: JSON.stringify({

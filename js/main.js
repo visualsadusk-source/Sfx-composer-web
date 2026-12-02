@@ -391,11 +391,27 @@
     var successEmailStatusDisp = document.getElementById('success-email-status-display');
     var goToDashboardBtn = document.getElementById('btn-go-to-dashboard');
 
-    function openCheckout(prefillEmail) {
+    var activeCheckoutFlow = 'india'; // 'india' (INR) | 'international' (USD)
+
+    function getCheckoutPayBtnHtml() {
+      var st = window.SFX_LAUNCH_OFFER && typeof window.SFX_LAUNCH_OFFER.getState === 'function'
+        ? window.SFX_LAUNCH_OFFER.getState()
+        : { active_display: '₹199', selected_currency: 'INR' };
+      return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg> <span id="checkout-submit-label">Pay ' + st.active_display + ' via Razorpay</span>';
+    }
+
+    function openCheckoutForFlow(flow, prefillEmail) {
+      activeCheckoutFlow = flow === 'international' ? 'international' : 'india';
+      if (window.SFX_LAUNCH_OFFER && typeof window.SFX_LAUNCH_OFFER.setRegion === 'function') {
+        window.SFX_LAUNCH_OFFER.setRegion(activeCheckoutFlow === 'international' ? 'INTL' : 'IN');
+      }
       if (modal) {
         modal.classList.add('is-open');
         document.body.classList.add('sfx-modal-open');
         document.body.style.overflow = 'hidden';
+        if (window.SFX_LAUNCH_OFFER && typeof window.SFX_LAUNCH_OFFER.refresh === 'function') {
+          window.SFX_LAUNCH_OFFER.refresh();
+        }
         var tierName = document.getElementById('checkout-tier-name');
         if (tierName) {
           tierName.textContent = 'SFX Composer Ultimate Bundle';
@@ -408,10 +424,32 @@
         if (errorMsg) errorMsg.style.display = 'none';
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg> Pay ₹199 via Razorpay';
+          submitBtn.innerHTML = getCheckoutPayBtnHtml();
         }
       }
     }
+
+    function initiateIndiaCheckout(prefillEmail) {
+      openCheckoutForFlow('india', prefillEmail);
+    }
+
+    function initiateInternationalCheckout(prefillEmail) {
+      openCheckoutForFlow('international', prefillEmail);
+    }
+
+    function openCheckout(prefillEmail) {
+      var st = window.SFX_LAUNCH_OFFER && typeof window.SFX_LAUNCH_OFFER.getState === 'function'
+        ? window.SFX_LAUNCH_OFFER.getState()
+        : { selected_region: 'IN' };
+      if (st.selected_region === 'INTL') {
+        initiateInternationalCheckout(prefillEmail);
+      } else {
+        initiateIndiaCheckout(prefillEmail);
+      }
+    }
+
+    window.initiateIndiaCheckout = initiateIndiaCheckout;
+    window.initiateInternationalCheckout = initiateInternationalCheckout;
     window.openSFXCheckout = openCheckout;
 
     function closeCheckout() {
@@ -425,7 +463,14 @@
     buyButtons.forEach(function (btn) {
       btn.addEventListener('click', function (e) {
         e.preventDefault();
-        openCheckout();
+        var explicitFlow = btn.getAttribute('data-checkout-flow');
+        if (explicitFlow === 'international') {
+          initiateInternationalCheckout();
+        } else if (explicitFlow === 'india') {
+          initiateIndiaCheckout();
+        } else {
+          openCheckout();
+        }
       });
     });
 
@@ -450,7 +495,22 @@
         if (errorMsg) errorMsg.style.display = 'none';
 
         try {
-          var orderData = await window.SFX_PAYMENT_SERVICE.createOrder(email);
+          var offerState = window.SFX_LAUNCH_OFFER && typeof window.SFX_LAUNCH_OFFER.getState === 'function'
+            ? window.SFX_LAUNCH_OFFER.getState()
+            : { selected_currency: 'INR', offer_active: true };
+          var isInternational = offerState.selected_currency === 'USD';
+          activeCheckoutFlow = isInternational ? 'international' : 'india';
+          if (window.SFX_LAUNCH_OFFER && typeof window.SFX_LAUNCH_OFFER.trackEvent === 'function') {
+            window.SFX_LAUNCH_OFFER.trackEvent('checkout_initiated');
+          }
+          var orderData = isInternational
+            ? await window.SFX_PAYMENT_SERVICE.createInternationalOrder(email, { expected_offer_active: offerState.offer_active })
+            : await window.SFX_PAYMENT_SERVICE.createIndiaOrder(email, { expected_offer_active: offerState.offer_active });
+
+          var expectedCur = isInternational ? 'USD' : 'INR';
+          if (String(orderData.currency || '').toUpperCase() !== expectedCur) {
+            throw new Error('Currency mismatch: expected ' + expectedCur + ' order but received ' + (orderData.currency || 'unknown') + '.');
+          }
 
           if (typeof window.Razorpay !== 'function') {
             throw new Error('Razorpay Checkout SDK failed to load. Please check your internet connection.');
@@ -487,19 +547,22 @@
                   razorpay_signature: response.razorpay_signature,
                   email: email
                 });
+                if (window.SFX_LAUNCH_OFFER && typeof window.SFX_LAUNCH_OFFER.trackEvent === 'function') {
+                  window.SFX_LAUNCH_OFFER.trackEvent('payment_success');
+                }
               } catch (verErr) {
                 if (errorMsg) {
                   errorMsg.textContent = 'Verification Failed: ' + verErr.message;
                   errorMsg.style.display = 'block';
                 }
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg> Pay ₹199 via Razorpay';
+                submitBtn.innerHTML = getCheckoutPayBtnHtml();
               }
             },
             modal: {
               ondismiss: function () {
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg> Pay ₹199 via Razorpay';
+                submitBtn.innerHTML = getCheckoutPayBtnHtml();
                 if (errorMsg) {
                   errorMsg.textContent = 'Payment cancelled or dismissed. You can retry whenever you are ready.';
                   errorMsg.style.display = 'block';
@@ -510,8 +573,11 @@
 
           var rzp = new window.Razorpay(options);
           rzp.on('payment.failed', function (resp) {
+            if (window.SFX_LAUNCH_OFFER && typeof window.SFX_LAUNCH_OFFER.trackEvent === 'function') {
+              window.SFX_LAUNCH_OFFER.trackEvent('payment_failed');
+            }
             submitBtn.disabled = false;
-            submitBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg> Pay ₹199 via Razorpay';
+            submitBtn.innerHTML = getCheckoutPayBtnHtml();
             if (errorMsg) {
               errorMsg.textContent = 'Payment Failed: ' + (resp.error.description || resp.error.reason || 'Transaction could not be completed.');
               errorMsg.style.display = 'block';
@@ -524,7 +590,7 @@
             errorMsg.style.display = 'block';
           }
           submitBtn.disabled = false;
-          submitBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg> Pay ₹199 via Razorpay';
+          submitBtn.innerHTML = getCheckoutPayBtnHtml();
         }
       });
     }

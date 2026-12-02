@@ -54,7 +54,7 @@
           <a href="screenshots.html" class="ew-switch-pill">Gallery</a>
         </div>
         <button type="button" class="ew-nav-account-btn open-customer-dashboard-link" id="open-customer-dashboard-btn">My License</button>
-        <button type="button" class="ew-nav-cta sfx-buy-trigger">Buy — ₹199</button>
+        <button type="button" class="ew-nav-cta sfx-buy-trigger" data-offer-nav-cta>Buy — ₹199</button>
         <button type="button" class="ew-mobile-toggle" id="ew-mobile-toggle" aria-label="Toggle Menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
         </button>
@@ -69,7 +69,7 @@
       <a href="index.html#faq" class="ew-nav-link">FAQ</a>
       <div style="display:flex; gap:10px; padding-top:8px;">
         <button type="button" class="ew-nav-account-btn open-customer-dashboard-link" style="display:inline-flex; flex:1; justify-content:center;">My License</button>
-        <button type="button" class="ew-nav-cta sfx-buy-trigger" style="display:inline-flex; flex:1; justify-content:center;">Buy — ₹199</button>
+        <button type="button" class="ew-nav-cta sfx-buy-trigger" data-offer-nav-cta style="display:inline-flex; flex:1; justify-content:center;">Buy — ₹199</button>
       </div>
     </div>
   </nav>
@@ -87,8 +87,8 @@
           Complete sound design toolkit for video editors.
         </p>
       </div>
-      <button class="sfx-site-btn-primary sfx-buy-trigger" style="padding: 12px 24px; font-size: 14px; font-weight: 700; white-space: nowrap;">
-        Buy Complete Bundle — ₹199
+      <button class="sfx-site-btn-primary sfx-buy-trigger" data-offer-cta style="padding: 12px 24px; font-size: 14px; font-weight: 700; white-space: nowrap;">
+        <span data-offer-cta-label>GET SFX COMPOSER — ₹199</span>
       </button>
     </div>
 
@@ -874,10 +874,10 @@
       <div style="margin-top: 48px; background: #080b11; border: 1px solid rgba(0, 162, 255, 0.3); border-radius: 14px; padding: 32px; text-align: center;">
         <h3 style="font-size: 24px; font-weight: 800; color: #fff; margin: 0 0 6px 0;">Get SFX Composer + 6GB Library</h3>
         <p style="font-size: 16px; font-weight: 700; color: #34d399; margin: 0 auto 20px auto;">
-          ₹199 — One-Time Payment
+          <span data-offer-active-price>₹199</span> — One-Time Payment
         </p>
-        <button class="sfx-site-btn-primary sfx-buy-trigger" style="padding: 14px 32px; font-size: 15px; font-weight: 700;">
-          Buy Complete Bundle — ₹199
+        <button class="sfx-site-btn-primary sfx-buy-trigger" data-offer-cta style="padding: 14px 32px; font-size: 15px; font-weight: 700;">
+          <span data-offer-cta-label>GET SFX COMPOSER — ₹199</span>
         </button>
       </div>
     </section>
@@ -937,14 +937,31 @@
         <button class="sfx-modal-close" id="checkout-close">&times;</button>
       </div>
       <div class="sfx-modal-body">
-        <!-- Step 1: Purchase Form -->
+                <!-- Step 1: Purchase Form -->
         <form id="checkout-form" style="display: flex; flex-direction: column; gap: 14px;">
-          <div style="background: #141f2e; border: 1px solid rgba(10, 132, 255, 0.3); border-radius: var(--sfx-radius); padding: 14px; display: flex; justify-content: space-between; align-items: center;">
+          <div class="ew-region-switcher ew-region-switcher--compact" role="group" aria-label="Checkout Region">
+            <button type="button" class="ew-region-btn is-active" data-region-select="IN" aria-pressed="true">🇮🇳 India</button>
+            <button type="button" class="ew-region-btn" data-region-select="INTL" aria-pressed="false">🌍 International</button>
+          </div>
+          <div style="background: #141f2e; border: 1px solid rgba(10, 132, 255, 0.3); border-radius: var(--sfx-radius); padding: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
             <div>
               <div style="font-weight: 700; font-size: 14px;" id="checkout-tier-name">SFX Composer Ultimate Bundle</div>
-              <div style="font-size: 11.5px; color: var(--sfx-text-muted);">Software + 6GB SFX Library (20 Folders) · Lifetime Access</div>
+              <div style="font-size: 11.5px; color: var(--sfx-text-muted);">Software + 6GB SFX Library · <span data-offer-currency-label>India</span></div>
+              <div class="ew-checkout-offer-note ew-offer-only-flex" aria-label="Current promotional window ends in">
+                <span class="ew-offer-discount" data-offer-discount>80% OFF</span>
+                <span>Offer ends in <strong data-offer-hours>23</strong>:<strong data-offer-minutes>00</strong>:<strong data-offer-seconds>00</strong></span>
+              </div>
             </div>
-            <strong style="font-size: 22px; color: var(--sfx-accent);" id="checkout-total-price">₹199</strong>
+            <div style="text-align: right; flex-shrink: 0;">
+              <span class="ew-offer-regular ew-offer-only-inline" data-offer-regular-price style="font-size: 13px; display: block;">₹999</span>
+              <strong style="font-size: 24px; color: var(--sfx-accent);" id="checkout-total-price" data-offer-active-price>₹199</strong>
+            </div>
+          </div>
+          <div id="checkout-intl-card-note" style="display: none; background: rgba(10, 132, 255, 0.1); border: 1px solid rgba(56, 189, 248, 0.3); color: #cbd5e1; padding: 8px 12px; border-radius: 8px; font-size: 11.5px; line-height: 1.45;">
+            International card payments are supported globally; availability depends on your issuing bank and Razorpay's supported countries and cards.
+          </div>
+          <div id="checkout-usd-notice" style="display: none; background: rgba(255, 159, 10, 0.14); border: 1px solid rgba(255, 159, 10, 0.45); color: #ffd180; padding: 10px 12px; border-radius: 8px; font-size: 12px; line-height: 1.45;">
+            International checkout is temporarily unavailable on the payment gateway. Please switch to <strong>India</strong> or contact support if your country or card is not supported.
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 6px;">
@@ -953,14 +970,14 @@
           </div>
 
           <div style="font-size: 11.5px; color: var(--sfx-text-muted); line-height: 1.5;">
-            🔒 256-bit encrypted checkout via Razorpay • Instant license key generation &amp; Google Drive library delivery • Support: <a href="mailto:sfxcomposer@gmail.com" style="color: var(--sfx-accent); text-decoration: underline;">sfxcomposer@gmail.com</a>
+            🔒 256-bit encrypted checkout via Razorpay · Instant license key &amp; 6GB library delivery · Support: <a href="mailto:sfxcomposer@gmail.com" style="color: var(--sfx-accent); text-decoration: underline;">sfxcomposer@gmail.com</a>
           </div>
 
           <div id="checkout-error-msg" style="display: none; background: rgba(255, 69, 58, 0.15); border: 1px solid var(--sfx-critical); color: #ff8580; padding: 8px 12px; border-radius: 6px; font-size: 12px;"></div>
 
           <button type="submit" class="sfx-site-btn-primary" id="checkout-submit-btn" style="padding: 13px; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
-            Pay ₹199 via Razorpay
+            <span id="checkout-submit-label">Pay ₹199 via Razorpay</span>
           </button>
         </form>
 
@@ -1420,6 +1437,7 @@
 
   <!-- JavaScript Modules -->
   <script src="js/payment-service.js"></script>
+  <script src="js/launch-offer.js"></script>
   <script src="js/content-service.js"></script>
   <script src="js/motion-system.js" defer></script>
   <script src="js/main.js"></script>

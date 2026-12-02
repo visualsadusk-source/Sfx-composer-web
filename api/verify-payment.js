@@ -153,6 +153,11 @@ module.exports = async function handler(req, res) {
     const SUPABASE_URL = process.env.SUPABASE_URL || 'https://wyjazmiihwjlrkggeeez.supabase.co';
 
     // 1. Record pending order if not already in payment_orders
+    const verifiedCurrency = (cachedOrder && cachedOrder.currency) || String(body.currency || 'INR').trim().toUpperCase();
+    const verifiedAmountMajor = (cachedOrder && cachedOrder.amount)
+      ? Number((cachedOrder.amount / 100).toFixed(2))
+      : (body.amount ? Number((body.amount / 100).toFixed(2)) : (verifiedCurrency === 'USD' ? 3.99 : 199.00));
+
     await fetch(`${SUPABASE_URL}/rest/v1/rpc/sfx_record_payment_order`, {
       method: 'POST',
       headers: getSupabaseRestHeaders({ 'Content-Type': 'application/json' }),
@@ -160,8 +165,8 @@ module.exports = async function handler(req, res) {
         p_customer_email: cleanEmail,
         p_payment_provider: 'razorpay',
         p_provider_order_id: razorpay_order_id,
-        p_amount: (body.amount ? body.amount / 100 : 199.00),
-        p_currency: 'INR'
+        p_amount: verifiedAmountMajor,
+        p_currency: verifiedCurrency
       })
     });
 

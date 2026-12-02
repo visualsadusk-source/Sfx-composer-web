@@ -740,6 +740,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
           Licenses &amp; Sales
         </a>
+        <a href="#campaign" class="admin-nav-item" data-view="campaign">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          Launch Campaign
+        </a>
         <a href="#admins" class="admin-nav-item" data-view="admins">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
           Admin Security
@@ -974,6 +978,83 @@
                 </tbody>
               </table>
             </div>
+          </div>
+        </section>
+
+        <!-- ── VIEW 6: LAUNCH CAMPAIGN & ANALYTICS ── -->
+        <section id="view-campaign" class="admin-view">
+          <div class="admin-card" style="background: var(--admin-card-bg); border: 1px solid var(--admin-border); border-radius: 8px; padding: 24px; max-width: 780px; margin-bottom: 24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+              <h4 style="margin:0; font-size:15px;">Global Launch Campaign Configuration</h4>
+              <span id="camp-status-badge" class="admin-brand-badge">CHECKING…</span>
+            </div>
+            <form id="form-campaign-config" style="display:flex; flex-direction:column; gap:14px;">
+              <div class="form-row">
+                <div class="form-group">
+                  <label><input type="checkbox" id="camp-active" checked /> Campaign Promotion Active</label>
+                </div>
+                <div class="form-group">
+                  <label><input type="checkbox" id="camp-usd-enabled" /> International USD Checkout Enabled (Razorpay International)</label>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="camp-starts-at">Campaign Start (ISO UTC)</label>
+                  <input type="text" id="camp-starts-at" class="form-control" placeholder="2026-12-01T23:19:43Z" />
+                </div>
+                <div class="form-group">
+                  <label for="camp-expires-at">Campaign Expiry (ISO UTC)</label>
+                  <input type="text" id="camp-expires-at" class="form-control" placeholder="2026-12-02T22:19:43Z" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="camp-inr-regular">India Regular Price (INR)</label>
+                  <input type="number" id="camp-inr-regular" class="form-control" value="999" min="1" step="1" />
+                </div>
+                <div class="form-group">
+                  <label for="camp-inr-launch">India Launch Price (INR)</label>
+                  <input type="number" id="camp-inr-launch" class="form-control" value="199" min="1" step="1" />
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="camp-usd-regular">International Regular Price (USD)</label>
+                  <input type="number" id="camp-usd-regular" class="form-control" value="24.95" min="0.50" step="0.01" />
+                </div>
+                <div class="form-group">
+                  <label for="camp-usd-launch">International Launch Price ($)</label>
+                  <input type="number" id="camp-usd-launch" class="form-control" value="3.99" min="0.50" step="0.01" />
+                </div>
+              </div>
+              <div id="camp-save-msg" style="font-size:12px; color:var(--admin-text-muted);"></div>
+              <button type="submit" class="sfx-site-btn-primary" style="align-self:flex-start; padding:10px 20px; font-size:13px; font-weight:700;">
+                Save Campaign Settings
+              </button>
+            </form>
+          </div>
+
+          <div class="admin-card" style="background: var(--admin-card-bg); border: 1px solid var(--admin-border); border-radius: 8px; padding: 24px; max-width: 780px;">
+            <h4 style="margin:0 0 14px 0; font-size:15px;">Campaign Performance &amp; Conversion Report</h4>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; margin-bottom:16px;">
+              <div style="background:#080a0c; border:1px solid var(--admin-border); border-radius:6px; padding:12px;">
+                <div style="font-size:11px; color:var(--admin-text-muted);">Total Purchases</div>
+                <strong id="camp-stat-total" style="font-size:20px; color:#fff;">0</strong>
+              </div>
+              <div style="background:#080a0c; border:1px solid var(--admin-border); border-radius:6px; padding:12px;">
+                <div style="font-size:11px; color:var(--admin-text-muted);">INR Purchases / Rev</div>
+                <strong id="camp-stat-inr" style="font-size:16px; color:#38bdf8;">0 / ₹0</strong>
+              </div>
+              <div style="background:#080a0c; border:1px solid var(--admin-border); border-radius:6px; padding:12px;">
+                <div style="font-size:11px; color:var(--admin-text-muted);">USD Purchases / Rev</div>
+                <strong id="camp-stat-usd" style="font-size:16px; color:#35ea86;">0 / $0.00</strong>
+              </div>
+              <div style="background:#080a0c; border:1px solid var(--admin-border); border-radius:6px; padding:12px;">
+                <div style="font-size:11px; color:var(--admin-text-muted);">Conversion / Failure</div>
+                <strong id="camp-stat-rates" style="font-size:16px; color:#fff;">0% / 0%</strong>
+              </div>
+            </div>
+            <div id="camp-events-summary" style="font-size:12px; color:var(--admin-text-muted); line-height:1.6;"></div>
           </div>
         </section>
 
@@ -1539,6 +1620,7 @@
           'videos': 'YouTube Video Manager',
           'sections': 'Website Sections Content',
           'licenses': 'Customer Licenses & Orders',
+          'campaign': 'Global Launch Campaign & Analytics',
           'admins': 'Admin Security & Access'
         };
         document.getElementById('current-view-title').textContent = titles[viewName] || 'Administrator Center';
@@ -1549,8 +1631,92 @@
         await Promise.all([
           loadVideosAndSections(),
           loadLicensesAndOrders(),
+          loadCampaignDashboard(),
           loadAdminsList()
         ]);
+      }
+
+      async function loadCampaignDashboard() {
+        var badge = document.getElementById('camp-status-badge');
+        if (!badge) return;
+        try {
+          var isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+          if (!isLocal) {
+            badge.textContent = 'MANAGED VIA SUPABASE ENV';
+            return;
+          }
+          var res = await fetch('/api/offer', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + activeAuthToken
+            },
+            body: JSON.stringify({ action: 'admin_report' })
+          });
+          var data = await res.json();
+          if (!res.ok || !data.ok) throw new Error(data.message || 'Unable to load campaign report');
+          var c = data.campaign;
+          badge.textContent = c.offer_active ? 'ACTIVE (80% OFF)' : 'EXPIRED / REGULAR PRICE';
+          document.getElementById('camp-active').checked = Boolean(c.campaign_enabled);
+          document.getElementById('camp-usd-enabled').checked = Boolean(c.usd_enabled);
+          document.getElementById('camp-starts-at').value = c.starts_at_iso || '';
+          document.getElementById('camp-expires-at').value = c.expires_at_iso || '';
+          document.getElementById('camp-inr-regular').value = c.regular_price_inr || 999;
+          document.getElementById('camp-inr-launch').value = c.launch_price_inr || 199;
+          document.getElementById('camp-usd-regular').value = (c.pricing.USD.regular_minor / 100).toFixed(2);
+          document.getElementById('camp-usd-launch').value = (c.pricing.USD.launch_minor / 100).toFixed(2);
+          document.getElementById('camp-stat-total').textContent = String(data.purchases.total);
+          document.getElementById('camp-stat-inr').textContent = data.purchases.inr + ' / ₹' + data.revenue.INR;
+          document.getElementById('camp-stat-usd').textContent = data.purchases.usd + ' / $' + Number(data.revenue.USD).toFixed(2);
+          document.getElementById('camp-stat-rates').textContent = data.checkout_conversion_rate_percent + '% / ' + data.payment_failure_rate_percent + '%';
+          var ev = data.events || {};
+          document.getElementById('camp-events-summary').textContent =
+            'Events — Pricing Viewed: ' + (ev.pricing_viewed || 0) +
+            ' | India Selected: ' + (ev.india_selected || 0) +
+            ' | International Selected: ' + (ev.international_selected || 0) +
+            ' | Region Switched: ' + (ev.region_switched || 0) +
+            ' | Checkouts Initiated: ' + (ev.checkout_initiated || 0) +
+            ' | Failures: ' + (ev.payment_failed || 0) +
+            ' | Expired Triggers: ' + (ev.campaign_expired || 0);
+        } catch (err) {
+          badge.textContent = 'UNAVAILABLE';
+        }
+      }
+
+      var campForm = document.getElementById('form-campaign-config');
+      if (campForm) {
+        campForm.addEventListener('submit', async function (e) {
+          e.preventDefault();
+          var msg = document.getElementById('camp-save-msg');
+          msg.textContent = 'Saving campaign settings…';
+          try {
+            var res = await fetch('/api/offer', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + activeAuthToken
+              },
+              body: JSON.stringify({
+                action: 'admin_update',
+                active: document.getElementById('camp-active').checked,
+                usd_enabled: document.getElementById('camp-usd-enabled').checked,
+                starts_at: document.getElementById('camp-starts-at').value.trim(),
+                expires_at: document.getElementById('camp-expires-at').value.trim(),
+                inr_regular: Number(document.getElementById('camp-inr-regular').value),
+                inr_launch: Number(document.getElementById('camp-inr-launch').value),
+                usd_regular: Number(document.getElementById('camp-usd-regular').value),
+                usd_launch: Number(document.getElementById('camp-usd-launch').value)
+              })
+            });
+            var data = await res.json();
+            if (!res.ok || !data.ok) throw new Error(data.message || 'Update failed');
+            msg.textContent = 'Campaign configuration updated successfully.';
+            showToast('Launch campaign updated');
+            await loadCampaignDashboard();
+          } catch (err) {
+            msg.textContent = 'Error: ' + err.message;
+          }
+        });
       }
 
       document.getElementById('btn-top-refresh').addEventListener('click', function () {

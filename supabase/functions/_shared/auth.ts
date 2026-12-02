@@ -30,11 +30,10 @@ export async function verifyAdminRequest(req: Request): Promise<AdminAuthResult>
 
   const token = authHeader.substring(7).trim();
   const serviceKey = getSupabaseSecretKey();
-  const legacyServiceKey = (Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '').trim();
   const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
 
-  // 1. Service role key match (for internal CLI scripts or machine calls)
-  if (isServiceRoleToken(token, serviceKey) || isServiceRoleToken(token, legacyServiceKey)) {
+  // 1. Modern secret key match (for internal CLI scripts or machine calls only — legacy service_role JWT disabled)
+  if (isServiceRoleToken(token, serviceKey)) {
     return {
       authorized: true,
       user: { email: 'service_role@system.internal', role: 'service_role' }

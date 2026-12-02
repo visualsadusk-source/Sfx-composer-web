@@ -10,9 +10,92 @@ declare namespace Deno {
   };
 }
 
+const DEFAULT_STARTS_AT = '2026-12-01T00:00:00Z';
+const CYCLE_DURATION_MS = 24 * 60 * 60 * 1000;
+const LAUNCH_PRICE_INR = 199;
+const REGULAR_PRICE_INR = 999;
+const LAUNCH_PRICE_USD_CENTS = 399;
+const REGULAR_PRICE_USD_CENTS = 2495;
+
+function getOfferState() {
+  const serverNowMs = Date.now();
+  const rawStart = (Deno.env.get('LAUNCH_OFFER_STARTS_AT') || DEFAULT_STARTS_AT).trim();
+  const parsedStart = Date.parse(rawStart);
+  const startsAtMs = Number.isFinite(parsedStart) ? parsedStart : Date.parse(DEFAULT_STARTS_AT);
+
+  const elapsed = Math.max(0, serverNowMs - startsAtMs);
+  const cycleIndex = Math.floor(elapsed / CYCLE_DURATION_MS);
+  const expiresAtMs = startsAtMs + (cycleIndex + 1) * CYCLE_DURATION_MS;
+  const remainingMs = Math.max(0, expiresAtMs - serverNowMs);
+  const offerActive = (Deno.env.get('LAUNCH_OFFER_ACTIVE') || 'true').trim().toLowerCase() !== 'false' && remainingMs > 0;
+  const usdEnabled = (Deno.env.get('RAZORPAY_INTERNATIONAL_ENABLED') || 'true').trim().toLowerCase() !== 'false';
+
+  const activePriceInr = offerActive ? LAUNCH_PRICE_INR : REGULAR_PRICE_INR;
+  const activeUsdCents = offerActive ? LAUNCH_PRICE_USD_CENTS : REGULAR_PRICE_USD_CENTS;
+  const inrDiscountPercent = Math.round(((REGULAR_PRICE_INR - LAUNCH_PRICE_INR) / REGULAR_PRICE_INR) * 100);
+  const usdDiscountPercent = Math.round(((REGULAR_PRICE_USD_CENTS - LAUNCH_PRICE_USD_CENTS) / REGULAR_PRICE_USD_CENTS) * 100);
+
+  return {
+    ok: true,
+    server_now_ms: serverNowMs,
+    starts_at_iso: new Date(startsAtMs).toISOString(),
+    starts_at_ms: startsAtMs,
+    expires_at_iso: new Date(expiresAtMs).toISOString(),
+    expires_at_ms: expiresAtMs,
+    recurring_24h: true,
+    remaining_ms: remainingMs,
+    offer_active: offerActive,
+    usd_enabled: usdEnabled,
+    launch_price_inr: LAUNCH_PRICE_INR,
+    regular_price_inr: REGULAR_PRICE_INR,
+    active_price_inr: activePriceInr,
+    active_price_paise: activePriceInr * 100,
+    discount_percent: inrDiscountPercent,
+    currency: 'INR',
+    pricing: {
+      INR: {
+        currency: 'INR',
+        symbol: '₹',
+        regular_display: '₹' + REGULAR_PRICE_INR,
+        launch_display: '₹' + LAUNCH_PRICE_INR,
+        active_display: '₹' + activePriceInr,
+        regular_minor: REGULAR_PRICE_INR * 100,
+        launch_minor: LAUNCH_PRICE_INR * 100,
+        active_minor: activePriceInr * 100,
+        discount_percent: inrDiscountPercent,
+        gateway_ready: true
+      },
+      USD: {
+        currency: 'USD',
+        symbol: '$',
+        regular_display: '$24.95',
+        launch_display: '$3.99',
+        active_display: '$' + (activeUsdCents / 100).toFixed(2),
+        regular_minor: REGULAR_PRICE_USD_CENTS,
+        launch_minor: LAUNCH_PRICE_USD_CENTS,
+        active_minor: activeUsdCents,
+        discount_percent: usdDiscountPercent,
+        gateway_ready: usdEnabled
+      }
+    }
+  };
+}
+
 Deno.serve(async (req: Request) => {
   const corsResponse = handleCors(req);
   if (corsResponse) return corsResponse;
+
+  // Read-only server-side offer status & timestamp endpoint
+  if (req.method === 'GET') {
+    return new Response(JSON.stringify(getOfferState()), {
+      status: 200,
+      headers: {
+        ...corsHeaders,
+        'Content-Type': 'application/json',
+        'Cache-Control': 'no-store, no-cache, must-revalidate, max-age=0'
+      }
+    });
+  }
 
   if (req.method !== 'POST') {
     return new Response(JSON.stringify({ ok: false, message: 'Method not allowed' }), {
@@ -23,7 +106,47 @@ Deno.serve(async (req: Request) => {
 
   try {
     const body = await req.json().catch(() => ({}));
-    const { email, amount = 19900, currency = 'INR' } = body;
+    const { email, currency: rawCurrency = 'INR', expected_offer_active } = body;
+    const requestedCurrency = String(rawCurrency || 'INR').trim().toUpperCase();
+
+    if (requestedCurrency !== 'INR' && requestedCurrency !== 'USD') {
+      return new Response(JSON.stringify({
+        ok: false,
+        code: 'INVALID_CURRENCY',
+        message: 'Unsupported currency. Only INR and USD are supported.'
+      }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    const offer = getOfferState();
+
+    if (expected_offer_active === true && !offer.offer_active) {
+      return new Response(JSON.stringify({
+        ok: false,
+        code: 'OFFER_EXPIRED',
+        message: 'The limited-time launch offer has expired. Regular pricing now applies — please review the updated total before paying.'
+      }), {
+        status: 409,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    if (requestedCurrency === 'USD' && !offer.usd_enabled) {
+      return new Response(JSON.stringify({
+        ok: false,
+        code: 'INTERNATIONAL_GATEWAY_PENDING',
+        message: 'International USD checkout requires Razorpay International Payments approval on the merchant account.'
+      }), {
+        status: 503,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    const currencyPricing = requestedCurrency === 'USD' ? offer.pricing.USD : offer.pricing.INR;
+    const authoritativeAmountPaise = currencyPricing.active_minor;
+    const authoritativePriceMajor = Number((authoritativeAmountPaise / 100).toFixed(2));
 
     if (!email || typeof email !== 'string' || !email.includes('@')) {
       return new Response(JSON.stringify({ ok: false, message: 'Valid customer email is required' }), {
@@ -60,13 +183,15 @@ Deno.serve(async (req: Request) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        amount: 19900, // strictly ₹199 (19900 paise)
-        currency: 'INR',
+        amount: authoritativeAmountPaise,
+        currency: requestedCurrency,
         receipt: `rcpt_${Date.now().toString(36)}`,
         notes: {
           customer_email: cleanEmail,
           product: 'SFX Composer Ultimate Bundle (Plugin + 7GB SFX Library)',
-          price_inr: '199'
+          price_major: String(authoritativePriceMajor),
+          currency: requestedCurrency,
+          offer_active: String(offer.offer_active)
         }
       })
     });
@@ -93,8 +218,8 @@ Deno.serve(async (req: Request) => {
         p_customer_email: cleanEmail,
         p_payment_provider: 'razorpay',
         p_provider_order_id: razorpayOrderId,
-        p_amount: 199.00,
-        p_currency: 'INR'
+        p_amount: authoritativePriceMajor,
+        p_currency: requestedCurrency
       });
 
       if (recordError) {
@@ -107,9 +232,11 @@ Deno.serve(async (req: Request) => {
     return new Response(JSON.stringify({
       ok: true,
       order_id: razorpayOrderId,
-      amount: rzpData.amount || 19900,
-      currency: rzpData.currency || 'INR',
-      key_id: rzpKeyId
+      amount: rzpData.amount || authoritativeAmountPaise,
+      currency: rzpData.currency || requestedCurrency,
+      key_id: rzpKeyId,
+      offer_active: offer.offer_active,
+      active_price_major: authoritativePriceMajor
     }), {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }

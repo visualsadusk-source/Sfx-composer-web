@@ -34,14 +34,18 @@ if (!process.env.PRICE_INR) {
 }
 
 // Serverless API handlers
+const createOrderHandler = require('./api/create-order');
 const apiHandlers = {
-  '/api/create-order': require('./api/create-order'),
+  '/api/create-order': createOrderHandler,
+  '/api/create-india-order': createOrderHandler.createIndiaOrder,
+  '/api/create-international-order': createOrderHandler.createInternationalOrder,
   '/api/verify-payment': require('./api/verify-payment'),
   '/api/payment-webhook': require('./api/payment-webhook'),
   '/api/download': require('./api/download'),
   '/api/library-download': require('./api/library-download'),
   '/api/refund': require('./api/refund'),
   '/api/customer-portal': require('./api/customer-portal'),
+  '/api/offer': require('./api/offer'),
   '/api/health': require('./api/health')
 };
 

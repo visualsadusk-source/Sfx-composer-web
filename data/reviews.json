@@ -1,0 +1,60 @@
+{
+  "description": "Data-driven review store for SFX Composer. Real admin-published reviews from Supabase automatically replace illustrative sample previews.",
+  "reviews": [],
+  "sample_previews": [
+    {
+      "id": "sample_01",
+      "review_text": "Auditioning impacts and risers right inside Premiere Pro saves me from digging through nested desktop folders on tight turnarounds.",
+      "customer_name": "Aarav Sharma",
+      "customer_role": "Premiere Pro Editor",
+      "avatar_url": "assets/images/avatars/avatar-aarav.jpg",
+      "rating": 5,
+      "is_sample": true
+    },
+    {
+      "id": "sample_02",
+      "review_text": "Visual waveform trimming before dropping a clip onto the timeline keeps my After Effects audio layers clean and well-timed.",
+      "customer_name": "Rohan Verma",
+      "customer_role": "Motion Designer",
+      "avatar_url": "assets/images/avatars/avatar-rohan.jpg",
+      "rating": 5,
+      "is_sample": true
+    },
+    {
+      "id": "sample_03",
+      "review_text": "Having 20 organized categories of 24-bit WAV sound effects bundled in one place makes scoring YouTube edits much smoother.",
+      "customer_name": "Ananya Nair",
+      "customer_role": "YouTube Video Editor",
+      "avatar_url": "assets/images/avatars/avatar-ananya.jpg",
+      "rating": 5,
+      "is_sample": true
+    },
+    {
+      "id": "sample_04",
+      "review_text": "Quick fade-in, fade-out, and gain shaping directly in the panel lets transitions sit naturally in the mix without extra steps.",
+      "customer_name": "Rahul Mehta",
+      "customer_role": "Commercial Filmmaker",
+      "avatar_url": "assets/images/avatars/avatar-rahul.jpg",
+      "rating": 5,
+      "is_sample": true
+    },
+    {
+      "id": "sample_05",
+      "review_text": "Fast search across whooshes, glitches, and UI clicks keeps short-form editing fluid without breaking creative momentum.",
+      "customer_name": "Arjun Patel",
+      "customer_role": "Short-Form Editor",
+      "avatar_url": "assets/images/avatars/avatar-arjun.jpg",
+      "rating": 5,
+      "is_sample": true
+    },
+    {
+      "id": "sample_06",
+      "review_text": "A clean dark interface that matches Premiere Pro and works offline with a one-time setup — straightforward and distraction-free.",
+      "customer_name": "Priya Kulkarni",
+      "customer_role": "Post-Production Artist",
+      "avatar_url": "assets/images/avatars/avatar-priya.jpg",
+      "rating": 5,
+      "is_sample": true
+    }
+  ]
+}
