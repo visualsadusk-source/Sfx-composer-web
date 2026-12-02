@@ -5,7 +5,7 @@
     {
       "id": "sample_01",
       "review_text": "Auditioning impacts and risers right inside Premiere Pro saves me from digging through nested desktop folders on tight turnarounds.",
-      "customer_name": "Creative Edit",
+      "customer_name": "sumit.mov",
       "customer_role": "Premiere Pro Editor",
       "avatar_url": "assets/images/avatars/creative-edit.jpg",
       "avatar_style": "portrait",
@@ -15,7 +15,7 @@
     {
       "id": "sample_02",
       "review_text": "Visual waveform trimming before dropping a clip onto the timeline keeps my After Effects audio layers clean and well-timed.",
-      "customer_name": "Fateh Faran",
+      "customer_name": "subh",
       "customer_role": "Motion Designer",
       "avatar_url": "assets/images/avatars/fateh-faran.jpg",
       "avatar_style": "logo",
@@ -25,7 +25,7 @@
     {
       "id": "sample_03",
       "review_text": "Having 20 organized categories of 24-bit WAV sound effects bundled in one place makes scoring YouTube edits much smoother.",
-      "customer_name": "Vedant",
+      "customer_name": "creative.edits",
       "customer_role": "YouTube Video Editor",
       "avatar_url": "assets/images/avatars/vedant.jpg",
       "avatar_style": "portrait",
@@ -35,7 +35,7 @@
     {
       "id": "sample_04",
       "review_text": "Quick fade-in, fade-out, and gain shaping directly in the panel lets transitions sit naturally in the mix without extra steps.",
-      "customer_name": "Jayam",
+      "customer_name": "fateh.edits",
       "customer_role": "Commercial Filmmaker",
       "avatar_url": "assets/images/avatars/jayam.jpg",
       "avatar_style": "portrait",
@@ -45,7 +45,7 @@
     {
       "id": "sample_05",
       "review_text": "Fast search across whooshes, glitches, and UI clicks keeps short-form editing fluid without breaking creative momentum.",
-      "customer_name": "Sumit Visuals",
+      "customer_name": "shyamx.mov",
       "customer_role": "Short-Form Editor",
       "avatar_url": "assets/images/avatars/sumit-visuals.jpg",
       "avatar_style": "portrait",
@@ -55,7 +55,7 @@
     {
       "id": "sample_06",
       "review_text": "A clean dark interface that matches Premiere Pro and works offline with a one-time setup — straightforward and distraction-free.",
-      "customer_name": "Sob",
+      "customer_name": "ravix.mov",
       "customer_role": "Post-Production Artist",
       "avatar_url": "assets/images/avatars/sob.png",
       "avatar_style": "logo",
