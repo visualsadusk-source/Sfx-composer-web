@@ -95,6 +95,12 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    if (data && !data.ok && (data.code === 'EXPIRED' || data.code === 'TRIAL_EXPIRED')) {
+      try {
+        await supabase.rpc('sfx_cleanup_expired_trials_v1');
+      } catch (_) {}
+    }
+
     return new Response(JSON.stringify(data), {
       status: 401,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }
