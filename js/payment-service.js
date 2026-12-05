@@ -309,6 +309,29 @@
       return data;
     },
 
+    getAdminTrialsData: async function (authToken) {
+      var adminApiKey = (typeof authToken === 'string' && authToken.trim().indexOf('sb_secret_') === 0) ? authToken.trim() : CONFIG.SUPABASE_ANON_KEY;
+      var res = await fetch(CONFIG.FUNCTIONS_URL + '/admin-licenses', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': adminApiKey,
+          'Authorization': 'Bearer ' + authToken
+        },
+        body: JSON.stringify({ action: 'list_trials' })
+      });
+
+      var data = await res.json().catch(function () {
+        return { ok: false, message: 'Failed to load trial licenses' };
+      });
+
+      if (!res.ok || !data.ok) {
+        throw new Error(data.message || 'Failed to load trial licenses');
+      }
+
+      return data;
+    },
+
     getAdminStats: async function (authToken) {
       var data = await this.getAdminLicensesData(authToken, '');
       return data.stats || {};

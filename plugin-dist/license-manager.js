@@ -156,6 +156,99 @@
     }
   }
 
+  // Persistent ECDSA P-256 device keypair for cryptographic device proof
+  var STORAGE_KEY_ECDSA = 'sfx_device_ecdsa_jwk_v1';
+  function getDeviceKeyFilePath() {
+    if (!nodeOs || !nodeFs || !nodePath) return null;
+    try {
+      var dir = nodePath.join(nodeOs.homedir(), '.sfxcomposer');
+      if (!nodeFs.existsSync(dir)) nodeFs.mkdirSync(dir, { recursive: true });
+      return nodePath.join(dir, 'device-key.json');
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function getOrCreateDeviceKeyPair() {
+    if (typeof crypto === 'undefined' || !crypto.subtle) return null;
+    var saved = null;
+    try {
+      var fp = getDeviceKeyFilePath();
+      if (fp && nodeFs && nodeFs.existsSync(fp)) {
+        saved = JSON.parse(nodeFs.readFileSync(fp, 'utf8'));
+      }
+    } catch (e) {}
+    if (!saved) {
+      try {
+        var raw = localStorage.getItem(STORAGE_KEY_ECDSA);
+        if (raw) saved = JSON.parse(raw);
+      } catch (e) {}
+    }
+
+    if (saved && saved.publicJwk && saved.privateJwk) {
+      try {
+        var priv = await crypto.subtle.importKey(
+          'jwk',
+          saved.privateJwk,
+          { name: 'ECDSA', namedCurve: 'P-256' },
+          false,
+          ['sign']
+        );
+        return { privateKey: priv, publicJwk: saved.publicJwk };
+      } catch (e) {}
+    }
+
+    try {
+      var kp = await crypto.subtle.generateKey(
+        { name: 'ECDSA', namedCurve: 'P-256' },
+        true,
+        ['sign', 'verify']
+      );
+      var publicJwk = await crypto.subtle.exportKey('jwk', kp.publicKey);
+      var privateJwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
+      var record = {
+        publicJwk: { kty: publicJwk.kty, crv: publicJwk.crv, x: publicJwk.x, y: publicJwk.y },
+        privateJwk: privateJwk
+      };
+      try {
+        var fpOut = getDeviceKeyFilePath();
+        if (fpOut && nodeFs) nodeFs.writeFileSync(fpOut, JSON.stringify(record), 'utf8');
+      } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY_ECDSA, JSON.stringify(record)); } catch (e) {}
+      return { privateKey: kp.privateKey, publicJwk: record.publicJwk };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function signDeviceProof(message) {
+    var kp = await getOrCreateDeviceKeyPair();
+    if (!kp || typeof TextEncoder === 'undefined') return null;
+    try {
+      var sigBuf = await crypto.subtle.sign(
+        { name: 'ECDSA', hash: 'SHA-256' },
+        kp.privateKey,
+        new TextEncoder().encode(message)
+      );
+      var bytes = new Uint8Array(sigBuf);
+      var bin = '';
+      for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return { publicJwk: kp.publicJwk, signature: btoa(bin) };
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function isSessionTrial(session) {
+    return Boolean(session && (session.isTrial === true || session.licenseType === 'trial'));
+  }
+
+  function isSessionExpired(session) {
+    if (!session || !session.expiresAt) return false;
+    var expMs = new Date(session.expiresAt).getTime();
+    return Number.isFinite(expMs) && expMs <= Date.now();
+  }
+
   // LicenseManager Singleton
   var LicenseManager = {
     _status: 'checking', // 'checking' | 'active' | 'unactivated' | 'revoked' | 'expired' | 'grace'
@@ -173,19 +266,52 @@
     },
 
     isActivated: function () {
+      if (isSessionTrial(this._session) && isSessionExpired(this._session)) {
+        this._status = 'expired';
+        return false;
+      }
       return this._status === 'active' || this._status === 'grace';
     },
 
+    getTrialStatus: function () {
+      var isTrial = isSessionTrial(this._session);
+      var expiresAt = this._session && this._session.expiresAt ? this._session.expiresAt : null;
+      var remainingMs = expiresAt ? Math.max(0, new Date(expiresAt).getTime() - Date.now()) : 0;
+      return {
+        isTrial: isTrial,
+        isExpired: isTrial && isSessionExpired(this._session),
+        expiresAt: expiresAt,
+        remainingMs: remainingMs,
+        remainingHours: isTrial ? Math.ceil(remainingMs / (60 * 60 * 1000)) : null,
+        entitlements: (this._session && this._session.entitlements) || (isTrial
+          ? { plugin: true, premium_features: false, sfx_library: false, offline_grace_days: 0 }
+          : { plugin: true, premium_features: true, sfx_library: true, offline_grace_days: 7 })
+      };
+    },
+
     isFeatureLocked: function (featureName) {
-      return !this.isActivated();
+      if (!this.isActivated()) return true;
+      var fname = String(featureName || '').toLowerCase();
+      if (isSessionTrial(this._session)) {
+        if (fname === 'sfx_library' || fname === 'master_library' || fname === 'premium') {
+          return true;
+        }
+      }
+      return false;
     },
 
     getStatus: function () {
+      var trial = this.getTrialStatus();
       return {
         isActivated: this.isActivated(),
         status: this._status,
         email: this._session ? this._session.email : '',
         licenseType: this._session ? (this._session.licenseType || 'SFX Composer Pro') : '',
+        isTrial: trial.isTrial,
+        expiresAt: trial.expiresAt,
+        remainingMs: trial.remainingMs,
+        remainingHours: trial.remainingHours,
+        entitlements: trial.entitlements,
         deviceId: this.getDeviceId(),
         deviceName: this.getDeviceName(),
         lastVerifiedAt: this._session ? this._session.lastVerifiedAt : null,
@@ -207,7 +333,10 @@
         var lastVer = cached.lastVerifiedAt ? new Date(cached.lastVerifiedAt).getTime() : 0;
         var diff = now - lastVer;
 
-        if (diff < OFFLINE_GRACE_MS) {
+        if (isSessionTrial(cached)) {
+          // Strict 72-hour trial expiration (no 7-day offline grace bypass for trials)
+          this._status = isSessionExpired(cached) ? 'expired' : 'active';
+        } else if (diff < OFFLINE_GRACE_MS) {
           this._status = 'active';
         } else {
           this._status = 'grace';
@@ -246,14 +375,32 @@
       try {
         var res = null;
 
-        // Call direct activate-license Edge Function
+        // Call direct activate-license Edge Function (with ECDSA device proof + nonce)
         try {
           var payload = {
             email: cleanEmail,
             license_key: cleanKey,
             device_id: deviceId,
+            hardware_fingerprint: deviceId,
             device_name: deviceName
           };
+
+          try {
+            var nonceResp = await supabase.invokeFunction('trial-nonce', { device_id: deviceId });
+            if (nonceResp && nonceResp.ok && nonceResp.nonce) {
+              var ts = Date.now();
+              var proofMsg = [cleanEmail, cleanKey, deviceId, nonceResp.nonce, ts].join('|');
+              var signed = await signDeviceProof(proofMsg);
+              if (signed) {
+                payload.nonce = nonceResp.nonce;
+                payload.timestamp = ts;
+                payload.device_pub_key = signed.publicJwk;
+                payload.signature = signed.signature;
+              }
+            }
+          } catch (nonceErr) {
+            // Nonce fetch is optional for paid keys; trial keys enforce it server-side
+          }
 
           res = await supabase.invokeFunction('activate-license', payload);
         } catch (edgeErr) {
@@ -274,14 +421,20 @@
         this._verifying = false;
 
         if (res && res.ok && res.activation_token) {
+          var isTrialLic = res.license_type === 'trial';
           var sessionData = {
             email: cleanEmail,
             activationToken: res.activation_token,
-            licenseType: 'SFX Composer Pro',
+            licenseType: isTrialLic ? 'trial' : (res.license_type || 'SFX Composer Pro'),
+            isTrial: isTrialLic,
+            expiresAt: res.expires_at || null,
+            entitlements: res.entitlements || (isTrialLic
+              ? { plugin: true, premium_features: false, sfx_library: false, offline_grace_days: 0 }
+              : { plugin: true, premium_features: true, sfx_library: true, offline_grace_days: 7 }),
             status: 'active',
             deviceId: deviceId,
             deviceName: deviceName,
-            activatedAt: new Date().toISOString(),
+            activatedAt: res.activated_at || new Date().toISOString(),
             lastVerifiedAt: new Date().toISOString()
           };
 
@@ -294,6 +447,8 @@
             ok: true,
             status: 'active',
             email: cleanEmail,
+            isTrial: isTrialLic,
+            expiresAt: sessionData.expiresAt,
             message: res.message || 'Activation Successful! Welcome to SFX Composer.'
           };
         } else {
@@ -349,11 +504,26 @@
         if (res && res.ok) {
           this._status = 'active';
           this._session.lastVerifiedAt = new Date().toISOString();
+          if (res.license_type) {
+            this._session.licenseType = res.license_type;
+            this._session.isTrial = res.license_type === 'trial';
+          }
+          if (typeof res.expires_at !== 'undefined') {
+            this._session.expiresAt = res.expires_at;
+          }
+          if (res.entitlements) {
+            this._session.entitlements = res.entitlements;
+          }
           saveCredentials(this._session);
           this._emitChange();
           return { ok: true, status: 'active' };
         } else {
           var code = res ? (res.code || 'VERIFICATION_FAILED') : 'VERIFICATION_FAILED';
+          if (code === 'TRIAL_EXPIRED') {
+            this._status = 'expired';
+            this._emitChange();
+            return { ok: false, code: code, message: res ? res.message : 'Your 72-hour free trial has expired. Upgrade to a full license to continue.' };
+          }
           if (code === 'REVOKED' || code === 'EXPIRED' || code === 'DEACTIVATED' || code === 'INVALID_SESSION' || code === 'DEVICE_MISMATCH') {
             clearCredentials();
             this._status = code === 'REVOKED' ? 'revoked' : 'unactivated';
@@ -364,6 +534,18 @@
         }
       } catch (err) {
         this._verifying = false;
+        // Trial licenses do not receive the 7-day paid offline grace bypass after 72h expiration
+        if (isSessionTrial(this._session)) {
+          if (isSessionExpired(this._session)) {
+            this._status = 'expired';
+            this._emitChange();
+            return { ok: false, code: 'TRIAL_EXPIRED', message: 'Your 72-hour free trial has expired. Please upgrade to a full license.' };
+          }
+          this._status = 'active';
+          this._emitChange();
+          return { ok: true, status: 'active', offline: true, message: 'Trial active within 72-hour window.' };
+        }
+
         var lastVer = this._session.lastVerifiedAt ? new Date(this._session.lastVerifiedAt).getTime() : 0;
         var diff = Date.now() - lastVer;
 

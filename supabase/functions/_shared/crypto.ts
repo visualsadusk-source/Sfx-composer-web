@@ -49,8 +49,10 @@ function bytesToHex(bytes: Uint8Array): string {
 async function getEncryptionCryptoKey(customSecret?: string): Promise<CryptoKey> {
   let secretHex = (customSecret || Deno.env.get('LICENSE_ENCRYPTION_KEY') || '').trim();
   if (!secretHex) {
-    // Fallback to a deterministic hash of secret key if encryption key secret isn't configured
-    const sKey = getSupabaseSecretKey() || 'sfx-default-secure-fallback-key-32';
+    const sKey = (getSupabaseSecretKey() || '').trim();
+    if (!sKey) {
+      throw new Error('Fail-closed: LICENSE_ENCRYPTION_KEY or SUPABASE_SECRET_KEY must be configured');
+    }
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sKey));
     secretHex = bytesToHex(new Uint8Array(buf));
   }
@@ -204,9 +206,20 @@ export async function verifySignedDownloadToken(
   if (!data || !sig) return null;
 
   try {
-    const secret = getSigningSecret();
-    const expectedSig = await hmacSha256Hex(data, secret);
-    if (!constantTimeEqual(sig.toLowerCase(), expectedSig.toLowerCase())) {
+    const primarySecret = getSigningSecret();
+    const expectedSig = await hmacSha256Hex(data, primarySecret);
+    let sigValid = constantTimeEqual(sig.toLowerCase(), expectedSig.toLowerCase());
+
+    // Zero-downtime key rotation: accept tokens signed with SIGNING_SECRET_PREVIOUS if configured
+    if (!sigValid) {
+      const prevSecret = (Deno.env.get('SIGNING_SECRET_PREVIOUS') || '').trim();
+      if (prevSecret) {
+        const prevSig = await hmacSha256Hex(data, prevSecret);
+        sigValid = constantTimeEqual(sig.toLowerCase(), prevSig.toLowerCase());
+      }
+    }
+
+    if (!sigValid) {
       return null;
     }
     const parsed = JSON.parse(atob(data));
@@ -216,5 +229,40 @@ export async function verifySignedDownloadToken(
     return parsed as Record<string, unknown>;
   } catch {
     return null;
+  }
+}
+
+/**
+ * Verifies an ECDSA P-256 SHA-256 device proof signature over `message`.
+ * Accepts a JWK public key object (kty: 'EC', crv: 'P-256') and base64-encoded signature.
+ */
+export async function verifyEcdsaDeviceProof(
+  publicKeyJwk: JsonWebKey,
+  message: string,
+  signatureBase64: string
+): Promise<boolean> {
+  try {
+    if (!publicKeyJwk || publicKeyJwk.kty !== 'EC' || publicKeyJwk.crv !== 'P-256' || !signatureBase64) {
+      return false;
+    }
+    const key = await crypto.subtle.importKey(
+      'jwk',
+      { kty: 'EC', crv: 'P-256', x: publicKeyJwk.x, y: publicKeyJwk.y },
+      { name: 'ECDSA', namedCurve: 'P-256' },
+      false,
+      ['verify']
+    );
+    const sigBin = atob(signatureBase64);
+    const sigBytes = new Uint8Array(sigBin.length);
+    for (let i = 0; i < sigBin.length; i++) sigBytes[i] = sigBin.charCodeAt(i);
+    const msgBytes = new TextEncoder().encode(message);
+    return await crypto.subtle.verify(
+      { name: 'ECDSA', hash: 'SHA-256' },
+      key,
+      sigBytes,
+      msgBytes
+    );
+  } catch {
+    return false;
   }
 }

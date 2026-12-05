@@ -302,6 +302,49 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    // ── ACTION: List Hardware-Bound Trial Licenses & Activation History ──
+    if (action === 'list_trials') {
+      const { data: trials, error: tErr } = await supabase
+        .from('trial_licenses')
+        .select('id, license_id, email, license_key_masked, duration_hours, status, device_fingerprint_masked, generated_at, activated_at, expires_at')
+        .order('generated_at', { ascending: false })
+        .limit(100);
+
+      if (tErr) {
+        return new Response(JSON.stringify({ ok: false, message: tErr.message }), {
+          status: 500,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        });
+      }
+
+      const { data: history } = await supabase
+        .from('trial_activation_history')
+        .select('id, trial_license_id, email, device_fingerprint_masked, device_name, outcome, reason, created_at')
+        .order('created_at', { ascending: false })
+        .limit(100);
+
+      const nowMs = Date.now();
+      const normalizedTrials = (trials || []).map((t: any) => {
+        let computedStatus = t.status;
+        if (computedStatus === 'active' && t.expires_at && new Date(t.expires_at).getTime() <= nowMs) {
+          computedStatus = 'expired';
+        }
+        return {
+          ...t,
+          status: computedStatus
+        };
+      });
+
+      return new Response(JSON.stringify({
+        ok: true,
+        trials: normalizedTrials,
+        activation_history: history || []
+      }), {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
     // ── DEFAULT: List Licenses, Orders & Stats ──
     const query = (body.query || '').trim();
 

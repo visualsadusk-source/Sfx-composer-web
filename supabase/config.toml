@@ -478,3 +478,15 @@ verify_jwt = false
 
 [functions.admin-releases]
 verify_jwt = false
+
+[functions.generate-trial-license]
+verify_jwt = false
+
+[functions.trial-nonce]
+verify_jwt = false
+
+[functions.recover-trial-license]
+verify_jwt = false
+
+[functions.confirm-trial-recovery]
+verify_jwt = false

@@ -91,7 +91,7 @@ Deno.serve(async (req: Request) => {
     const keyHash = await sha256(cleanKey);
     const { data: licRow } = await supabase
       .from('licenses')
-      .select('id, status, expires_at, customers!inner(email)')
+      .select('id, status, license_type, expires_at, customers!inner(email)')
       .eq('license_key_hash', keyHash)
       .maybeSingle();
 
@@ -100,6 +100,28 @@ Deno.serve(async (req: Request) => {
     }
     if (licRow.expires_at && new Date(licRow.expires_at).getTime() < Date.now()) {
       return json({ ok: false, code: 'EXPIRED', message: 'License has expired.' }, 403);
+    }
+    // Strictly separate Trial vs Paid entitlements & protect Supabase Free-Tier Storage egress:
+    // Trial licenses get the GitHub Release ZXP installer ONLY — never Master SFX Library or private Storage ZIPs.
+    if (licRow.license_type === 'trial') {
+      if (downloadType === 'sfx-library') {
+        return json({
+          ok: false,
+          code: 'TRIAL_NO_LIBRARY_ACCESS',
+          message: 'Free trial licenses include 72-hour plugin access only. Master SFX Library downloads require a full paid license.'
+        }, 403);
+      }
+      if (downloadType !== 'zxp') {
+        return json({
+          ok: false,
+          code: 'TRIAL_ZXP_ONLY',
+          message: 'Free trial downloads are limited to the SFX Composer .zxp plugin installer.'
+        }, 403);
+      }
+      return Response.redirect(
+        'https://github.com/visualsadusk-source/Sfx-composer-updt/releases/download/v2.2.3/SFX.Composer.v2.2.3.zxp',
+        302
+      );
     }
     verifiedEmail = ((licRow.customers as { email?: string })?.email || '').trim().toLowerCase();
     authorizedByLicense = true;

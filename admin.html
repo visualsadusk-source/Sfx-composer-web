@@ -982,6 +982,55 @@
               </table>
             </div>
           </div>
+
+          <!-- Hardware-Bound 72h Trial Licenses & Activation History -->
+          <div class="admin-table-card" style="margin-top: 24px;">
+            <div class="admin-table-header">
+              <div>
+                <div style="font-weight: 700; font-size: 15px;">Hardware-Bound 72-Hour Trial Licenses</div>
+                <div style="font-size: 12px; color: var(--admin-text-muted); margin-top: 2px;">Website-generated trials (/free-trial) — strictly separated from paid licenses (plugin only, no 6GB SFX Library)</div>
+              </div>
+              <button type="button" id="btn-refresh-trials" class="sfx-button sfx-button--quiet" style="border: 1px solid var(--admin-border); height: 30px; padding: 0 12px; font-size: 12px;">Refresh Trials</button>
+            </div>
+            <div style="overflow-x: auto;">
+              <table class="sfx-data-table">
+                <thead>
+                  <tr>
+                    <th>Trial Email</th>
+                    <th>Masked License Key</th>
+                    <th>Device Fingerprint</th>
+                    <th>Generated</th>
+                    <th>Activated</th>
+                    <th>Expires</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="trials-table-tbody">
+                  <tr><td colspan="7" style="text-align: center; color: var(--admin-text-muted); padding: 20px;">Loading trial licenses...</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div style="border-top: 1px solid var(--admin-border); padding: 14px 18px 10px;">
+              <div style="font-weight: 700; font-size: 13px; color: #cbd5e1; margin-bottom: 8px;">Recent Trial Activation History</div>
+              <div style="overflow-x: auto; max-height: 220px; overflow-y: auto;">
+                <table class="sfx-data-table">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Email</th>
+                      <th>Device Fingerprint</th>
+                      <th>Workstation</th>
+                      <th>Outcome</th>
+                      <th>Details</th>
+                    </tr>
+                  </thead>
+                  <tbody id="trial-history-tbody">
+                    <tr><td colspan="6" style="text-align: center; color: var(--admin-text-muted); padding: 14px;">No trial activation events yet.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </section>
 
         <!-- ── VIEW 6: LAUNCH CAMPAIGN & ANALYTICS ── -->
@@ -1658,6 +1707,7 @@
         await Promise.all([
           loadVideosAndSections(),
           loadLicensesAndOrders(),
+          loadTrialLicenses(),
           loadCampaignDashboard(),
           loadAdminsList()
         ]);
@@ -2827,6 +2877,56 @@
           if (submitBtn) submitBtn.disabled = false;
         }
       });
+
+      // ── 8.5. HARDWARE-BOUND TRIAL LICENSES CONTROLLER ──
+      async function loadTrialLicenses() {
+        var tbody = document.getElementById('trials-table-tbody');
+        var histBody = document.getElementById('trial-history-tbody');
+        if (!tbody || !histBody) return;
+        try {
+          var data = await window.SFX_PAYMENT_SERVICE.getAdminTrialsData(activeAuthToken);
+          var trials = Array.isArray(data.trials) ? data.trials : [];
+          var history = Array.isArray(data.activation_history) ? data.activation_history : [];
+
+          if (trials.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--admin-text-muted);padding:18px;">No website trial licenses generated yet.</td></tr>';
+          } else {
+            tbody.innerHTML = trials.map(function (t) {
+              var fmt = function (d) { return d ? new Date(d).toLocaleString() : '—'; };
+              var stColor = t.status === 'active' ? '#35ea86' : (t.status === 'issued' ? '#38bdf8' : '#ff8580');
+              return '<tr>' +
+                '<td><strong>' + escapeHtml(t.email) + '</strong></td>' +
+                '<td><code style="font-family:monospace;font-size:12px;">' + escapeHtml(t.license_key_masked || 'SFX-****') + '</code></td>' +
+                '<td><code style="font-family:monospace;font-size:11.5px;color:#94a3b8;">' + escapeHtml(t.device_fingerprint_masked || 'Not bound yet') + '</code></td>' +
+                '<td style="font-size:11.5px;">' + fmt(t.generated_at) + '</td>' +
+                '<td style="font-size:11.5px;">' + fmt(t.activated_at) + '</td>' +
+                '<td style="font-size:11.5px;">' + fmt(t.expires_at) + '</td>' +
+                '<td><span style="font-weight:700;font-size:11px;text-transform:uppercase;color:' + stColor + ';">' + escapeHtml(t.status || 'issued') + '</span></td>' +
+              '</tr>';
+            }).join('');
+          }
+
+          if (history.length === 0) {
+            histBody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--admin-text-muted);padding:14px;">No trial activation events yet.</td></tr>';
+          } else {
+            histBody.innerHTML = history.map(function (h) {
+              var okOutcome = h.outcome === 'activated' || h.outcome === 'reverified';
+              return '<tr>' +
+                '<td style="font-size:11px;">' + (h.created_at ? new Date(h.created_at).toLocaleString() : '—') + '</td>' +
+                '<td style="font-size:11.5px;">' + escapeHtml(h.email || '') + '</td>' +
+                '<td><code style="font-family:monospace;font-size:11px;">' + escapeHtml(h.device_fingerprint_masked || '—') + '</code></td>' +
+                '<td style="font-size:11.5px;">' + escapeHtml(h.device_name || '—') + '</td>' +
+                '<td><span style="font-size:11px;font-weight:700;color:' + (okOutcome ? '#35ea86' : '#ff8580') + ';">' + escapeHtml(h.outcome || '') + '</span></td>' +
+                '<td style="font-size:11.5px;color:var(--admin-text-muted);">' + escapeHtml(h.reason || '') + '</td>' +
+              '</tr>';
+            }).join('');
+          }
+        } catch (err) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--admin-text-muted);padding:18px;">Trial registry unavailable until migration &amp; Edge Functions are deployed (' + escapeHtml(err.message || '') + ').</td></tr>';
+        }
+      }
+
+      document.getElementById('btn-refresh-trials')?.addEventListener('click', loadTrialLicenses);
 
       // ── 9. ADMIN SECURITY CONTROLLER ──
       async function loadAdminsList() {
