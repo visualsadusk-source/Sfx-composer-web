@@ -56,7 +56,7 @@ Deno.serve(async (req: Request) => {
     // Enrich verified session with explicit trial vs paid entitlements
     if (data && data.ok) {
       const { data: devRow } = await supabase
-        .from('license_devices')
+        .from('license_activations')
         .select('license_id, licenses!inner(license_type, expires_at, status)')
         .eq('activation_token_hash', tokenHash)
         .eq('device_id', String(device_id).trim())
