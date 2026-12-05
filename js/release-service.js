@@ -9,9 +9,9 @@
 (function (window) {
   'use strict';
 
-  var BASELINE_VERSION = '2.2.4';
+  var BASELINE_VERSION = '2.2.5';
   var EXPECTED_EXTENSION_ID = 'com.sfxcomposer.panel';
-  var CACHE_KEY = 'sfx_latest_release_cache_v2';
+  var CACHE_KEY = 'sfx_latest_release_cache_v3';
   var CACHE_TTL_MS = 5 * 60 * 1000;
   var EDGE_RELEASE_URL = 'https://wyjazmiihwjlrkggeeez.supabase.co/functions/v1/latest-release';
   var MANIFEST_URL = 'https://raw.githubusercontent.com/visualsadusk-source/Sfx-composer-updt/main/version.json';

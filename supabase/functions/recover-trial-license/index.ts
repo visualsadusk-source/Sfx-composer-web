@@ -18,7 +18,7 @@ import { decryptLicenseKey, sha256 } from '../_shared/crypto.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const PUBLISHED_ZXP_URL =
-  'https://raw.githubusercontent.com/visualsadusk-source/Sfx-composer-updt/main/releases/SFX.Composer.v2.2.4.zxp';
+  'https://raw.githubusercontent.com/visualsadusk-source/Sfx-composer-updt/main/releases/SFX.Composer.v2.2.5.zxp';
 
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
