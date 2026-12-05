@@ -29,31 +29,32 @@
   <!-- Supabase JS Client for Authentication & Customer Portal -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="stylesheet" href="css/product-expert.css" />
+  <link rel="stylesheet" href="css/global-navbar.css" />
   <script src="js/feature-flags.js"></script>
 </head>
 <body class="ew-body sfx-site-body">
 
-  <nav class="ew-nav" aria-label="Primary Navigation">
+  <nav id="sfx-global-nav" class="ew-nav ew-nav--balanced" aria-label="Primary Navigation">
     <div class="ew-nav-inner">
       <a href="index.html" class="ew-brand">
         <span class="ew-brand-mark"><img src="assets/brand/mark-128.png" alt="SFX Composer" width="22" height="22" /></span>
         <span>SFX <span class="ew-brand-accent">Composer</span></span>
       </a>
-      <ul class="ew-nav-links">
-        <li><a href="index.html#features" class="ew-nav-link">Features</a></li>
-        <li><a href="screenshots.html" class="ew-nav-link">Tools</a></li>
-        <li><a href="index.html#how-it-works" class="ew-nav-link">How It Works</a></li>
-        <li><a href="index.html#pricing" class="ew-nav-link">Pricing</a></li>
-        <li><a href="index.html#faq" class="ew-nav-link">FAQ</a></li>
-      </ul>
-      <div class="ew-nav-right">
-        <div class="ew-page-switcher" role="navigation" aria-label="Product Pages">
+      <div class="ew-nav-center" role="navigation" aria-label="Main Links">
+        <div class="ew-page-switcher">
           <a href="index.html" class="ew-switch-pill">Overview</a>
           <a href="demo.html" class="ew-switch-pill">Live Demo</a>
           <a href="library.html" class="ew-switch-pill is-active" aria-current="page">6GB Library</a>
           <a href="screenshots.html" class="ew-switch-pill">Gallery</a>
           <a href="/free-trial" class="ew-switch-pill">Free Trial</a>
         </div>
+        <ul class="ew-nav-links ew-nav-links--anchors">
+          <li><a href="index.html#features" class="ew-nav-link">Features</a></li>
+          <li><a href="index.html#pricing" class="ew-nav-link">Pricing</a></li>
+          <li><a href="index.html#faq" class="ew-nav-link">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="ew-nav-right">
         <button type="button" class="ew-nav-account-btn open-customer-dashboard-link" id="open-customer-dashboard-btn">My License</button>
         <button type="button" class="ew-nav-cta sfx-buy-trigger" data-offer-nav-cta>Buy — ₹199</button>
         <button type="button" class="ew-mobile-toggle" id="ew-mobile-toggle" aria-label="Toggle Menu" aria-expanded="false">
@@ -63,10 +64,11 @@
     </div>
     <div class="ew-mobile-drawer" id="ew-mobile-drawer">
       <a href="index.html" class="ew-nav-link">Overview</a>
-      <a href="demo.html" class="ew-nav-link">Live Software Demo</a>
-      <a href="library.html" class="ew-nav-link is-active" aria-current="page">6GB SFX Library</a>
-      <a href="screenshots.html" class="ew-nav-link">Studio Gallery</a>
+      <a href="demo.html" class="ew-nav-link">Live Demo</a>
+      <a href="library.html" class="ew-nav-link is-active" aria-current="page">6GB Library</a>
+      <a href="screenshots.html" class="ew-nav-link">Gallery</a>
       <a href="/free-trial" class="ew-nav-link">Free Trial</a>
+      <a href="index.html#features" class="ew-nav-link">Features</a>
       <a href="index.html#pricing" class="ew-nav-link">Pricing</a>
       <a href="index.html#faq" class="ew-nav-link">FAQ</a>
       <div style="display:flex; gap:10px; padding-top:8px;">
@@ -75,7 +77,7 @@
       </div>
     </div>
   </nav>
-  <script>(function(){var t=document.getElementById('ew-mobile-toggle'),d=document.getElementById('ew-mobile-drawer');if(t&&d){t.addEventListener('click',function(){var o=d.classList.toggle('is-open');t.setAttribute('aria-expanded',o?'true':'false');});}})();</script>
+  <script src="js/global-navbar.js"></script>
 
   <main class="sfx-site-main-content">
     

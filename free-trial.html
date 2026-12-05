@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="css/style.css" />
   <link rel="stylesheet" href="css/ew-theme.css" />
+  <link rel="stylesheet" href="css/global-navbar.css" />
   <style>
     .ft-wrap {
       max-width: 680px;
@@ -163,21 +164,29 @@
   </style>
 </head>
 <body class="ew-body">
-  <nav class="ew-nav" aria-label="Primary Navigation">
+  <nav id="sfx-global-nav" class="ew-nav ew-nav--balanced" aria-label="Primary Navigation">
     <div class="ew-nav-inner">
       <a href="index.html" class="ew-brand">
         <span class="ew-brand-mark"><img src="assets/brand/mark-128.png" alt="SFX Composer" width="22" height="22" /></span>
         <span>SFX <span class="ew-brand-accent">Composer</span></span>
       </a>
-      <div class="ew-nav-right">
-        <div class="ew-page-switcher" role="navigation" aria-label="Product Pages">
+      <div class="ew-nav-center" role="navigation" aria-label="Main Links">
+        <div class="ew-page-switcher">
           <a href="index.html" class="ew-switch-pill">Overview</a>
           <a href="demo.html" class="ew-switch-pill">Live Demo</a>
           <a href="library.html" class="ew-switch-pill">6GB Library</a>
           <a href="screenshots.html" class="ew-switch-pill">Gallery</a>
           <a href="/free-trial" class="ew-switch-pill is-active" aria-current="page">Free Trial</a>
         </div>
-        <a href="index.html#pricing" class="ew-nav-cta" style="text-decoration:none;">Buy Full License</a>
+        <ul class="ew-nav-links ew-nav-links--anchors">
+          <li><a href="index.html#features" class="ew-nav-link">Features</a></li>
+          <li><a href="index.html#pricing" class="ew-nav-link">Pricing</a></li>
+          <li><a href="index.html#faq" class="ew-nav-link">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="ew-nav-right">
+        <a href="index.html#customer-dashboard" class="ew-nav-account-btn">My License</a>
+        <a href="index.html#pricing" class="ew-nav-cta" data-offer-nav-cta>Buy — ₹199</a>
         <button type="button" class="ew-mobile-toggle" id="ew-mobile-toggle" aria-label="Toggle Menu" aria-expanded="false">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
         </button>
@@ -185,18 +194,20 @@
     </div>
     <div class="ew-mobile-drawer" id="ew-mobile-drawer">
       <a href="index.html" class="ew-nav-link">Overview</a>
-      <a href="demo.html" class="ew-nav-link">Live Software Demo</a>
-      <a href="library.html" class="ew-nav-link">6GB SFX Library</a>
-      <a href="screenshots.html" class="ew-nav-link">Studio Gallery</a>
+      <a href="demo.html" class="ew-nav-link">Live Demo</a>
+      <a href="library.html" class="ew-nav-link">6GB Library</a>
+      <a href="screenshots.html" class="ew-nav-link">Gallery</a>
       <a href="/free-trial" class="ew-nav-link is-active" aria-current="page">Free Trial</a>
+      <a href="index.html#features" class="ew-nav-link">Features</a>
       <a href="index.html#pricing" class="ew-nav-link">Pricing</a>
       <a href="index.html#faq" class="ew-nav-link">FAQ</a>
       <div style="display:flex; gap:10px; padding-top:8px;">
-        <a href="index.html#pricing" class="ew-nav-cta" style="display:inline-flex; flex:1; justify-content:center; text-decoration:none;">Buy Full License</a>
+        <a href="index.html#customer-dashboard" class="ew-nav-account-btn" style="display:inline-flex; flex:1; justify-content:center;">My License</a>
+        <a href="index.html#pricing" class="ew-nav-cta" data-offer-nav-cta style="display:inline-flex; flex:1; justify-content:center;">Buy — ₹199</a>
       </div>
     </div>
   </nav>
-  <script>(function(){var t=document.getElementById('ew-mobile-toggle'),d=document.getElementById('ew-mobile-drawer');if(t&&d){t.addEventListener('click',function(){var o=d.classList.toggle('is-open');t.setAttribute('aria-expanded',o?'true':'false');});}})();</script>
+  <script src="js/global-navbar.js"></script>
 
   <main class="ew-main">
     <div class="ft-wrap">
@@ -277,6 +288,14 @@
                 Upgrade to Lifetime + 6GB Library
               </a>
             </div>
+            <div style="margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:12.5px;">
+              <span style="color:#cbd5e1; font-weight:600;">Learn How to Use SFX Composer</span>
+              <span style="display:inline-flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                <a href="docs/SFX-Composer-User-Guide.pdf" target="_blank" rel="noopener noreferrer" id="ft-tutorial-pdf-link" style="color:#93c5fd; font-weight:600; text-decoration:none;">📖 Read Tutorial PDF</a>
+                <span aria-hidden="true" style="opacity:0.4;">·</span>
+                <a href="docs/SFX-Composer-User-Guide.pdf" download="SFX-Composer-User-Guide.pdf" style="color:#94a3b8; font-size:12px; text-decoration:underline; text-underline-offset:2px;">Download PDF</a>
+              </span>
+            </div>
           </div>
         </div>
 
@@ -290,23 +309,30 @@
 
           <div class="ft-policy">
             <strong>Trial Terms:</strong> One 72-hour free trial per physical computer. Trial includes full SFX Composer plugin functionality for 72 hours from first activation. The 6GB Master SFX Library is exclusively included with a paid lifetime license.
+            <div style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+              <strong style="color:#cbd5e1;">Learn How to Use SFX Composer</strong>
+              <span>
+                <a href="docs/SFX-Composer-User-Guide.pdf" target="_blank" rel="noopener noreferrer" style="color:#93c5fd; font-weight:600; text-decoration:none;">📖 Read Tutorial PDF</a>
+                <span aria-hidden="true" style="opacity:0.4; margin:0 6px;">·</span>
+                <a href="docs/SFX-Composer-User-Guide.pdf" download="SFX-Composer-User-Guide.pdf" style="color:#94a3b8; text-decoration:underline; text-underline-offset:2px;">Download PDF</a>
+              </span>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- FIND MY TRIAL LICENSE / SECURE RECOVERY SECTION -->
+      <!-- FIND MY TRIAL LICENSE SECTION -->
       <div class="ft-card" id="ft-recovery-card" style="margin-top: 22px;">
         <div style="margin-bottom: 16px;">
-          <span class="ew-kicker" style="margin-bottom: 8px;"><span class="ew-kicker-dot"></span> Email-Verified Recovery</span>
-          <h2 style="font-size: 20px; font-weight: 800; color: #ffffff; margin: 6px 0 6px; letter-spacing: -0.015em;">Find My Trial License</h2>
+          <h2 style="font-size: 20px; font-weight: 800; color: #ffffff; margin: 0 0 6px; letter-spacing: -0.015em;">Find My Trial License</h2>
           <p style="font-size: 13.5px; color: #94a3b8; line-height: 1.55; margin: 0;">
-            Lost your trial key or logged out? Enter the Gmail address you used during trial generation. We’ll send a secure, time-limited verification link to retrieve your existing license and plugin download — without creating a new trial or resetting your timer.
+            Lost your trial key? Enter the email address you used when generating your trial license to retrieve your existing license details.
           </p>
         </div>
 
         <form id="ft-recovery-form" class="ft-form" novalidate>
           <div>
-            <label for="rec-email" class="ft-label">Registered Gmail / Email Address</label>
+            <label for="rec-email" class="ft-label">Registered Email Address</label>
             <input
               type="email"
               id="rec-email"
@@ -322,7 +348,7 @@
           </button>
         </form>
 
-        <!-- Verified Recovery Result Screen (YOUR TRIAL LICENSE) -->
+        <!-- Direct Trial Recovery Result -->
         <div id="ft-recovery-result" style="display:none; margin-top:20px; padding:20px; border-radius:12px; background:#050911; border:1px solid rgba(10, 132, 255, 0.45);" aria-live="polite">
           <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
             <strong style="font-size:13px; letter-spacing:0.1em; text-transform:uppercase; color:#5eaaff;">YOUR TRIAL LICENSE</strong>
@@ -338,10 +364,8 @@
 
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px 16px; font-size:12.5px; color:#cbd5e1; margin:14px 0 16px; padding:14px; border-radius:10px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06);">
             <div><span style="color:#94a3b8; display:block; font-size:11px;">Registered Email</span><strong id="rec-res-email" style="color:#fff;">—</strong></div>
-            <div><span style="color:#94a3b8; display:block; font-size:11px;">License Type</span><strong id="rec-res-type" style="color:#fff;">72-Hour Free Trial</strong></div>
             <div><span style="color:#94a3b8; display:block; font-size:11px;">License Status</span><strong id="rec-res-status" style="color:#fff;">—</strong></div>
-            <div><span style="color:#94a3b8; display:block; font-size:11px;">Device Registration</span><strong id="rec-res-device" style="color:#fff;">—</strong></div>
-            <div><span style="color:#94a3b8; display:block; font-size:11px;">First Activation Date</span><strong id="rec-res-activated" style="color:#fff;">—</strong></div>
+            <div><span style="color:#94a3b8; display:block; font-size:11px;">Trial Start Date</span><strong id="rec-res-activated" style="color:#fff;">—</strong></div>
             <div><span style="color:#94a3b8; display:block; font-size:11px;">Expiration Date</span><strong id="rec-res-expires" style="color:#fff;">—</strong></div>
             <div style="grid-column:1 / -1;"><span style="color:#94a3b8; display:block; font-size:11px;">Remaining Trial Time</span><strong id="rec-res-remaining" style="color:#5eaaff; font-size:14px;">—</strong></div>
           </div>
@@ -351,9 +375,6 @@
           <div class="ft-actions" style="margin-top:0;">
             <a id="rec-download-btn" href="https://github.com/visualsadusk-source/Sfx-composer-updt/releases/download/v2.2.3/SFX.Composer.v2.2.3.zxp" download="SFX.Composer.v2.2.3.zxp" rel="noopener noreferrer" class="ew-btn-primary" style="flex:1; justify-content:center; padding:12px 18px; font-size:14px; text-decoration:none;">
               Download Plugin (.zxp)
-            </a>
-            <a href="free-trial" id="rec-return-btn" class="ew-btn-secondary" style="padding:12px 18px; font-size:13.5px; text-decoration:none;">
-              Return to Trial Overview
             </a>
           </div>
         </div>
@@ -479,7 +500,7 @@
         }
       });
 
-      // ── FIND MY TRIAL LICENSE / SECURE EMAIL-VERIFIED RECOVERY ──
+      // ── FIND MY TRIAL LICENSE (DIRECT TRIAL-ONLY RECOVERY) ──
       var recForm = document.getElementById('ft-recovery-form');
       var recEmailInput = document.getElementById('rec-email');
       var recSubmitBtn = document.getElementById('rec-submit-btn');
@@ -494,13 +515,55 @@
       }
 
       function formatRemaining(ms, state) {
-        if (state === 'pending_activation') return '72 hours (starts on first plugin activation)';
+        if (state === 'pending_activation' || state === 'pending' || state === 'issued') {
+          return '72 hours (starts on first plugin activation)';
+        }
         if (state === 'expired') return '0h 0m (Expired)';
         if (state === 'revoked') return 'Revoked';
         var totalMin = Math.max(0, Math.floor((Number(ms) || 0) / 60000));
         var hrs = Math.floor(totalMin / 60);
         var mins = totalMin % 60;
         return hrs + 'h ' + mins + 'm remaining';
+      }
+
+      function renderRecoveredTrial(data, fallbackEmail) {
+        recStatusEl.className = 'ft-status';
+        var state = String(data.status || 'pending_activation').toLowerCase();
+        var stateLabels = {
+          active: { label: 'ACTIVE', color: '#35ea86', bg: 'rgba(53,234,134,0.14)', border: 'rgba(53,234,134,0.35)', note: 'Your 72-hour trial is currently active on your registered workstation.' },
+          pending_activation: { label: 'PENDING ACTIVATION', color: '#38bdf8', bg: 'rgba(56,189,248,0.14)', border: 'rgba(56,189,248,0.35)', note: 'Your 72-hour countdown starts on first successful plugin activation.' },
+          pending: { label: 'PENDING ACTIVATION', color: '#38bdf8', bg: 'rgba(56,189,248,0.14)', border: 'rgba(56,189,248,0.35)', note: 'Your 72-hour countdown starts on first successful plugin activation.' },
+          expired: { label: 'EXPIRED', color: '#ff8580', bg: 'rgba(255,69,58,0.14)', border: 'rgba(255,69,58,0.35)', note: 'Your 72-hour trial has expired. Upgrade to a full lifetime license to continue.' },
+          revoked: { label: 'REVOKED', color: '#ff8580', bg: 'rgba(255,69,58,0.14)', border: 'rgba(255,69,58,0.35)', note: 'This trial license has been revoked and is no longer valid.' }
+        };
+        var st = stateLabels[state] || stateLabels.pending_activation;
+
+        var badge = document.getElementById('rec-state-badge');
+        if (badge) {
+          badge.textContent = st.label;
+          badge.style.color = st.color;
+          badge.style.background = st.bg;
+          badge.style.borderColor = st.border;
+        }
+
+        document.getElementById('rec-key-val').textContent = data.license_key;
+        document.getElementById('rec-res-email').textContent = data.email || fallbackEmail || '—';
+        document.getElementById('rec-res-status').textContent = st.label;
+        document.getElementById('rec-res-activated').textContent = data.activated_at ? new Date(data.activated_at).toLocaleString() : 'Not activated yet';
+        document.getElementById('rec-res-expires').textContent = data.expires_at ? new Date(data.expires_at).toLocaleString() : 'Starts on first activation';
+        document.getElementById('rec-res-remaining').textContent = formatRemaining(data.remaining_ms, state);
+        document.getElementById('rec-state-note').textContent = st.note;
+
+        var recDlBtn = document.getElementById('rec-download-btn');
+        if (recDlBtn) {
+          if (state !== 'revoked') {
+            recDlBtn.href = data.download_url || DEFAULT_INSTALLER.url;
+            recDlBtn.style.display = 'inline-flex';
+          } else {
+            recDlBtn.style.display = 'none';
+          }
+        }
+        if (recResultEl) recResultEl.style.display = 'block';
       }
 
       if (recCopyBtn) {
@@ -520,12 +583,13 @@
           e.preventDefault();
           var email = (recEmailInput.value || '').trim().toLowerCase();
           if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            showRecStatus('Please enter a valid Gmail or email address.', 'error');
+            showRecStatus('Please enter a valid registered email address.', 'error');
             return;
           }
+          if (recResultEl) recResultEl.style.display = 'none';
           recSubmitBtn.disabled = true;
-          recSubmitBtn.textContent = 'Sending Verification Link…';
-          showRecStatus('Checking trial registration and sending secure verification email…', 'info');
+          recSubmitBtn.textContent = 'Searching…';
+          showRecStatus('Looking up your existing trial license…', 'info');
 
           try {
             var res = await fetch(cfg.FUNCTIONS_URL + '/recover-trial-license', {
@@ -539,96 +603,24 @@
             var data = await res.json().catch(function () {
               return { ok: false, message: 'Unable to reach recovery service (HTTP ' + res.status + ').' };
             });
+
             if (!res.ok || !data.ok) {
-              throw new Error(data.message || 'Recovery request failed.');
+              throw new Error(data.message || 'No trial license found for this email address.');
             }
-            showRecStatus(data.message || 'Check your inbox for your secure 15-minute verification link.', 'info');
-            recSubmitBtn.textContent = 'Verification Link Sent';
+
+            if (data.license_key) {
+              renderRecoveredTrial(data, email);
+            } else {
+              showRecStatus(data.message || 'No trial license found for this email address.', 'info');
+            }
           } catch (err) {
-            showRecStatus((err && err.message) || 'Unable to process recovery request.', 'error');
+            showRecStatus((err && err.message) || 'Unable to retrieve trial license.', 'error');
+          } finally {
             recSubmitBtn.disabled = false;
             recSubmitBtn.textContent = 'Find My License';
           }
         });
       }
-
-      // Confirm recovery automatically when opened via email verification link (?recovery_token=...)
-      (async function checkRecoveryTokenInUrl() {
-        try {
-          var params = new URLSearchParams(window.location.search);
-          var token = (params.get('recovery_token') || '').trim();
-          if (!token) return;
-
-          // Strip token from URL bar immediately so it doesn't remain in browser history
-          window.history.replaceState({}, document.title, window.location.pathname);
-
-          var card = document.getElementById('ft-recovery-card');
-          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          showRecStatus('Verifying your recovery link and retrieving your existing trial license…', 'info');
-
-          var res = await fetch(cfg.FUNCTIONS_URL + '/confirm-trial-recovery', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'apikey': cfg.SUPABASE_ANON_KEY
-            },
-            body: JSON.stringify({ recovery_token: token })
-          });
-          var data = await res.json().catch(function () {
-            return { ok: false, message: 'Unable to verify recovery link.' };
-          });
-
-          if (!res.ok || !data.ok || !data.license_key) {
-            throw new Error(data.message || 'This recovery link is invalid or expired.');
-          }
-
-          recStatusEl.className = 'ft-status';
-          if (recForm) recForm.style.display = 'none';
-
-          var state = data.status || 'pending_activation';
-          var stateLabels = {
-            active: { label: 'ACTIVE', color: '#35ea86', bg: 'rgba(53,234,134,0.14)', border: 'rgba(53,234,134,0.35)', note: 'Your 72-hour trial is currently active on your registered workstation.' },
-            pending_activation: { label: 'PENDING ACTIVATION', color: '#38bdf8', bg: 'rgba(56,189,248,0.14)', border: 'rgba(56,189,248,0.35)', note: 'Your 72-hour countdown has not started yet. Activate this key inside SFX Composer to begin.' },
-            expired: { label: 'EXPIRED', color: '#ff8580', bg: 'rgba(255,69,58,0.14)', border: 'rgba(255,69,58,0.35)', note: 'Your 72-hour trial has expired. Recovery does not restore expired trials — upgrade to a full lifetime license to continue.' },
-            revoked: { label: 'REVOKED', color: '#ff8580', bg: 'rgba(255,69,58,0.14)', border: 'rgba(255,69,58,0.35)', note: 'This trial license has been revoked and is no longer valid.' }
-          };
-          var st = stateLabels[state] || stateLabels.pending_activation;
-
-          var badge = document.getElementById('rec-state-badge');
-          if (badge) {
-            badge.textContent = st.label;
-            badge.style.color = st.color;
-            badge.style.background = st.bg;
-            badge.style.borderColor = st.border;
-          }
-
-          document.getElementById('rec-key-val').textContent = data.license_key;
-          document.getElementById('rec-res-email').textContent = data.email || '—';
-          document.getElementById('rec-res-type').textContent = data.license_type || '72-Hour Free Trial';
-          document.getElementById('rec-res-status').textContent = st.label;
-          document.getElementById('rec-res-device').textContent = data.device_fingerprint_masked
-            ? (data.device_status + ' (' + data.device_fingerprint_masked + ')')
-            : (data.device_status || 'Not yet activated on a device');
-          document.getElementById('rec-res-activated').textContent = data.activated_at ? new Date(data.activated_at).toLocaleString() : 'Not activated yet';
-          document.getElementById('rec-res-expires').textContent = data.expires_at ? new Date(data.expires_at).toLocaleString() : 'Starts on first activation';
-          document.getElementById('rec-res-remaining').textContent = formatRemaining(data.remaining_ms, state);
-          document.getElementById('rec-state-note').textContent = st.note;
-
-          var recDlBtn = document.getElementById('rec-download-btn');
-          if (recDlBtn) {
-            if (data.download_url && state !== 'revoked') {
-              recDlBtn.href = data.download_url;
-              recDlBtn.style.display = 'inline-flex';
-            } else {
-              recDlBtn.style.display = 'none';
-            }
-          }
-
-          if (recResultEl) recResultEl.style.display = 'block';
-        } catch (err) {
-          showRecStatus((err && err.message) || 'Failed to verify recovery link.', 'error');
-        }
-      })();
     })();
   </script>
 </body>

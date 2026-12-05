@@ -71,6 +71,7 @@ Deno.serve(async (req: Request) => {
       device_name,
       hardware_fingerprint,
       device_pub_key,
+      device_public_key_spki,
       nonce,
       timestamp,
       signature
@@ -145,7 +146,34 @@ Deno.serve(async (req: Request) => {
       .eq('license_key_hash', keyHash)
       .maybeSingle();
 
-    if (licCheck && licCheck.license_type === 'trial') {
+    if (!licCheck) {
+      return new Response(JSON.stringify({
+        ok: false,
+        code: 'INVALID_KEY',
+        message: 'The license key provided is invalid. Please check for typos.'
+      }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    const ownerEmailRaw = Array.isArray((licCheck as any).customers)
+      ? (licCheck as any).customers[0]?.email
+      : (licCheck as any).customers?.email;
+    const ownerEmail = String(ownerEmailRaw || '').trim().toLowerCase();
+
+    if (!ownerEmail || ownerEmail !== cleanEmail) {
+      return new Response(JSON.stringify({
+        ok: false,
+        code: 'EMAIL_MISMATCH',
+        message: 'The email address does not match the email associated with this license key.'
+      }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    if (licCheck.license_type === 'trial') {
       // 1. Reject empty, trivially short, or browser-spoofed hardware IDs
       if (rawHwId.length < 16 || /^browser[_-]/i.test(rawHwId)) {
         return new Response(JSON.stringify({
@@ -161,7 +189,8 @@ Deno.serve(async (req: Request) => {
       // 2. Require and verify ECDSA P-256 device proof + fresh timestamp + single-use nonce
       const tsNum = Number(timestamp);
       const nowMs = Date.now();
-      if (!device_pub_key || !nonce || !signature || !Number.isFinite(tsNum) || Math.abs(nowMs - tsNum) > 120_000) {
+      const pubKeyInput = device_pub_key || device_public_key_spki;
+      if (!pubKeyInput || !nonce || !signature || !Number.isFinite(tsNum) || Math.abs(nowMs - tsNum) > 120_000) {
         return new Response(JSON.stringify({
           ok: false,
           code: 'INVALID_DEVICE_PROOF',
@@ -172,8 +201,9 @@ Deno.serve(async (req: Request) => {
         });
       }
 
-      const proofMessage = `${cleanEmail}|${cleanKey}|${cleanDeviceId}|${String(nonce).trim()}|${tsNum}`;
-      const proofValid = await verifyEcdsaDeviceProof(device_pub_key, proofMessage, String(signature));
+      const cleanNonce = String(nonce).trim();
+      const proofMessage = `${cleanEmail}|${cleanKey}|${cleanDeviceId}|${cleanNonce}|${tsNum}`;
+      const proofValid = await verifyEcdsaDeviceProof(pubKeyInput, proofMessage, String(signature));
       if (!proofValid) {
         return new Response(JSON.stringify({
           ok: false,
@@ -289,6 +319,7 @@ Deno.serve(async (req: Request) => {
       license_type: trialMeta.isTrial ? 'trial' : (licCheck?.license_type || 'lifetime'),
       activated_at: trialMeta.isTrial ? trialMeta.activatedAt : undefined,
       expires_at: trialMeta.isTrial ? trialMeta.expiresAt : (licCheck?.expires_at || null),
+      server_now: new Date().toISOString(),
       entitlements: trialMeta.isTrial
         ? { plugin: true, premium_features: false, sfx_library: false, offline_grace_days: 0 }
         : { plugin: true, premium_features: true, sfx_library: true, offline_grace_days: 7 },

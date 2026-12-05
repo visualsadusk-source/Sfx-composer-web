@@ -65,9 +65,15 @@ Deno.serve(async (req: Request) => {
       const lic = (devRow as any)?.licenses;
       const isTrial = lic?.license_type === 'trial';
       if (isTrial && lic?.expires_at && new Date(lic.expires_at).getTime() <= Date.now()) {
+        // Trigger opportunistic server-side cleanup of expired trial PII/credentials
+        // (never touches paid licenses or permanent hardware trial-consumed registry)
+        try {
+          await supabase.rpc('sfx_cleanup_expired_trials_v1');
+        } catch (_) {}
         return new Response(JSON.stringify({
           ok: false,
           code: 'TRIAL_EXPIRED',
+          server_now: new Date().toISOString(),
           message: 'Your 72-hour SFX Composer free trial has expired. Upgrade to a full lifetime license to continue.'
         }), {
           status: 401,
@@ -77,6 +83,7 @@ Deno.serve(async (req: Request) => {
 
       return new Response(JSON.stringify({
         ...data,
+        server_now: new Date().toISOString(),
         license_type: isTrial ? 'trial' : (lic?.license_type || 'lifetime'),
         expires_at: lic?.expires_at || null,
         entitlements: isTrial

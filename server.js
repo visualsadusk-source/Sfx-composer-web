@@ -61,7 +61,8 @@ const MIME_TYPES = {
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
   '.zip': 'application/zip',
-  '.zxp': 'application/octet-stream'
+  '.zxp': 'application/octet-stream',
+  '.pdf': 'application/pdf'
 };
 
 const MAX_BODY_BYTES = 1024 * 1024; // 1 MB

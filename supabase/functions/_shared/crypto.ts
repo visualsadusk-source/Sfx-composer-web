@@ -234,24 +234,43 @@ export async function verifySignedDownloadToken(
 
 /**
  * Verifies an ECDSA P-256 SHA-256 device proof signature over `message`.
- * Accepts a JWK public key object (kty: 'EC', crv: 'P-256') and base64-encoded signature.
+ * Accepts either a JWK public key object ({ kty: 'EC', crv: 'P-256', x, y })
+ * or a Base64-encoded SPKI DER public key string, plus a Base64 IEEE-P1363 signature.
  */
 export async function verifyEcdsaDeviceProof(
-  publicKeyJwk: JsonWebKey,
+  publicKeyInput: JsonWebKey | string,
   message: string,
   signatureBase64: string
 ): Promise<boolean> {
   try {
-    if (!publicKeyJwk || publicKeyJwk.kty !== 'EC' || publicKeyJwk.crv !== 'P-256' || !signatureBase64) {
+    if (!publicKeyInput || !signatureBase64) {
       return false;
     }
-    const key = await crypto.subtle.importKey(
-      'jwk',
-      { kty: 'EC', crv: 'P-256', x: publicKeyJwk.x, y: publicKeyJwk.y },
-      { name: 'ECDSA', namedCurve: 'P-256' },
-      false,
-      ['verify']
-    );
+    let key: CryptoKey;
+    if (typeof publicKeyInput === 'string') {
+      const cleanSpki = publicKeyInput.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
+      const spkiBin = atob(cleanSpki);
+      const spkiBytes = new Uint8Array(spkiBin.length);
+      for (let i = 0; i < spkiBin.length; i++) spkiBytes[i] = spkiBin.charCodeAt(i);
+      key = await crypto.subtle.importKey(
+        'spki',
+        spkiBytes,
+        { name: 'ECDSA', namedCurve: 'P-256' },
+        false,
+        ['verify']
+      );
+    } else {
+      if (publicKeyInput.kty !== 'EC' || publicKeyInput.crv !== 'P-256' || !publicKeyInput.x || !publicKeyInput.y) {
+        return false;
+      }
+      key = await crypto.subtle.importKey(
+        'jwk',
+        { kty: 'EC', crv: 'P-256', x: publicKeyInput.x, y: publicKeyInput.y },
+        { name: 'ECDSA', namedCurve: 'P-256' },
+        false,
+        ['verify']
+      );
+    }
     const sigBin = atob(signatureBase64);
     const sigBytes = new Uint8Array(sigBin.length);
     for (let i = 0; i < sigBin.length; i++) sigBytes[i] = sigBin.charCodeAt(i);

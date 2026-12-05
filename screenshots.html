@@ -37,31 +37,32 @@
   <!-- High-Fidelity Audio Manifest (With Bundled Assets & Base64 Data URIs) -->
   <script src="assets/audio/audio-manifest.js"></script>
   <link rel="stylesheet" href="css/product-expert.css" />
+  <link rel="stylesheet" href="css/global-navbar.css" />
   <script src="js/feature-flags.js"></script>
 </head>
 <body class="ew-body sfx-has-header-menu">
 
-  <nav class="ew-nav" aria-label="Primary Navigation">
+  <nav id="sfx-global-nav" class="ew-nav ew-nav--balanced" aria-label="Primary Navigation">
     <div class="ew-nav-inner">
       <a href="index.html" class="ew-brand">
         <span class="ew-brand-mark"><img src="assets/brand/mark-128.png" alt="SFX Composer" width="22" height="22" /></span>
         <span>SFX <span class="ew-brand-accent">Composer</span></span>
       </a>
-      <ul class="ew-nav-links">
-        <li><a href="index.html#features" class="ew-nav-link">Features</a></li>
-        <li><a href="screenshots.html" class="ew-nav-link">Tools</a></li>
-        <li><a href="index.html#how-it-works" class="ew-nav-link">How It Works</a></li>
-        <li><a href="index.html#pricing" class="ew-nav-link">Pricing</a></li>
-        <li><a href="index.html#faq" class="ew-nav-link">FAQ</a></li>
-      </ul>
-      <div class="ew-nav-right">
-        <div class="ew-page-switcher" role="navigation" aria-label="Product Pages">
+      <div class="ew-nav-center" role="navigation" aria-label="Main Links">
+        <div class="ew-page-switcher">
           <a href="index.html" class="ew-switch-pill">Overview</a>
           <a href="demo.html" class="ew-switch-pill">Live Demo</a>
           <a href="library.html" class="ew-switch-pill">6GB Library</a>
           <a href="screenshots.html" class="ew-switch-pill is-active" aria-current="page">Gallery</a>
           <a href="/free-trial" class="ew-switch-pill">Free Trial</a>
         </div>
+        <ul class="ew-nav-links ew-nav-links--anchors">
+          <li><a href="index.html#features" class="ew-nav-link">Features</a></li>
+          <li><a href="index.html#pricing" class="ew-nav-link">Pricing</a></li>
+          <li><a href="index.html#faq" class="ew-nav-link">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="ew-nav-right">
         <button type="button" class="ew-nav-account-btn open-customer-dashboard-link" id="open-customer-dashboard-btn">My License</button>
         <button type="button" class="ew-nav-cta sfx-buy-trigger" data-offer-nav-cta>Buy — ₹199</button>
         <button type="button" class="ew-mobile-toggle" id="ew-mobile-toggle" aria-label="Toggle Menu" aria-expanded="false">
@@ -71,10 +72,11 @@
     </div>
     <div class="ew-mobile-drawer" id="ew-mobile-drawer">
       <a href="index.html" class="ew-nav-link">Overview</a>
-      <a href="demo.html" class="ew-nav-link">Live Software Demo</a>
-      <a href="library.html" class="ew-nav-link">6GB SFX Library</a>
-      <a href="screenshots.html" class="ew-nav-link is-active" aria-current="page">Studio Gallery</a>
+      <a href="demo.html" class="ew-nav-link">Live Demo</a>
+      <a href="library.html" class="ew-nav-link">6GB Library</a>
+      <a href="screenshots.html" class="ew-nav-link is-active" aria-current="page">Gallery</a>
       <a href="/free-trial" class="ew-nav-link">Free Trial</a>
+      <a href="index.html#features" class="ew-nav-link">Features</a>
       <a href="index.html#pricing" class="ew-nav-link">Pricing</a>
       <a href="index.html#faq" class="ew-nav-link">FAQ</a>
       <div style="display:flex; gap:10px; padding-top:8px;">
@@ -83,7 +85,7 @@
       </div>
     </div>
   </nav>
-  <script>(function(){var t=document.getElementById('ew-mobile-toggle'),d=document.getElementById('ew-mobile-drawer');if(t&&d){t.addEventListener('click',function(){var o=d.classList.toggle('is-open');t.setAttribute('aria-expanded',o?'true':'false');});}})();</script>
+  <script src="js/global-navbar.js"></script>
 
   <main class="sfx-site-main-content">
 
@@ -172,6 +174,14 @@
           <p class="sfx-wt-desc" id="sfx-wt-desc">Explore 18,645+ sound effects in one organized workspace. Browse folder categories, manage color labels, preview waveforms, and adjust audio gain with ease.</p>
           <div class="sfx-wt-highlights" id="sfx-wt-highlights">
             <span class="sfx-wt-pill">18,645+ Sounds</span><span class="sfx-wt-pill">Color Labels</span><span class="sfx-wt-pill">Waveform Previews</span>
+          </div>
+          <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; font-size:13px;">
+            <span style="color:#cbd5e1; font-weight:600;">Learn How to Use SFX Composer</span>
+            <span style="display:inline-flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <a href="docs/SFX-Composer-User-Guide.pdf" target="_blank" rel="noopener noreferrer" id="gallery-tutorial-pdf-link" style="color:#93c5fd; font-weight:600; text-decoration:none;">📖 Read Tutorial PDF</a>
+              <span aria-hidden="true" style="opacity:0.4;">·</span>
+              <a href="docs/SFX-Composer-User-Guide.pdf" download="SFX-Composer-User-Guide.pdf" id="gallery-tutorial-pdf-download" style="color:#94a3b8; font-size:12.5px; text-decoration:underline; text-underline-offset:3px;">Download PDF</a>
+            </span>
           </div>
         </div>
       </div>

@@ -21,34 +21,35 @@
   <link rel="stylesheet" href="css/ew-theme.css" />
   <script src="assets/audio/audio-manifest.js"></script>
   <link rel="stylesheet" href="css/product-expert.css" />
+  <link rel="stylesheet" href="css/global-navbar.css" />
   <script src="js/feature-flags.js"></script>
 </head>
 <body class="ew-body">
 
-  <!-- COMPACT TOP NAVIGATION -->
-  <nav class="ew-nav" aria-label="Primary Navigation">
+  <!-- GLOBAL NAVIGATION -->
+  <nav id="sfx-global-nav" class="ew-nav ew-nav--balanced" aria-label="Primary Navigation">
     <div class="ew-nav-inner">
       <a href="index.html" class="ew-brand">
         <span class="ew-brand-mark"><img src="assets/brand/mark-128.png" alt="SFX Composer" width="22" height="22" /></span>
         <span>SFX <span class="ew-brand-accent">Composer</span></span>
       </a>
 
-      <ul class="ew-nav-links">
-        <li><a href="#features" class="ew-nav-link">Features</a></li>
-        <li><a href="screenshots.html" class="ew-nav-link">Tools</a></li>
-        <li><a href="#how-it-works" class="ew-nav-link">How It Works</a></li>
-        <li><a href="#pricing" class="ew-nav-link">Pricing</a></li>
-        <li><a href="#faq" class="ew-nav-link">FAQ</a></li>
-      </ul>
-
-      <div class="ew-nav-right">
-        <div class="ew-page-switcher" role="navigation" aria-label="Product Pages">
+      <div class="ew-nav-center" role="navigation" aria-label="Main Links">
+        <div class="ew-page-switcher">
           <a href="index.html" class="ew-switch-pill is-active" aria-current="page">Overview</a>
           <a href="demo.html" class="ew-switch-pill">Live Demo</a>
           <a href="library.html" class="ew-switch-pill">6GB Library</a>
           <a href="screenshots.html" class="ew-switch-pill">Gallery</a>
           <a href="/free-trial" class="ew-switch-pill">Free Trial</a>
         </div>
+        <ul class="ew-nav-links ew-nav-links--anchors">
+          <li><a href="#features" class="ew-nav-link">Features</a></li>
+          <li><a href="#pricing" class="ew-nav-link">Pricing</a></li>
+          <li><a href="#faq" class="ew-nav-link">FAQ</a></li>
+        </ul>
+      </div>
+
+      <div class="ew-nav-right">
         <button type="button" class="ew-nav-account-btn open-customer-dashboard-link" id="open-customer-dashboard-btn">My License</button>
         <button type="button" class="ew-nav-cta sfx-buy-trigger" data-offer-nav-cta>Buy — ₹199</button>
         <button type="button" class="ew-mobile-toggle" id="ew-mobile-toggle" aria-label="Toggle Menu" aria-expanded="false">
@@ -73,6 +74,7 @@
       </div>
     </div>
   </nav>
+  <script src="js/global-navbar.js"></script>
 
   <main class="ew-main">
 
@@ -89,70 +91,73 @@
           Stop hunting through messy folders. Browse 4,500+ 24-bit WAV sound effects, trim waveforms visually, shape fades, and drop ready-to-mix audio straight onto your timeline.
         </p>
 
-        <!-- REGION SELECTOR (HERO) -->
-        <div class="ew-region-switcher" role="group" aria-label="Select Region">
-          <button type="button" class="ew-region-btn is-active" data-region-select="IN" aria-pressed="true">🇮🇳 India</button>
-          <button type="button" class="ew-region-btn" data-region-select="INTL" aria-pressed="false">🌍 International</button>
-        </div>
-
-        <!-- RECURRING 24-HOUR GLOBAL PROMOTIONAL OFFER BANNER (HERO) -->
-        <div class="ew-launch-offer" id="hero-launch-offer" role="region" aria-label="Ongoing Global Promotion">
+        <!-- COMPACT PROMOTIONAL PRICING CARD -->
+        <div class="ew-launch-offer ew-launch-offer--compact" id="hero-launch-offer" role="region" aria-label="Ongoing Global Promotion">
           <div class="ew-offer-top">
-            <span class="ew-offer-urgency"><span class="ew-offer-pulse-dot" aria-hidden="true"></span> ONGOING GLOBAL PROMOTION</span>
+            <div class="ew-region-switcher ew-region-switcher--inline" role="group" aria-label="Select Region">
+              <button type="button" class="ew-region-btn is-active" data-region-select="IN" aria-pressed="true">🇮🇳 India</button>
+              <button type="button" class="ew-region-btn" data-region-select="INTL" aria-pressed="false">🌍 International</button>
+            </div>
             <span class="ew-offer-discount" data-offer-discount>80% OFF</span>
           </div>
-          <p class="ew-offer-support"><strong style="color:#ffffff;"><span data-offer-discount>80% OFF</span> — SPECIAL PRICING</strong> · Next promotional cycle ends in:</p>
+
           <div class="ew-offer-main">
             <div class="ew-offer-price-wrap">
-              <span class="ew-offer-regular" data-offer-regular-price aria-label="Regular price">₹999</span>
               <span class="ew-offer-launch" data-offer-active-price>₹199</span>
-              <span class="ew-offer-once">One-Time · <span data-offer-currency-label>India</span></span>
+              <div class="ew-offer-price-meta">
+                <span class="ew-offer-regular" data-offer-regular-price aria-label="Regular price">₹999</span>
+                <span class="ew-offer-once">One-Time Lifetime · <span data-offer-currency-label>India</span></span>
+              </div>
             </div>
-            <div class="ew-countdown" aria-label="Next promotional cycle ends in">
-              <div class="ew-cd-unit">
-                <span class="ew-cd-val" data-offer-hours>24</span>
-                <span class="ew-cd-lbl">Hours</span>
-              </div>
-              <span class="ew-cd-sep" aria-hidden="true">:</span>
-              <div class="ew-cd-unit">
-                <span class="ew-cd-val" data-offer-minutes>00</span>
-                <span class="ew-cd-lbl">Minutes</span>
-              </div>
-              <span class="ew-cd-sep" aria-hidden="true">:</span>
-              <div class="ew-cd-unit">
-                <span class="ew-cd-val" data-offer-seconds>00</span>
-                <span class="ew-cd-lbl">Seconds</span>
-              </div>
+
+            <div class="ew-countdown ew-countdown--subtle" aria-label="Next promotional cycle ends in">
+              <span class="ew-cd-prefix">Ends in</span>
+              <span class="ew-cd-pill">
+                <span class="ew-cd-val" data-offer-hours>24</span><span class="ew-cd-unit-txt">h</span>
+                <span class="ew-cd-sep" aria-hidden="true">:</span>
+                <span class="ew-cd-val" data-offer-minutes>00</span><span class="ew-cd-unit-txt">m</span>
+                <span class="ew-cd-sep" aria-hidden="true">:</span>
+                <span class="ew-cd-val" data-offer-seconds>00</span><span class="ew-cd-unit-txt">s</span>
+              </span>
             </div>
           </div>
         </div>
 
         <div class="ew-hero-ctas">
           <button type="button" class="ew-btn-primary sfx-buy-trigger" data-offer-cta>
-            <span data-offer-cta-label>GET SFX COMPOSER — ₹199</span>
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"></path><polyline points="12 5 19 12 12 19"></polyline></svg>
+            <span data-offer-cta-label>Get SFX Composer — ₹199</span>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"></path><polyline points="12 5 19 12 12 19"></polyline></svg>
           </button>
-          <a href="/free-trial" class="ew-btn-secondary" id="hero-download-trial-btn" style="display:inline-flex; align-items:center; gap:8px;">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-            <span>Download Plugin</span>
-            <span style="font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:999px; background:rgba(10,132,255,0.2); border:1px solid rgba(56,189,248,0.4); color:#7dd3fc;">3-Day Free Trial</span>
-          </a>
           <a href="demo.html" class="ew-btn-secondary">
             Explore Live Demo
           </a>
+          <a href="/free-trial" class="ew-btn-tertiary" id="hero-download-trial-btn">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span>Download Plugin — 3-Day Free Trial</span>
+          </a>
         </div>
         <p class="ew-offer-subnote">One-time lifetime payment · Instant key &amp; 6GB library download · No recurring subscription.</p>
+        <div class="ew-hero-docs">
+          <a href="docs/SFX-Composer-User-Guide.pdf" target="_blank" rel="noopener noreferrer" id="hero-user-guide-link" class="ew-doc-link">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            <span>Read User Guide</span>
+          </a>
+          <span aria-hidden="true" class="ew-doc-sep">·</span>
+          <a href="docs/SFX-Composer-User-Guide.pdf" download="SFX-Composer-User-Guide.pdf" id="hero-user-guide-download" class="ew-doc-link ew-doc-link--muted">
+            Download PDF
+          </a>
+        </div>
 
-        <div class="ew-stats">
-          <div>
+        <div class="ew-stats ew-stats--bar">
+          <div class="ew-stat-item">
             <div class="ew-stat-val">6GB</div>
             <div class="ew-stat-lbl">Master SFX Library</div>
           </div>
-          <div>
+          <div class="ew-stat-item">
             <div class="ew-stat-val">20</div>
             <div class="ew-stat-lbl">Folder Categories</div>
           </div>
-          <div>
+          <div class="ew-stat-item">
             <div class="ew-stat-val" data-offer-active-price>₹199</div>
             <div class="ew-stat-lbl">One-Time Lifetime</div>
           </div>
@@ -571,6 +576,7 @@
             <h4>Customer</h4>
             <ul>
               <li><a href="#customer-dashboard" class="open-customer-dashboard-link">My License &amp; Downloads</a></li>
+              <li><a href="docs/SFX-Composer-User-Guide.pdf" target="_blank" rel="noopener noreferrer">User Guide</a></li>
               <li><a href="#install-guide" data-open-modal="install-guide-modal">Installation Guide</a></li>
               <li><a href="#faq">FAQ</a></li>
               <li><a href="mailto:sfxcomposer@gmail.com">sfxcomposer@gmail.com</a></li>

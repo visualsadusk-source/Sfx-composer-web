@@ -114,12 +114,37 @@
     }
   }
 
+  var lastPricingSignature = '';
+
+  function renderCountdownOnly(hours, minutes, seconds) {
+    // Update ONLY the countdown digit spans — never touch navbar or trigger layout reflows
+    var hStr = pad2(hours), mStr = pad2(minutes), sStr = pad2(seconds);
+    document.querySelectorAll('[data-offer-hours]').forEach(function (el) {
+      if (el.textContent !== hStr) el.textContent = hStr;
+    });
+    document.querySelectorAll('[data-offer-minutes]').forEach(function (el) {
+      if (el.textContent !== mStr) el.textContent = mStr;
+    });
+    document.querySelectorAll('[data-offer-seconds]').forEach(function (el) {
+      if (el.textContent !== sStr) el.textContent = sStr;
+    });
+  }
+
   function renderUI(offerActive, hours, minutes, seconds) {
+    renderCountdownOnly(hours, minutes, seconds);
+
     var cur = getActiveCurrency();
     var p = pricing[cur];
     var activeDisplay = offerActive ? p.launch_display : p.regular_display;
     var regularDisplay = p.regular_display;
     var discountText = p.discount_percent + '% OFF';
+
+    // Skip all non-timer DOM updates (including navbar Buy button) unless pricing/region/state actually changed
+    var sig = [offerActive ? '1' : '0', selectedRegion, cur, activeDisplay, regularDisplay, usdEnabled ? '1' : '0'].join('|');
+    if (sig === lastPricingSignature) {
+      return;
+    }
+    lastPricingSignature = sig;
 
     document.documentElement.classList.toggle('sfx-offer-expired', !offerActive);
     document.documentElement.setAttribute('data-sfx-region', selectedRegion);
@@ -142,19 +167,6 @@
     if (payInBtn) payInBtn.textContent = 'PAY ' + (offerActive ? pricing.INR.launch_display : pricing.INR.regular_display);
     var payUsdBtn = document.getElementById('btn-pay-international');
     if (payUsdBtn) payUsdBtn.textContent = 'PAY ' + (offerActive ? pricing.USD.launch_display : pricing.USD.regular_display);
-
-    // Countdown digits
-    var hStr = pad2(hours), mStr = pad2(minutes), sStr = pad2(seconds);
-    document.querySelectorAll('[data-offer-hours]').forEach(function (el) { el.textContent = hStr; });
-    document.querySelectorAll('[data-offer-minutes]').forEach(function (el) { el.textContent = mStr; });
-    document.querySelectorAll('[data-offer-seconds]').forEach(function (el) {
-      if (el.textContent !== sStr) {
-        el.textContent = sStr;
-        el.classList.remove('is-tick');
-        void el.offsetWidth;
-        el.classList.add('is-tick');
-      }
-    });
 
     // Prices & discounts (never display the word "USD" in customer-facing labels)
     document.querySelectorAll('[data-offer-active-price]').forEach(function (el) { el.textContent = activeDisplay; });
@@ -180,7 +192,8 @@
     });
 
     document.querySelectorAll('[data-offer-nav-cta]').forEach(function (btn) {
-      btn.textContent = 'Buy — ' + activeDisplay;
+      var nextTxt = 'Buy — ' + activeDisplay;
+      if (btn.textContent !== nextTxt) btn.textContent = nextTxt;
     });
 
     // Checkout modal
