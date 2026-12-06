@@ -67,17 +67,58 @@ const MIME_TYPES = {
 
 const MAX_BODY_BYTES = 1024 * 1024; // 1 MB
 
+// In-memory sliding-window IP rate limiter for /api/* (60 requests / 60s per IP)
+const API_RATE_WINDOW_MS = 60 * 1000;
+const API_RATE_MAX = 60;
+const apiRateBuckets = new Map();
+function checkLocalApiRateLimit(req) {
+  const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'local').split(',')[0].trim();
+  const now = Date.now();
+  const arr = (apiRateBuckets.get(ip) || []).filter(ts => now - ts < API_RATE_WINDOW_MS);
+  if (arr.length >= API_RATE_MAX) {
+    apiRateBuckets.set(ip, arr);
+    return false;
+  }
+  arr.push(now);
+  apiRateBuckets.set(ip, arr);
+  return true;
+}
+
+const CSP_HEADER = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com https://cdn.jsdelivr.net https://esm.sh",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' https://fonts.gstatic.com data:",
+  "img-src 'self' data: blob: https: http:",
+  "media-src 'self' blob: https:",
+  "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com https://www.youtube-nocookie.com https://www.youtube.com",
+  "connect-src 'self' https://wyjazmiihwjlrkggeeez.supabase.co https://api.razorpay.com https://lumberjack.razorpay.com https://raw.githubusercontent.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'self'"
+].join('; ');
+
 const server = http.createServer((req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
+  res.setHeader('Content-Security-Policy', CSP_HEADER);
+  if (req.headers['x-forwarded-proto'] === 'https') {
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  }
 
   const [reqPath] = req.url.split('?');
   const cleanPath = decodeURI(reqPath);
 
   // 1. Route API requests to Serverless handlers
   if (cleanPath.startsWith('/api/')) {
+    if (!checkLocalApiRateLimit(req)) {
+      res.statusCode = 429;
+      res.setHeader('Content-Type', 'application/json');
+      return res.end(JSON.stringify({ ok: false, code: 'RATE_LIMITED', message: 'Too many requests. Please slow down.' }));
+    }
     const handler = apiHandlers[cleanPath] || apiHandlers[cleanPath.replace(/\/$/, '')];
     if (handler) {
       let bodyData = '';
@@ -116,7 +157,7 @@ const server = http.createServer((req, res) => {
           if (!res.headersSent) {
             res.statusCode = 500;
             res.setHeader('Content-Type', 'application/json');
-            res.end(JSON.stringify({ ok: false, message: handlerErr.message }));
+            res.end(JSON.stringify({ ok: false, message: 'Internal server error.' }));
           }
         }
       });
@@ -222,8 +263,7 @@ const server = http.createServer((req, res) => {
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
 
     res.writeHead(200, {
-      'Content-Type': contentType,
-      'Access-Control-Allow-Origin': '*'
+      'Content-Type': contentType
     });
 
     fs.createReadStream(filePath).pipe(res);

@@ -10,14 +10,15 @@
  */
 
 import { getSupabaseSecretKey } from '../_shared/supabase-admin.ts';
-import { corsHeaders, handleCors } from '../_shared/cors.ts';
+import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 import { verifyAdminRequest } from '../_shared/auth.ts';
+import { readBoundedJson, logSecurityEvent } from '../_shared/security.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 
-function json(data: unknown, status = 200): Response {
+function json(req: Request, data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+    headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
   });
 }
 
@@ -116,12 +117,19 @@ Deno.serve(async (req: Request) => {
   if (corsResp) return corsResp;
 
   if (req.method !== 'POST' && req.method !== 'GET') {
-    return json({ ok: false, message: 'Method not allowed.' }, 405);
+    return json(req, { ok: false, message: 'Method not allowed.' }, 405);
   }
 
   const auth = await verifyAdminRequest(req);
   if (!auth.authorized) {
-    return json({ ok: false, code: 'UNAUTHORIZED', message: auth.error || 'Admin access required.' }, auth.status || 401);
+    await logSecurityEvent({
+      req,
+      event_type: 'unauthorized_admin_api',
+      severity: 'high',
+      endpoint: '/admin-analytics',
+      details: { status: auth.statusCode || auth.status || 401 }
+    });
+    return json(req, { ok: false, code: 'UNAUTHORIZED', message: auth.error || 'Admin access required.' }, auth.statusCode || auth.status || 401);
   }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
@@ -131,8 +139,23 @@ Deno.serve(async (req: Request) => {
   });
 
   try {
-    const body = req.method === 'POST' ? await req.json().catch(() => ({})) : {};
+    let body: any = {};
+    if (req.method === 'POST') {
+      const parsed = await readBoundedJson(req, 65536);
+      if (!parsed.ok) return json(req, { ok: false, message: parsed.message }, parsed.status);
+      body = parsed.data || {};
+    }
     const action = String(body?.action || 'dashboard').trim().toLowerCase();
+
+    if (action === 'security_logs') {
+      const { data: logs, error: lErr } = await supabase
+        .from('security_audit_logs')
+        .select('id, event_type, severity, actor_email, endpoint, details, created_at')
+        .order('created_at', { ascending: false })
+        .limit(60);
+      if (lErr) return json(req, { ok: false, message: 'Unable to load security logs.' }, 500);
+      return json(req, { ok: true, logs: logs || [] });
+    }
 
     // ═══════════════════════════════════════════════════════════════════════
     // ACTION 1: FULL SALES & PAYMENT ANALYTICS DASHBOARD
@@ -491,7 +514,7 @@ Deno.serve(async (req: Request) => {
         customers: payingCustomers
       };
 
-      return json({
+      return json(req, {
         ok: true,
         generated_at: new Date().toISOString(),
         live_overview: liveOverview,
@@ -512,7 +535,7 @@ Deno.serve(async (req: Request) => {
       const rzpKeySecret = (Deno.env.get('RAZORPAY_KEY_SECRET') || '').trim();
 
       if (!rzpKeyId || !rzpKeySecret) {
-        return json({
+        return json(req, {
           ok: false,
           code: 'MISSING_RAZORPAY_CREDENTIALS',
           message: 'RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET must be configured in Supabase secrets.'
@@ -771,7 +794,7 @@ Deno.serve(async (req: Request) => {
             .eq('id', logId);
         }
 
-        return json({
+        return json(req, {
           ok: true,
           environment: syncEnv,
           payments_fetched: fetchedPayments.length,
@@ -793,17 +816,17 @@ Deno.serve(async (req: Request) => {
             })
             .eq('id', logId);
         }
-        return json({
+        return json(req, {
           ok: false,
           code: 'SYNC_FAILED',
-          message: syncErr?.message || 'Razorpay reconciliation failed.'
+          message: 'Razorpay reconciliation failed. Check server logs for details.'
         }, 502);
       }
     }
 
-    return json({ ok: false, message: `Unknown action: ${action}` }, 400);
+    return json(req, { ok: false, message: 'Unsupported action.' }, 400);
   } catch (err: any) {
     console.error('admin-analytics error:', err);
-    return json({ ok: false, message: err?.message || 'Unexpected error' }, 500);
+    return json(req, { ok: false, message: 'Internal server error.' }, 500);
   }
 });

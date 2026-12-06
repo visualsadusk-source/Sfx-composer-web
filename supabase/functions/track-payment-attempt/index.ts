@@ -13,7 +13,8 @@
  */
 
 import { getSupabaseSecretKey } from '../_shared/supabase-admin.ts';
-import { corsHeaders, handleCors } from '../_shared/cors.ts';
+import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
+import { readBoundedJson, checkEndpointRateLimit } from '../_shared/security.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 
 const ALLOWED_CLIENT_EVENTS = new Set([
@@ -23,10 +24,10 @@ const ALLOWED_CLIENT_EVENTS = new Set([
   'payment_failed'
 ]);
 
-function json(data: unknown, status = 200): Response {
+function json(req: Request, data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+    headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
   });
 }
 
@@ -42,15 +43,24 @@ Deno.serve(async (req: Request) => {
   if (corsResp) return corsResp;
 
   if (req.method !== 'POST') {
-    return json({ ok: false, message: 'Method not allowed' }, 405);
+    return json(req, { ok: false, message: 'Method not allowed' }, 405);
   }
 
   try {
-    const body = await req.json().catch(() => ({}));
+    const rl = await checkEndpointRateLimit(req, 'tpa', 60, 15);
+    if (!rl.allowed) {
+      return json(req, { ok: false, code: 'RATE_LIMITED', message: 'Too many requests.' }, 429);
+    }
+
+    const parsed = await readBoundedJson(req, 16384);
+    if (!parsed.ok) {
+      return json(req, { ok: false, message: parsed.message }, parsed.status);
+    }
+    const body = parsed.data || {};
     const eventType = String(body?.event_type || '').trim().toLowerCase();
 
     if (!ALLOWED_CLIENT_EVENTS.has(eventType)) {
-      return json({
+      return json(req, {
         ok: false,
         code: 'INVALID_EVENT_TYPE',
         message: 'Unsupported client event_type.'
@@ -125,7 +135,7 @@ Deno.serve(async (req: Request) => {
 
     if (error) {
       console.warn('track-payment-attempt insert note:', error.message);
-      return json({ ok: false, message: 'Could not record attempt.' }, 500);
+      return json(req, { ok: false, message: 'Could not record attempt.' }, 500);
     }
 
     // If Razorpay Checkout explicitly reported payment.failed for an order still pending, record failure_reason safely
@@ -141,9 +151,9 @@ Deno.serve(async (req: Request) => {
         .eq('payment_status', 'pending');
     }
 
-    return json({ ok: true, recorded: eventType, environment });
+    return json(req, { ok: true, recorded: eventType, environment });
   } catch (err: any) {
     console.error('track-payment-attempt error:', err);
-    return json({ ok: false, message: err?.message || 'Unexpected error' }, 500);
+    return json(req, { ok: false, message: 'Unexpected server error.' }, 500);
   }
 });

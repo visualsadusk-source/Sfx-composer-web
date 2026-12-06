@@ -1,15 +1,19 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { getSupabaseSecretKey } from './supabase-admin.ts';
+import { constantTimeEqual } from './crypto.ts';
+import { logSecurityEvent } from './security.ts';
 
 export interface AdminAuthResult {
   authorized: boolean;
   user?: any;
+  email?: string;
   error?: string;
   statusCode?: number;
+  status?: number;
 }
 
 function isServiceRoleToken(token: string, serviceKey: string): boolean {
-  return Boolean(serviceKey && token && token === serviceKey);
+  return Boolean(serviceKey && token && constantTimeEqual(token, serviceKey));
 }
 
 function isLegacyServiceRoleJwt(token: string): boolean {
@@ -135,15 +139,25 @@ export async function verifyAdminRequest(req: Request): Promise<AdminAuthResult>
   }
 
   if (!isAuthorized) {
+    await logSecurityEvent({
+      req,
+      event_type: 'unauthorized_admin_access',
+      severity: 'high',
+      actor_email: userEmail || null,
+      endpoint: new URL(req.url).pathname,
+      details: { reason: 'authenticated_non_admin_denied' }
+    });
     return {
       authorized: false,
       statusCode: 403,
-      error: `Access denied. Email '${userEmail}' is not recognized as an authorized administrator.`
+      status: 403,
+      error: 'Access denied. Administrator privileges are required.'
     };
   }
 
   return {
     authorized: true,
-    user: user
+    user: user,
+    email: userEmail
   };
 }

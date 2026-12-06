@@ -1,5 +1,5 @@
 import { getSupabaseSecretKey } from '../_shared/supabase-admin.ts';
-import { corsHeaders, handleCors } from '../_shared/cors.ts';
+import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
 import {
   generateLicenseKey,
   sha256,
@@ -7,6 +7,7 @@ import {
   constantTimeEqual,
   createSignedDownloadToken
 } from '../_shared/crypto.ts';
+import { readBoundedJson, checkEndpointRateLimit, logSecurityEvent } from '../_shared/security.ts';
 import { resolveLatestRelease } from '../_shared/release-resolver.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
@@ -33,6 +34,7 @@ async function verifyHmacSha256(data: string, signature: string, secret: string)
 }
 
 Deno.serve(async (req: Request) => {
+  const corsHeaders = getCorsHeaders(req);
   const corsResponse = handleCors(req);
   if (corsResponse) return corsResponse;
 
@@ -44,7 +46,23 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const body = await req.json().catch(() => ({}));
+    const rl = await checkEndpointRateLimit(req, 'vp', 30, 15);
+    if (!rl.allowed) {
+      await logSecurityEvent({ req, event_type: 'rate_limit_exceeded', severity: 'medium', endpoint: '/verify-payment' });
+      return new Response(JSON.stringify({ ok: false, code: 'RATE_LIMITED', message: 'Too many verification attempts. Please wait a few minutes.' }), {
+        status: 429,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    const parsed = await readBoundedJson(req, 32768);
+    if (!parsed.ok) {
+      return new Response(JSON.stringify({ ok: false, message: parsed.message }), {
+        status: parsed.status,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+    const body = parsed.data || {};
     const {
       razorpay_order_id,
       razorpay_payment_id,
@@ -81,6 +99,14 @@ Deno.serve(async (req: Request) => {
     const payload = `${razorpay_order_id}|${razorpay_payment_id}`;
     const isValid = await verifyHmacSha256(payload, razorpay_signature || '', rzpSecret);
     if (!isValid) {
+      await logSecurityEvent({
+        req,
+        event_type: 'invalid_payment_signature',
+        severity: 'high',
+        actor_email: cleanEmail,
+        endpoint: '/verify-payment',
+        details: { order_id: razorpay_order_id, payment_id: razorpay_payment_id }
+      });
       return new Response(JSON.stringify({
         ok: false,
         code: 'INVALID_SIGNATURE',
@@ -289,7 +315,7 @@ Deno.serve(async (req: Request) => {
     });
   } catch (err: any) {
     console.error('Unhandled error in verify-payment:', err);
-    return new Response(JSON.stringify({ ok: false, message: err.message }), {
+    return new Response(JSON.stringify({ ok: false, message: 'Internal server error verifying payment.' }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }
     });
