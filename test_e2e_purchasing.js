@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const RAZORPAY_KEY_SECRET = 'wfUnt5UoJDivPBTWMoC55WFY';
+const RAZORPAY_KEY_SECRET = (process.env.RAZORPAY_KEY_SECRET || '').trim();
 const assert = require('assert');
 
 const SUPABASE_URL = 'https://wyjazmiihwjlrkggeeez.supabase.co';

@@ -28,7 +28,7 @@ if (!SERVICE_KEY || !SERVICE_KEY.startsWith('sb_secret_')) { console.error('Miss
 
 // Read local .env for Razorpay secret
 const envPath = path.join(__dirname, '.env');
-let RAZORPAY_KEY_SECRET = 'uV8H0QGodwWPAQKpj9ofqxv1';
+let RAZORPAY_KEY_SECRET = (process.env.RAZORPAY_KEY_SECRET || '').trim();
 if (fs.existsSync(envPath)) {
   const envContent = fs.readFileSync(envPath, 'utf8');
   envContent.split('\n').forEach(line => {

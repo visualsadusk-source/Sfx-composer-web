@@ -1,7 +1,15 @@
 .env
-.env.local
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.secret
+credentials*.json
+service-account*.json
+*.map
+dist/
 node_modules/
 .DS_Store
 Thumbs.db
 private_storage/
-

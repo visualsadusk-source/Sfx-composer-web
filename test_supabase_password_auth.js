@@ -14,7 +14,7 @@ const ANON_KEY = (process.env.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_UaQZtI
 if (!ANON_KEY.startsWith('sb_publishable_')) { console.error('Invalid SUPABASE_PUBLISHABLE_KEY: legacy JWTs are disabled'); process.exit(1); }
 const SERVICE_KEY = (process.env.SUPABASE_SECRET_KEY || '').trim();
 if (!SERVICE_KEY || !SERVICE_KEY.startsWith('sb_secret_')) { console.error('Missing or invalid SUPABASE_SECRET_KEY (must start with sb_secret_)'); process.exit(1); }
-const RAZORPAY_KEY_SECRET = 'wfUnt5UoJDivPBTWMoC55WFY';
+const RAZORPAY_KEY_SECRET = (process.env.RAZORPAY_KEY_SECRET || '').trim();
 
 async function purchaseLicense(customerEmail, customerName) {
   // 1. Create Razorpay order
