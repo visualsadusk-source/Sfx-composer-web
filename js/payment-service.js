@@ -89,7 +89,9 @@
             body: JSON.stringify({
               email: cleanEmail,
               currency: cur,
-              expected_offer_active: options.expected_offer_active
+              expected_offer_active: options.expected_offer_active,
+              coupon_code: options.coupon_code || '',
+              product: options.product || 'sfx_composer_bundle'
             })
           });
         } catch (netErr) {
@@ -126,6 +128,53 @@
     createOrder: async function (email, opts) {
       var cur = (opts && opts.currency) ? String(opts.currency).toUpperCase() : 'INR';
       return cur === 'USD' ? this.createInternationalOrder(email, opts) : this.createIndiaOrder(email, opts);
+    },
+
+    // ── 1b. Server-Side Coupon Validation ──
+    validateCoupon: async function (code, opts) {
+      var options = opts || {};
+      var res = await fetch(CONFIG.FUNCTIONS_URL + '/validate-coupon', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': CONFIG.SUPABASE_ANON_KEY
+        },
+        body: JSON.stringify({
+          coupon_code: String(code || '').trim().toUpperCase(),
+          email: String(options.email || '').trim().toLowerCase(),
+          currency: String(options.currency || 'INR').trim().toUpperCase(),
+          product: String(options.product || 'sfx_composer_bundle').trim().toLowerCase()
+        })
+      });
+      var data = await res.json().catch(function () {
+        return { ok: false, message: 'Unable to validate coupon right now.' };
+      });
+      if (!res.ok || !data.ok) {
+        throw new Error(data.message || 'Invalid or expired coupon code.');
+      }
+      return data;
+    },
+
+    // ── 1c. Admin Coupon Management API ──
+    adminCoupons: async function (authToken, payload) {
+      var t = String(authToken || '').trim();
+      var isSecretKey = t.indexOf('sb_secret_') === 0;
+      var res = await fetch(CONFIG.FUNCTIONS_URL + '/admin-coupons', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + t,
+          'apikey': isSecretKey ? t : CONFIG.SUPABASE_ANON_KEY
+        },
+        body: JSON.stringify(payload || { action: 'list' })
+      });
+      var data = await res.json().catch(function () {
+        return { ok: false, message: 'Invalid response from coupon service.' };
+      });
+      if (!res.ok || !data.ok) {
+        throw new Error(data.message || 'Coupon operation failed.');
+      }
+      return data;
     },
 
     // ── 2. Verify Payment & Generate License via Backend (HMAC SHA-256) ──

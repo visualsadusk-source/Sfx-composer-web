@@ -487,3 +487,9 @@ verify_jwt = false
 
 [functions.recover-trial-license]
 verify_jwt = false
+
+[functions.validate-coupon]
+verify_jwt = false
+
+[functions.admin-coupons]
+verify_jwt = false

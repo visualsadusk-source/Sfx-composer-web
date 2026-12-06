@@ -106,8 +106,16 @@ Deno.serve(async (req: Request) => {
 
   try {
     const body = await req.json().catch(() => ({}));
-    const { email, currency: rawCurrency = 'INR', expected_offer_active } = body;
+    const {
+      email,
+      currency: rawCurrency = 'INR',
+      expected_offer_active,
+      coupon_code: rawCouponCode = '',
+      product: rawProduct = 'sfx_composer_bundle'
+    } = body;
     const requestedCurrency = String(rawCurrency || 'INR').trim().toUpperCase();
+    const requestedProduct = String(rawProduct || 'sfx_composer_bundle').trim().toLowerCase();
+    const cleanCouponCode = String(rawCouponCode || '').trim().toUpperCase();
 
     if (requestedCurrency !== 'INR' && requestedCurrency !== 'USD') {
       return new Response(JSON.stringify({
@@ -145,8 +153,8 @@ Deno.serve(async (req: Request) => {
     }
 
     const currencyPricing = requestedCurrency === 'USD' ? offer.pricing.USD : offer.pricing.INR;
-    const authoritativeAmountPaise = currencyPricing.active_minor;
-    const authoritativePriceMajor = Number((authoritativeAmountPaise / 100).toFixed(2));
+    const baseAmountPaise = currencyPricing.active_minor;
+    const basePriceMajor = Number((baseAmountPaise / 100).toFixed(2));
 
     if (!email || typeof email !== 'string' || !email.includes('@')) {
       return new Response(JSON.stringify({ ok: false, message: 'Valid customer email is required' }), {
@@ -174,7 +182,49 @@ Deno.serve(async (req: Request) => {
     const supabaseServiceKey = getSupabaseSecretKey();
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Create authentic order via official Razorpay Orders API
+    // Server-side coupon validation (NEVER trust client-calculated discount or price)
+    let authoritativeAmountPaise = baseAmountPaise;
+    let authoritativePriceMajor = basePriceMajor;
+    let appliedCoupon: {
+      coupon_id: string;
+      code: string;
+      discount_amount: number;
+      original_amount: number;
+      final_amount: number;
+    } | null = null;
+
+    if (cleanCouponCode) {
+      const { data: couponRes, error: couponErr } = await supabase.rpc('sfx_validate_coupon_v1', {
+        p_code: cleanCouponCode,
+        p_email: cleanEmail,
+        p_original_amount: basePriceMajor,
+        p_currency: requestedCurrency,
+        p_product: requestedProduct
+      });
+
+      if (couponErr || !couponRes?.ok) {
+        return new Response(JSON.stringify({
+          ok: false,
+          code: couponRes?.code || 'INVALID_COUPON',
+          message: couponRes?.message || couponErr?.message || 'Invalid or ineligible coupon code.'
+        }), {
+          status: 400,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        });
+      }
+
+      authoritativePriceMajor = Number(couponRes.final_amount);
+      authoritativeAmountPaise = Number(couponRes.final_amount_minor);
+      appliedCoupon = {
+        coupon_id: String(couponRes.coupon_id),
+        code: String(couponRes.code),
+        discount_amount: Number(couponRes.discount_amount),
+        original_amount: Number(couponRes.original_amount),
+        final_amount: authoritativePriceMajor
+      };
+    }
+
+    // Create authentic order via official Razorpay Orders API using the discounted final amount
     const authHeader = 'Basic ' + btoa(`${rzpKeyId}:${rzpKeySecret}`);
     const rzpResponse = await fetch('https://api.razorpay.com/v1/orders', {
       method: 'POST',
@@ -188,8 +238,12 @@ Deno.serve(async (req: Request) => {
         receipt: `rcpt_${Date.now().toString(36)}`,
         notes: {
           customer_email: cleanEmail,
-          product: 'SFX Composer Ultimate Bundle (Plugin + 7GB SFX Library)',
+          product: 'SFX Composer Ultimate Bundle (Plugin + 6GB SFX Library)',
           price_major: String(authoritativePriceMajor),
+          original_amount: String(basePriceMajor),
+          discount_amount: String(appliedCoupon ? appliedCoupon.discount_amount : 0),
+          coupon_code: appliedCoupon ? appliedCoupon.code : '',
+          coupon_id: appliedCoupon ? appliedCoupon.coupon_id : '',
           currency: requestedCurrency,
           offer_active: String(offer.offer_active)
         }
@@ -225,6 +279,18 @@ Deno.serve(async (req: Request) => {
       if (recordError) {
         console.warn('Database note recording order (proceeding with checkout):', recordError.message);
       }
+
+      if (appliedCoupon) {
+        await supabase
+          .from('payment_orders')
+          .update({
+            coupon_id: appliedCoupon.coupon_id,
+            coupon_code: appliedCoupon.code,
+            original_amount: appliedCoupon.original_amount,
+            discount_amount: appliedCoupon.discount_amount
+          })
+          .eq('provider_order_id', razorpayOrderId);
+      }
     } catch (dbErr) {
       console.warn('Database execution note (proceeding):', dbErr);
     }
@@ -236,7 +302,11 @@ Deno.serve(async (req: Request) => {
       currency: rzpData.currency || requestedCurrency,
       key_id: rzpKeyId,
       offer_active: offer.offer_active,
-      active_price_major: authoritativePriceMajor
+      active_price_major: authoritativePriceMajor,
+      original_amount: basePriceMajor,
+      discount_amount: appliedCoupon ? appliedCoupon.discount_amount : 0,
+      final_amount: authoritativePriceMajor,
+      coupon_code: appliedCoupon ? appliedCoupon.code : null
     }), {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }

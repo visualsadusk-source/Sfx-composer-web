@@ -743,6 +743,10 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
           Licenses &amp; Sales
         </a>
+        <a href="#coupons" class="admin-nav-item" data-view="coupons">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+          Coupons &amp; Discounts
+        </a>
         <a href="#campaign" class="admin-nav-item" data-view="campaign">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
           Launch Campaign
@@ -1029,6 +1033,150 @@
                   </tbody>
                 </table>
               </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── VIEW 5: COUPON & DISCOUNT MANAGEMENT ── -->
+        <section id="view-coupons" class="admin-view">
+          <!-- Coupon Analytics Cards -->
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:14px; margin-bottom:22px;">
+            <div class="admin-card" style="background:var(--admin-card-bg); border:1px solid var(--admin-border); border-radius:8px; padding:16px;">
+              <div style="font-size:11px; color:var(--admin-text-muted); text-transform:uppercase; letter-spacing:0.06em;">Total Coupons</div>
+              <div id="cpn-stat-total" style="font-size:24px; font-weight:800; color:#fff; margin-top:4px;">0</div>
+              <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;"><span id="cpn-stat-active" style="color:#35ea86;">0</span> active · <span id="cpn-stat-inactive">0</span> inactive</div>
+            </div>
+            <div class="admin-card" style="background:var(--admin-card-bg); border:1px solid var(--admin-border); border-radius:8px; padding:16px;">
+              <div style="font-size:11px; color:var(--admin-text-muted); text-transform:uppercase; letter-spacing:0.06em;">Total Redemptions</div>
+              <div id="cpn-stat-redemptions" style="font-size:24px; font-weight:800; color:#38bdf8; margin-top:4px;">0</div>
+              <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Verified paid orders</div>
+            </div>
+            <div class="admin-card" style="background:var(--admin-card-bg); border:1px solid var(--admin-border); border-radius:8px; padding:16px;">
+              <div style="font-size:11px; color:var(--admin-text-muted); text-transform:uppercase; letter-spacing:0.06em;">Total Discount Given</div>
+              <div id="cpn-stat-discount" style="font-size:24px; font-weight:800; color:#fbbf24; margin-top:4px;">₹0</div>
+              <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Across completed orders</div>
+            </div>
+            <div class="admin-card" style="background:var(--admin-card-bg); border:1px solid var(--admin-border); border-radius:8px; padding:16px;">
+              <div style="font-size:11px; color:var(--admin-text-muted); text-transform:uppercase; letter-spacing:0.06em;">Coupon Revenue</div>
+              <div id="cpn-stat-revenue" style="font-size:24px; font-weight:800; color:#35ea86; margin-top:4px;">₹0</div>
+              <div style="font-size:11.5px; color:#94a3b8; margin-top:2px;">Top: <strong id="cpn-stat-top" style="color:#fff;">—</strong></div>
+            </div>
+          </div>
+
+          <!-- Create / Edit Coupon Form -->
+          <div class="admin-card" style="background:var(--admin-card-bg); border:1px solid var(--admin-border); border-radius:8px; padding:20px; margin-bottom:22px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+              <strong id="cpn-form-title" style="font-size:15px;">Create New Coupon Code</strong>
+              <div style="display:flex; gap:8px;">
+                <button type="button" id="btn-cpn-gen-random" class="sfx-button sfx-button--quiet" style="height:32px; padding:0 12px; font-size:12px; border:1px solid var(--admin-border);">Generate Random Code</button>
+                <button type="button" id="btn-cpn-cancel-edit" class="sfx-button sfx-button--quiet" style="display:none; height:32px; padding:0 12px; font-size:12px; border:1px solid var(--admin-border); color:#ff8580;">Cancel Edit</button>
+              </div>
+            </div>
+
+            <form id="form-admin-coupon" style="display:flex; flex-direction:column; gap:14px;">
+              <input type="hidden" id="cpn-edit-id" value="" />
+              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:12px;">
+                <div class="form-group">
+                  <label for="cpn-code">1. Coupon Code *</label>
+                  <input type="text" id="cpn-code" class="form-control" placeholder="ADUSK50" style="text-transform:uppercase;" required />
+                </div>
+                <div class="form-group">
+                  <label for="cpn-type">2. Discount Type *</label>
+                  <select id="cpn-type" class="form-control">
+                    <option value="percentage">Percentage (%)</option>
+                    <option value="fixed">Fixed Amount (₹)</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="cpn-value">3. Discount Value *</label>
+                  <input type="number" step="0.01" min="0.01" id="cpn-value" class="form-control" placeholder="50" required />
+                </div>
+                <div class="form-group">
+                  <label for="cpn-max-disc">4. Max Discount Amount (optional)</label>
+                  <input type="number" step="0.01" min="0" id="cpn-max-disc" class="form-control" placeholder="e.g. 100" />
+                </div>
+                <div class="form-group">
+                  <label for="cpn-min-purchase">5. Min Purchase Amount (optional)</label>
+                  <input type="number" step="0.01" min="0" id="cpn-min-purchase" class="form-control" placeholder="e.g. 199" />
+                </div>
+                <div class="form-group">
+                  <label for="cpn-starts-at">6. Start Date (optional)</label>
+                  <input type="datetime-local" id="cpn-starts-at" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label for="cpn-expires-at">7. Expiry Date (optional)</label>
+                  <input type="datetime-local" id="cpn-expires-at" class="form-control" />
+                </div>
+                <div class="form-group">
+                  <label for="cpn-max-uses">8. Max Total Uses (blank = unlimited)</label>
+                  <input type="number" min="1" id="cpn-max-uses" class="form-control" placeholder="e.g. 100" />
+                </div>
+                <div class="form-group">
+                  <label for="cpn-max-per-cust">9. Max Uses Per Customer</label>
+                  <input type="number" min="1" id="cpn-max-per-cust" class="form-control" value="1" />
+                </div>
+                <div class="form-group">
+                  <label for="cpn-products">10. Applicable Products / Plans</label>
+                  <select id="cpn-products" class="form-control">
+                    <option value="sfx_composer_bundle">SFX Composer Ultimate Bundle</option>
+                    <option value="all">All Products &amp; Plans</option>
+                  </select>
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:2fr 1fr; gap:12px; align-items:end;">
+                <div class="form-group">
+                  <label for="cpn-desc">11. Description</label>
+                  <input type="text" id="cpn-desc" class="form-control" placeholder="Creator launch 50% discount" />
+                </div>
+                <div class="form-group" style="display:flex; align-items:center; gap:10px; padding-bottom:8px;">
+                  <label style="display:flex; align-items:center; gap:8px; cursor:pointer; color:#e2e8f0; margin:0;">
+                    <input type="checkbox" id="cpn-active" checked style="accent-color:var(--admin-accent);" />
+                    <span>12. Active</span>
+                  </label>
+                  <button type="submit" id="btn-cpn-submit" class="sfx-site-btn-primary" style="margin-left:auto; height:38px; padding:0 20px; font-size:13px; font-weight:700;">
+                    Create Coupon
+                  </button>
+                </div>
+              </div>
+              <div id="cpn-form-status" style="display:none; font-size:12.5px;"></div>
+            </form>
+          </div>
+
+          <!-- All Coupons Table -->
+          <div class="admin-card" style="background:var(--admin-card-bg); border:1px solid var(--admin-border); border-radius:8px; padding:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <div>
+                <strong style="font-size:15px;">All Coupon Codes</strong>
+                <div style="font-size:12px; color:var(--admin-text-muted);">Search, filter, edit, toggle status, or safely remove unused coupons</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <select id="cpn-filter-status" class="form-control" style="width:130px; height:34px; font-size:12px;">
+                  <option value="all">All Status</option>
+                  <option value="active">Active</option>
+                  <option value="inactive">Inactive</option>
+                  <option value="expired">Expired</option>
+                </select>
+                <input type="text" id="cpn-search-input" class="form-control" placeholder="Search code or description..." style="width:220px; height:34px; font-size:12px;" />
+                <button type="button" id="btn-refresh-coupons" class="sfx-button sfx-button--quiet" style="height:34px; padding:0 12px; font-size:12px; border:1px solid var(--admin-border);">Refresh</button>
+              </div>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="sfx-data-table">
+                <thead>
+                  <tr>
+                    <th>Coupon Code</th>
+                    <th>Discount</th>
+                    <th>Uses</th>
+                    <th>Status</th>
+                    <th>Expiry</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="coupons-table-tbody">
+                  <tr><td colspan="6" style="text-align:center; color:var(--admin-text-muted); padding:20px;">Loading coupons...</td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </section>
@@ -1696,6 +1844,7 @@
           'videos': 'YouTube Video Manager',
           'sections': 'Website Sections Content',
           'licenses': 'Customer Licenses & Orders',
+          'coupons': 'Coupon & Discount Management',
           'campaign': 'Global Launch Campaign & Analytics',
           'admins': 'Admin Security & Access'
         };
@@ -1708,6 +1857,7 @@
           loadVideosAndSections(),
           loadLicensesAndOrders(),
           loadTrialLicenses(),
+          loadCouponsDashboard(),
           loadCampaignDashboard(),
           loadAdminsList()
         ]);
@@ -2927,6 +3077,204 @@
       }
 
       document.getElementById('btn-refresh-trials')?.addEventListener('click', loadTrialLicenses);
+
+      // ── 8.6. COUPON & DISCOUNT MANAGEMENT CONTROLLER ──
+      var cachedCoupons = [];
+
+      function toDatetimeLocalValue(iso) {
+        if (!iso) return '';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        var pad = function (n) { return String(n).padStart(2, '0'); };
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+      }
+
+      function renderCouponsTable() {
+        var tbody = document.getElementById('coupons-table-tbody');
+        if (!tbody) return;
+        var q = (document.getElementById('cpn-search-input')?.value || '').trim().toLowerCase();
+        var flt = document.getElementById('cpn-filter-status')?.value || 'all';
+        var now = Date.now();
+
+        var filtered = cachedCoupons.filter(function (c) {
+          var isExpired = c.expires_at && new Date(c.expires_at).getTime() <= now;
+          if (flt === 'active' && (!c.is_active || isExpired)) return false;
+          if (flt === 'inactive' && c.is_active) return false;
+          if (flt === 'expired' && !isExpired) return false;
+          if (q && !(String(c.code || '').toLowerCase().includes(q) || String(c.description || '').toLowerCase().includes(q))) return false;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--admin-text-muted);padding:18px;">No coupons match the current filter.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(function (c) {
+          var isExpired = c.expires_at && new Date(c.expires_at).getTime() <= now;
+          var discLabel = c.discount_type === 'percentage'
+            ? (c.discount_value + '%' + (c.max_discount ? ' (max ₹' + c.max_discount + ')' : ''))
+            : ('₹' + c.discount_value + ' OFF');
+          var usesLabel = (c.total_uses || 0) + ' / ' + (c.max_uses ? c.max_uses : '∞');
+          var statusText = !c.is_active ? 'INACTIVE' : (isExpired ? 'EXPIRED' : 'ACTIVE');
+          var statusColor = statusText === 'ACTIVE' ? '#35ea86' : (statusText === 'EXPIRED' ? '#fbbf24' : '#ff8580');
+          var expText = c.expires_at ? new Date(c.expires_at).toLocaleString() : 'No expiry';
+
+          return '<tr>' +
+            '<td><strong style="font-family:monospace;font-size:13px;color:#fff;">' + escapeHtml(c.code) + '</strong>' +
+              (c.description ? '<div style="font-size:11px;color:var(--admin-text-muted);">' + escapeHtml(c.description) + '</div>' : '') + '</td>' +
+            '<td>' + escapeHtml(discLabel) + (c.min_purchase ? '<div style="font-size:11px;color:var(--admin-text-muted);">Min ₹' + c.min_purchase + '</div>' : '') + '</td>' +
+            '<td>' + escapeHtml(usesLabel) + '<div style="font-size:11px;color:var(--admin-text-muted);">' + (c.max_uses_per_customer || 1) + '/customer</div></td>' +
+            '<td><span style="font-size:11px;font-weight:700;color:' + statusColor + ';">' + statusText + '</span></td>' +
+            '<td style="font-size:11.5px;">' + escapeHtml(expText) + '</td>' +
+            '<td style="white-space:nowrap;">' +
+              '<button type="button" class="sfx-button sfx-button--quiet cpn-act-edit" data-id="' + c.id + '" style="height:26px;padding:0 8px;font-size:11px;border:1px solid var(--admin-border);margin-right:4px;">Edit</button>' +
+              '<button type="button" class="sfx-button sfx-button--quiet cpn-act-toggle" data-id="' + c.id + '" data-next="' + (!c.is_active ? '1' : '0') + '" style="height:26px;padding:0 8px;font-size:11px;border:1px solid var(--admin-border);margin-right:4px;">' + (c.is_active ? 'Deactivate' : 'Activate') + '</button>' +
+              '<button type="button" class="sfx-button sfx-button--quiet cpn-act-delete" data-id="' + c.id + '" data-code="' + escapeHtml(c.code) + '" style="height:26px;padding:0 8px;font-size:11px;border:1px solid rgba(255,69,58,0.4);color:#ff8580;">Delete</button>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+
+        tbody.querySelectorAll('.cpn-act-edit').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var c = cachedCoupons.find(function (x) { return x.id === btn.dataset.id; });
+            if (!c) return;
+            document.getElementById('cpn-edit-id').value = c.id;
+            document.getElementById('cpn-code').value = c.code || '';
+            document.getElementById('cpn-type').value = c.discount_type || 'percentage';
+            document.getElementById('cpn-value').value = c.discount_value || '';
+            document.getElementById('cpn-max-disc').value = c.max_discount != null ? c.max_discount : '';
+            document.getElementById('cpn-min-purchase').value = c.min_purchase != null ? c.min_purchase : '';
+            document.getElementById('cpn-starts-at').value = toDatetimeLocalValue(c.starts_at);
+            document.getElementById('cpn-expires-at').value = toDatetimeLocalValue(c.expires_at);
+            document.getElementById('cpn-max-uses').value = c.max_uses != null ? c.max_uses : '';
+            document.getElementById('cpn-max-per-cust').value = c.max_uses_per_customer != null ? c.max_uses_per_customer : 1;
+            document.getElementById('cpn-products').value = (Array.isArray(c.applicable_products) && c.applicable_products.includes('all')) ? 'all' : 'sfx_composer_bundle';
+            document.getElementById('cpn-desc').value = c.description || '';
+            document.getElementById('cpn-active').checked = Boolean(c.is_active);
+            document.getElementById('cpn-form-title').textContent = 'Edit Coupon: ' + c.code;
+            document.getElementById('btn-cpn-submit').textContent = 'Save Changes';
+            document.getElementById('btn-cpn-cancel-edit').style.display = 'inline-flex';
+            document.getElementById('view-coupons')?.scrollIntoView({ behavior: 'smooth' });
+          });
+        });
+
+        tbody.querySelectorAll('.cpn-act-toggle').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            try {
+              await window.SFX_PAYMENT_SERVICE.adminCoupons(activeAuthToken, {
+                action: 'toggle',
+                id: btn.dataset.id,
+                is_active: btn.dataset.next === '1'
+              });
+              showToast('Coupon status updated');
+              await loadCouponsDashboard();
+            } catch (err) {
+              alert('Failed to update coupon: ' + err.message);
+            }
+          });
+        });
+
+        tbody.querySelectorAll('.cpn-act-delete').forEach(function (btn) {
+          btn.addEventListener('click', async function () {
+            if (!confirm('Delete coupon "' + btn.dataset.code + '"? (Coupons with existing redemptions are protected and must be deactivated instead.)')) return;
+            try {
+              await window.SFX_PAYMENT_SERVICE.adminCoupons(activeAuthToken, {
+                action: 'delete',
+                id: btn.dataset.id
+              });
+              showToast('Coupon deleted');
+              await loadCouponsDashboard();
+            } catch (err) {
+              alert(err.message);
+            }
+          });
+        });
+      }
+
+      async function loadCouponsDashboard() {
+        var tbody = document.getElementById('coupons-table-tbody');
+        if (!tbody) return;
+        try {
+          var data = await window.SFX_PAYMENT_SERVICE.adminCoupons(activeAuthToken, { action: 'list' });
+          cachedCoupons = Array.isArray(data.coupons) ? data.coupons : [];
+          var a = data.analytics || {};
+          document.getElementById('cpn-stat-total').textContent = String(a.total_coupons || 0);
+          document.getElementById('cpn-stat-active').textContent = String(a.active_coupons || 0);
+          document.getElementById('cpn-stat-inactive').textContent = String(a.inactive_coupons || 0);
+          document.getElementById('cpn-stat-redemptions').textContent = String(a.total_redemptions || 0);
+          document.getElementById('cpn-stat-discount').textContent = '₹' + Number(a.total_discount_given || 0).toFixed(2);
+          document.getElementById('cpn-stat-revenue').textContent = '₹' + Number(a.revenue_through_coupons || 0).toFixed(2);
+          var top = Array.isArray(a.most_used_coupons) && a.most_used_coupons.length
+            ? (a.most_used_coupons[0].code + ' (' + a.most_used_coupons[0].total_uses + ')')
+            : '—';
+          document.getElementById('cpn-stat-top').textContent = top;
+          renderCouponsTable();
+        } catch (err) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--admin-text-muted);padding:18px;">Coupons unavailable: ' + escapeHtml(err.message || '') + '</td></tr>';
+        }
+      }
+
+      function resetCouponForm() {
+        document.getElementById('form-admin-coupon')?.reset();
+        document.getElementById('cpn-edit-id').value = '';
+        document.getElementById('cpn-max-per-cust').value = '1';
+        document.getElementById('cpn-active').checked = true;
+        document.getElementById('cpn-form-title').textContent = 'Create New Coupon Code';
+        document.getElementById('btn-cpn-submit').textContent = 'Create Coupon';
+        document.getElementById('btn-cpn-cancel-edit').style.display = 'none';
+      }
+
+      document.getElementById('btn-cpn-gen-random')?.addEventListener('click', function () {
+        var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        var rand = 'SFX';
+        for (var i = 0; i < 6; i++) rand += chars[Math.floor(Math.random() * chars.length)];
+        document.getElementById('cpn-code').value = rand;
+      });
+
+      document.getElementById('btn-cpn-cancel-edit')?.addEventListener('click', resetCouponForm);
+      document.getElementById('btn-refresh-coupons')?.addEventListener('click', loadCouponsDashboard);
+      document.getElementById('cpn-search-input')?.addEventListener('input', renderCouponsTable);
+      document.getElementById('cpn-filter-status')?.addEventListener('change', renderCouponsTable);
+
+      document.getElementById('form-admin-coupon')?.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        var statusEl = document.getElementById('cpn-form-status');
+        var submitBtn = document.getElementById('btn-cpn-submit');
+        var editId = document.getElementById('cpn-edit-id').value.trim();
+
+        var payload = {
+          action: editId ? 'update' : 'create',
+          id: editId || undefined,
+          code: document.getElementById('cpn-code').value.trim().toUpperCase(),
+          discount_type: document.getElementById('cpn-type').value,
+          discount_value: Number(document.getElementById('cpn-value').value),
+          max_discount: document.getElementById('cpn-max-disc').value.trim() || null,
+          min_purchase: document.getElementById('cpn-min-purchase').value.trim() || null,
+          starts_at: document.getElementById('cpn-starts-at').value ? new Date(document.getElementById('cpn-starts-at').value).toISOString() : null,
+          expires_at: document.getElementById('cpn-expires-at').value ? new Date(document.getElementById('cpn-expires-at').value).toISOString() : null,
+          max_uses: document.getElementById('cpn-max-uses').value.trim() || null,
+          max_uses_per_customer: document.getElementById('cpn-max-per-cust').value.trim() || 1,
+          applicable_products: [document.getElementById('cpn-products').value],
+          description: document.getElementById('cpn-desc').value.trim(),
+          is_active: document.getElementById('cpn-active').checked
+        };
+
+        submitBtn.disabled = true;
+        if (statusEl) { statusEl.style.display = 'block'; statusEl.style.color = '#93c5fd'; statusEl.textContent = 'Saving coupon…'; }
+
+        try {
+          var res = await window.SFX_PAYMENT_SERVICE.adminCoupons(activeAuthToken, payload);
+          if (statusEl) { statusEl.style.color = '#35ea86'; statusEl.textContent = '✓ Coupon ' + res.coupon.code + (editId ? ' updated.' : ' created.'); }
+          showToast('Coupon ' + res.coupon.code + (editId ? ' updated' : ' created'));
+          resetCouponForm();
+          await loadCouponsDashboard();
+        } catch (err) {
+          if (statusEl) { statusEl.style.color = '#ff8580'; statusEl.textContent = 'Error: ' + err.message; }
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
 
       // ── 9. ADMIN SECURITY CONTROLLER ──
       async function loadAdminsList() {

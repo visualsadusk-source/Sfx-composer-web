@@ -95,26 +95,29 @@ Deno.serve(async (req: Request) => {
     const supabaseServiceKey = getSupabaseSecretKey();
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // 2. Amount and Currency Verification against database payment_orders
+    // 2. Authoritative Amount & Currency Verification against server-created payment_orders
     const { data: existingOrder } = await supabase
       .from('payment_orders')
       .select('*')
       .eq('provider_order_id', razorpay_order_id)
       .maybeSingle();
 
-    if (existingOrder) {
-      // Must equal 199 (INR) or 19900 paise
-      const expectedAmount = 199;
-      if (Number(existingOrder.amount) !== expectedAmount || existingOrder.currency !== 'INR') {
-        return new Response(JSON.stringify({
-          ok: false,
-          code: 'INVALID_AMOUNT_OR_CURRENCY',
-          message: `Order amount/currency mismatch: expected ₹199 INR, got ${existingOrder.currency} ${existingOrder.amount}`
-        }), {
-          status: 400,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        });
-      }
+    const expectedAmountMinor = existingOrder
+      ? Math.round(Number(existingOrder.amount) * 100)
+      : 19900;
+    const expectedCurrency = existingOrder
+      ? String(existingOrder.currency || 'INR').toUpperCase()
+      : 'INR';
+
+    if (expectedAmountMinor < 100 || (expectedCurrency !== 'INR' && expectedCurrency !== 'USD')) {
+      return new Response(JSON.stringify({
+        ok: false,
+        code: 'INVALID_AMOUNT_OR_CURRENCY',
+        message: `Order amount/currency invalid: ${expectedCurrency} ${expectedAmountMinor}`
+      }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
     }
 
     // 3. Optional Razorpay API payment capture check if credentials present
@@ -147,11 +150,11 @@ Deno.serve(async (req: Request) => {
               headers: { ...corsHeaders, 'Content-Type': 'application/json' }
             });
           }
-          if (rzpPayData.amount !== 19900 || rzpPayData.currency !== 'INR') {
+          if (Number(rzpPayData.amount) !== expectedAmountMinor || String(rzpPayData.currency || '').toUpperCase() !== expectedCurrency) {
             return new Response(JSON.stringify({
               ok: false,
               code: 'AMOUNT_MISMATCH',
-              message: `Razorpay payment amount mismatch: expected 19900 paise INR, received ${rzpPayData.amount} ${rzpPayData.currency}`
+              message: `Razorpay payment amount mismatch: expected ${expectedAmountMinor} ${expectedCurrency}, received ${rzpPayData.amount} ${rzpPayData.currency}`
             }), {
               status: 400,
               headers: { ...corsHeaders, 'Content-Type': 'application/json' }
@@ -195,6 +198,21 @@ Deno.serve(async (req: Request) => {
         .eq('provider_order_id', razorpay_order_id);
     }
 
+    // 6. Record coupon redemption atomically & idempotently ONLY after verified payment
+    if (existingOrder?.coupon_id) {
+      await supabase.rpc('sfx_record_coupon_redemption_v1', {
+        p_coupon_id: existingOrder.coupon_id,
+        p_coupon_code: existingOrder.coupon_code || '',
+        p_customer_email: cleanEmail,
+        p_razorpay_order_id: razorpay_order_id,
+        p_razorpay_payment_id: razorpay_payment_id,
+        p_currency: expectedCurrency,
+        p_original_amount: Number(existingOrder.original_amount || existingOrder.amount),
+        p_discount_amount: Number(existingOrder.discount_amount || 0),
+        p_final_amount: Number(existingOrder.amount)
+      });
+    }
+
     const sessionToken = await createSignedDownloadToken({
       email: cleanEmail,
       payment_id: razorpay_payment_id
@@ -212,6 +230,9 @@ Deno.serve(async (req: Request) => {
       payment_id: razorpay_payment_id,
       token: sessionToken,
       license_id: orderData.license_id,
+      coupon_code: existingOrder?.coupon_code || null,
+      discount_amount: Number(existingOrder?.discount_amount || 0),
+      final_amount: Number(existingOrder?.amount || (expectedAmountMinor / 100)),
       release: latestRelease.ok ? {
         version: latestRelease.latest_version,
         release_date: latestRelease.release_date,

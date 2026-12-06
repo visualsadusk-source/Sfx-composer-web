@@ -477,6 +477,135 @@
     if (modalClose) modalClose.addEventListener('click', closeCheckout);
     if (modalBackdrop) modalBackdrop.addEventListener('click', closeCheckout);
 
+    // ── Checkout Coupon Apply / Remove Controller ──
+    var appliedCheckoutCoupon = null;
+    var cpnInput = document.getElementById('checkout-coupon-input');
+    var cpnApplyBtn = document.getElementById('checkout-coupon-apply');
+    var cpnRemoveBtn = document.getElementById('checkout-coupon-remove');
+    var cpnStatusEl = document.getElementById('checkout-coupon-status');
+    var cpnBreakdownEl = document.getElementById('checkout-coupon-breakdown');
+    var cpnOrigEl = document.getElementById('cpn-brk-orig');
+    var cpnLabelEl = document.getElementById('cpn-brk-label');
+    var cpnDiscEl = document.getElementById('cpn-brk-disc');
+    var cpnFinalEl = document.getElementById('cpn-brk-final');
+    var checkoutTotalEl = document.getElementById('checkout-total-price');
+    var checkoutSubmitLabelEl = document.getElementById('checkout-submit-label');
+
+    function formatMoney(amount, currency) {
+      var sym = String(currency || 'INR').toUpperCase() === 'USD' ? '$' : '₹';
+      var num = Number(amount) || 0;
+      return sym + (Number.isInteger(num) ? String(num) : num.toFixed(2));
+    }
+
+    function resetCheckoutCoupon(keepStatus) {
+      appliedCheckoutCoupon = null;
+      if (cpnInput) {
+        cpnInput.disabled = false;
+        if (!keepStatus) cpnInput.value = '';
+      }
+      if (cpnApplyBtn) {
+        cpnApplyBtn.style.display = 'inline-flex';
+        cpnApplyBtn.disabled = false;
+        cpnApplyBtn.textContent = 'Apply';
+      }
+      if (cpnRemoveBtn) cpnRemoveBtn.style.display = 'none';
+      if (cpnBreakdownEl) cpnBreakdownEl.style.display = 'none';
+      if (!keepStatus && cpnStatusEl) cpnStatusEl.style.display = 'none';
+
+      var st = window.SFX_LAUNCH_OFFER && typeof window.SFX_LAUNCH_OFFER.getState === 'function'
+        ? window.SFX_LAUNCH_OFFER.getState()
+        : null;
+      if (st) {
+        var cur = st.selected_currency === 'USD' ? 'USD' : 'INR';
+        var basePrice = cur === 'USD' ? (st.offer_active ? 3.99 : 24.95) : (st.offer_active ? 199 : 999);
+        var fmt = formatMoney(basePrice, cur);
+        if (checkoutTotalEl) checkoutTotalEl.textContent = fmt;
+        if (checkoutSubmitLabelEl) checkoutSubmitLabelEl.textContent = 'Pay ' + fmt + ' via Razorpay';
+      }
+    }
+
+    if (cpnApplyBtn && cpnInput) {
+      cpnApplyBtn.addEventListener('click', async function () {
+        var code = (cpnInput.value || '').trim().toUpperCase();
+        if (!code) {
+          if (cpnStatusEl) {
+            cpnStatusEl.style.display = 'block';
+            cpnStatusEl.style.color = '#ff8580';
+            cpnStatusEl.textContent = 'Please enter a coupon code.';
+          }
+          return;
+        }
+        var offerSt = window.SFX_LAUNCH_OFFER && typeof window.SFX_LAUNCH_OFFER.getState === 'function'
+          ? window.SFX_LAUNCH_OFFER.getState()
+          : { selected_currency: 'INR' };
+        var currency = offerSt.selected_currency === 'USD' ? 'USD' : 'INR';
+        var emailVal = emailInput ? emailInput.value.trim().toLowerCase() : '';
+
+        cpnApplyBtn.disabled = true;
+        cpnApplyBtn.textContent = 'Checking…';
+        if (cpnStatusEl) {
+          cpnStatusEl.style.display = 'block';
+          cpnStatusEl.style.color = '#93c5fd';
+          cpnStatusEl.textContent = 'Validating coupon code…';
+        }
+
+        try {
+          var res = await window.SFX_PAYMENT_SERVICE.validateCoupon(code, {
+            email: emailVal,
+            currency: currency,
+            product: 'sfx_composer_bundle'
+          });
+          appliedCheckoutCoupon = res;
+          var origTxt = formatMoney(res.original_amount, res.currency);
+          var discTxt = formatMoney(res.discount_amount, res.currency);
+          var finalTxt = formatMoney(res.final_amount, res.currency);
+          var discDesc = res.discount_type === 'percentage'
+            ? ('Coupon ' + res.code + ' (' + res.discount_value + '% OFF)')
+            : ('Coupon ' + res.code + ' (' + discTxt + ' OFF)');
+
+          if (cpnOrigEl) cpnOrigEl.textContent = origTxt;
+          if (cpnLabelEl) cpnLabelEl.textContent = discDesc;
+          if (cpnDiscEl) cpnDiscEl.textContent = '-' + discTxt;
+          if (cpnFinalEl) cpnFinalEl.textContent = finalTxt;
+          if (cpnBreakdownEl) cpnBreakdownEl.style.display = 'flex';
+          if (checkoutTotalEl) checkoutTotalEl.textContent = finalTxt;
+          if (checkoutSubmitLabelEl) checkoutSubmitLabelEl.textContent = 'Pay ' + finalTxt + ' via Razorpay';
+          if (cpnStatusEl) {
+            cpnStatusEl.style.display = 'block';
+            cpnStatusEl.style.color = '#35ea86';
+            cpnStatusEl.textContent = '✓ Coupon ' + res.code + ' applied! You save ' + discTxt + '.';
+          }
+          cpnInput.value = res.code;
+          cpnInput.disabled = true;
+          cpnApplyBtn.style.display = 'none';
+          if (cpnRemoveBtn) cpnRemoveBtn.style.display = 'inline-flex';
+        } catch (err) {
+          appliedCheckoutCoupon = null;
+          if (cpnBreakdownEl) cpnBreakdownEl.style.display = 'none';
+          if (cpnStatusEl) {
+            cpnStatusEl.style.display = 'block';
+            cpnStatusEl.style.color = '#ff8580';
+            cpnStatusEl.textContent = err.message || 'Invalid or expired coupon code.';
+          }
+          cpnApplyBtn.disabled = false;
+          cpnApplyBtn.textContent = 'Apply';
+        }
+      });
+    }
+
+    if (cpnRemoveBtn) {
+      cpnRemoveBtn.addEventListener('click', function () {
+        resetCheckoutCoupon(false);
+      });
+    }
+
+    // Clear applied coupon if customer switches region (INR <-> USD)
+    document.querySelectorAll('#checkout-modal [data-region-select]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (appliedCheckoutCoupon) resetCheckoutCoupon(false);
+      });
+    });
+
     // Form submit: Call Supabase create-razorpay-order and launch Razorpay Standard Checkout
     if (checkoutForm) {
       checkoutForm.addEventListener('submit', async function (e) {
@@ -504,8 +633,14 @@
             window.SFX_LAUNCH_OFFER.trackEvent('checkout_initiated');
           }
           var orderData = isInternational
-            ? await window.SFX_PAYMENT_SERVICE.createInternationalOrder(email, { expected_offer_active: offerState.offer_active })
-            : await window.SFX_PAYMENT_SERVICE.createIndiaOrder(email, { expected_offer_active: offerState.offer_active });
+            ? await window.SFX_PAYMENT_SERVICE.createInternationalOrder(email, {
+                expected_offer_active: offerState.offer_active,
+                coupon_code: appliedCheckoutCoupon ? appliedCheckoutCoupon.code : ''
+              })
+            : await window.SFX_PAYMENT_SERVICE.createIndiaOrder(email, {
+                expected_offer_active: offerState.offer_active,
+                coupon_code: appliedCheckoutCoupon ? appliedCheckoutCoupon.code : ''
+              });
 
           var expectedCur = isInternational ? 'USD' : 'INR';
           if (String(orderData.currency || '').toUpperCase() !== expectedCur) {

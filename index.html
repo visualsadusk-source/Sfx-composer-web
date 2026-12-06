@@ -825,6 +825,22 @@
             <input type="email" id="checkout-email" class="sfx-input" placeholder="editor@studio.com" style="height: 38px; padding: 0 12px; font-size: 13px;" required />
           </div>
 
+          <!-- Coupon Code Box -->
+          <div id="checkout-coupon-box" style="background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(148, 163, 184, 0.18); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 8px;">
+            <label for="checkout-coupon-input" style="font-size: 11.5px; font-weight: 600; color: #cbd5e1;">Have a Coupon Code?</label>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <input type="text" id="checkout-coupon-input" class="sfx-input" placeholder="Enter code (e.g. ADUSK50)" style="flex: 1; height: 36px; padding: 0 10px; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em;" autocomplete="off" />
+              <button type="button" id="checkout-coupon-apply" class="ew-btn-secondary" style="height: 36px; padding: 0 14px; font-size: 12.5px; font-weight: 700; white-space: nowrap;">Apply</button>
+              <button type="button" id="checkout-coupon-remove" class="sfx-button sfx-button--quiet" style="display: none; height: 36px; padding: 0 12px; font-size: 12px; border: 1px solid rgba(255,69,58,0.4); color: #ff8580; white-space: nowrap;">Remove</button>
+            </div>
+            <div id="checkout-coupon-status" style="display: none; font-size: 12px; line-height: 1.4;"></div>
+            <div id="checkout-coupon-breakdown" style="display: none; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px; font-size: 12px; color: #cbd5e1; flex-direction: column; gap: 4px;">
+              <div style="display: flex; justify-content: space-between;"><span>Original Price</span><span id="cpn-brk-orig">₹199</span></div>
+              <div style="display: flex; justify-content: space-between; color: #35ea86;"><span id="cpn-brk-label">Discount</span><span id="cpn-brk-disc">-₹0</span></div>
+              <div style="display: flex; justify-content: space-between; font-weight: 700; color: #ffffff; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 4px; margin-top: 2px;"><span>Final Payable Amount</span><span id="cpn-brk-final">₹199</span></div>
+            </div>
+          </div>
+
           <div style="font-size: 11.5px; color: var(--sfx-text-muted); line-height: 1.5;">
             🔒 256-bit encrypted checkout via Razorpay · Instant license key &amp; 6GB library delivery · Support: <a href="mailto:sfxcomposer@gmail.com" style="color: var(--sfx-accent); text-decoration: underline;">sfxcomposer@gmail.com</a>
           </div>

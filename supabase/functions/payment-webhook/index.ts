@@ -98,11 +98,24 @@ Deno.serve(async (req: Request) => {
       const paymentId = paymentEntity.id;
       const email = paymentEntity.email || paymentEntity.notes?.customer_email;
 
-      // Verify payment amount = 19900 paise and currency = INR
+      // Verify payment amount & currency against server-created payment_orders (supports discounted coupon orders & USD)
       const paymentAmount = paymentEntity.amount;
-      const paymentCurrency = paymentEntity.currency;
-      if (paymentAmount !== undefined && (paymentAmount !== 19900 || paymentCurrency !== 'INR')) {
-        console.warn(`Webhook amount/currency mismatch: ${paymentAmount} ${paymentCurrency}`);
+      const paymentCurrency = String(paymentEntity.currency || 'INR').toUpperCase();
+      let dbOrder: any = null;
+      if (orderId) {
+        const { data: ordRow } = await supabase
+          .from('payment_orders')
+          .select('id, amount, currency, coupon_id, coupon_code, original_amount, discount_amount')
+          .eq('provider_order_id', orderId)
+          .maybeSingle();
+        dbOrder = ordRow;
+      }
+
+      const expectedMinor = dbOrder ? Math.round(Number(dbOrder.amount) * 100) : 19900;
+      const expectedCurr = dbOrder ? String(dbOrder.currency || 'INR').toUpperCase() : 'INR';
+
+      if (paymentAmount !== undefined && (Number(paymentAmount) !== expectedMinor || paymentCurrency !== expectedCurr)) {
+        console.warn(`Webhook amount/currency mismatch: received ${paymentAmount} ${paymentCurrency}, expected ${expectedMinor} ${expectedCurr}`);
         return new Response(JSON.stringify({ status: 'ignored', reason: 'Amount/currency mismatch' }), {
           status: 200,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' }
@@ -126,6 +139,19 @@ Deno.serve(async (req: Request) => {
 
         if (compError) {
           console.error('Error in webhook complete order:', compError);
+        } else if (dbOrder?.coupon_id || paymentEntity.notes?.coupon_id) {
+          // Idempotent atomic coupon redemption (duplicate webhooks safely ignored)
+          await supabase.rpc('sfx_record_coupon_redemption_v1', {
+            p_coupon_id: dbOrder?.coupon_id || paymentEntity.notes?.coupon_id,
+            p_coupon_code: dbOrder?.coupon_code || paymentEntity.notes?.coupon_code || '',
+            p_customer_email: String(email).trim().toLowerCase(),
+            p_razorpay_order_id: orderId,
+            p_razorpay_payment_id: paymentId || null,
+            p_currency: expectedCurr,
+            p_original_amount: Number(dbOrder?.original_amount || paymentEntity.notes?.original_amount || (expectedMinor / 100)),
+            p_discount_amount: Number(dbOrder?.discount_amount || paymentEntity.notes?.discount_amount || 0),
+            p_final_amount: Number(dbOrder?.amount || (expectedMinor / 100))
+          });
         }
       }
     } else if (event === 'payment.failed') {
