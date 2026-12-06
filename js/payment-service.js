@@ -177,6 +177,43 @@
       return data;
     },
 
+    // ── 1d. Admin Sales & Payment Analytics + Razorpay Reconciliation API ──
+    adminAnalytics: async function (authToken, payload) {
+      var t = String(authToken || '').trim();
+      var isSecretKey = t.indexOf('sb_secret_') === 0;
+      var res = await fetch(CONFIG.FUNCTIONS_URL + '/admin-analytics', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + t,
+          'apikey': isSecretKey ? t : CONFIG.SUPABASE_ANON_KEY
+        },
+        body: JSON.stringify(payload || { action: 'dashboard' })
+      });
+      var data = await res.json().catch(function () {
+        return { ok: false, message: 'Invalid response from analytics service.' };
+      });
+      if (!res.ok || !data.ok) {
+        throw new Error(data.message || 'Analytics operation failed.');
+      }
+      return data;
+    },
+
+    // ── 1e. Public Checkout Funnel Attempt Tracker (non-blocking) ──
+    trackPaymentAttempt: function (payload) {
+      try {
+        fetch(CONFIG.FUNCTIONS_URL + '/track-payment-attempt', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': CONFIG.SUPABASE_ANON_KEY
+          },
+          body: JSON.stringify(payload || {}),
+          keepalive: true
+        }).catch(function () {});
+      } catch (_e) {}
+    },
+
     // ── 2. Verify Payment & Generate License via Backend (HMAC SHA-256) ──
     verifyPayment: async function (verificationPayload) {
       var endpoints = this.getEndpoints('verify-payment');

@@ -265,10 +265,11 @@ Deno.serve(async (req: Request) => {
 
     const rzpData = await rzpResponse.json();
     const razorpayOrderId = rzpData.id;
+    const detectedEnv = rzpKeyId.startsWith('rzp_live_') ? 'LIVE' : (rzpKeyId.startsWith('rzp_test_') ? 'TEST' : 'UNKNOWN');
 
-    // Record pending order in Supabase
+    // Record pending order in Supabase with authoritative environment & coupon details
     try {
-      const { data: recordData, error: recordError } = await supabase.rpc('sfx_record_payment_order', {
+      const { error: recordError } = await supabase.rpc('sfx_record_payment_order', {
         p_customer_email: cleanEmail,
         p_payment_provider: 'razorpay',
         p_provider_order_id: razorpayOrderId,
@@ -280,17 +281,40 @@ Deno.serve(async (req: Request) => {
         console.warn('Database note recording order (proceeding with checkout):', recordError.message);
       }
 
+      const orderMetaUpdate: Record<string, unknown> = {
+        environment: detectedEnv,
+        product_id: requestedProduct,
+        product_name: 'SFX Composer Ultimate Bundle (Plugin + 6GB SFX Library)',
+        original_amount: basePriceMajor,
+        discount_amount: appliedCoupon ? appliedCoupon.discount_amount : 0,
+        updated_at: new Date().toISOString()
+      };
       if (appliedCoupon) {
-        await supabase
-          .from('payment_orders')
-          .update({
-            coupon_id: appliedCoupon.coupon_id,
-            coupon_code: appliedCoupon.code,
-            original_amount: appliedCoupon.original_amount,
-            discount_amount: appliedCoupon.discount_amount
-          })
-          .eq('provider_order_id', razorpayOrderId);
+        orderMetaUpdate.coupon_id = appliedCoupon.coupon_id;
+        orderMetaUpdate.coupon_code = appliedCoupon.code;
       }
+
+      await supabase
+        .from('payment_orders')
+        .update(orderMetaUpdate)
+        .eq('provider_order_id', razorpayOrderId);
+
+      // Log order_created funnel event
+      await supabase.from('payment_attempts').insert({
+        environment: detectedEnv,
+        event_type: 'order_created',
+        customer_email: cleanEmail,
+        razorpay_order_id: razorpayOrderId,
+        product_id: requestedProduct,
+        coupon_code: appliedCoupon ? appliedCoupon.code : null,
+        amount: authoritativePriceMajor,
+        currency: requestedCurrency,
+        metadata: {
+          original_amount: basePriceMajor,
+          discount_amount: appliedCoupon ? appliedCoupon.discount_amount : 0,
+          offer_active: offer.offer_active
+        }
+      });
     } catch (dbErr) {
       console.warn('Database execution note (proceeding):', dbErr);
     }

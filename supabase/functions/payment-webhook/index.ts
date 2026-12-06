@@ -33,6 +33,17 @@ async function verifyWebhookSignature(rawBody: string, signature: string, secret
   }
 }
 
+function detectEnvironment(): 'LIVE' | 'TEST' | 'UNKNOWN' {
+  const keyId = (Deno.env.get('RAZORPAY_KEY_ID') || '').trim();
+  if (keyId.startsWith('rzp_live_')) return 'LIVE';
+  if (keyId.startsWith('rzp_test_')) return 'TEST';
+  return 'UNKNOWN';
+}
+
+function round2(n: number): number {
+  return Math.round((n + Number.EPSILON) * 100) / 100;
+}
+
 Deno.serve(async (req: Request) => {
   const corsResponse = handleCors(req);
   if (corsResponse) return corsResponse;
@@ -67,20 +78,56 @@ Deno.serve(async (req: Request) => {
     }
 
     const payload = JSON.parse(rawBody);
-    const event = payload.event;
+    const event = String(payload.event || '').trim();
     const eventId = (req.headers.get('x-razorpay-event-id') || payload.id || '').toString().trim();
-    console.log('Verified Razorpay webhook event:', event, eventId ? `(event_id=${eventId})` : '');
+    const detectedEnv = detectEnvironment();
+    console.log('Verified Razorpay webhook event:', event, eventId ? `(event_id=${eventId})` : '', `[${detectedEnv}]`);
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
     const supabaseServiceKey = getSupabaseSecretKey();
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Deduplicate webhook events using Razorpay event ID
+    const paymentEntity = payload.payload?.payment?.entity || {};
+    const orderEntity = payload.payload?.order?.entity || {};
+    const refundEntity = payload.payload?.refund?.entity || {};
+    const resolvedOrderId = paymentEntity.order_id || orderEntity.id || null;
+    const resolvedPaymentId = paymentEntity.id || refundEntity.payment_id || null;
+
+    // 1. Idempotent deduplication in payment_webhook_events (primary) + webhook_events (legacy)
+    const effectiveEventId = eventId || `${event}:${resolvedPaymentId || resolvedOrderId || 'none'}:${payload.created_at || Date.now()}`;
+    try {
+      const { error: pweErr } = await supabase
+        .from('payment_webhook_events')
+        .insert({
+          event_id: effectiveEventId,
+          event_type: event,
+          environment: detectedEnv,
+          razorpay_order_id: resolvedOrderId,
+          razorpay_payment_id: resolvedPaymentId,
+          status: 'received',
+          payload_summary: {
+            amount: paymentEntity.amount ?? refundEntity.amount ?? orderEntity.amount ?? null,
+            currency: paymentEntity.currency ?? refundEntity.currency ?? orderEntity.currency ?? null,
+            status: paymentEntity.status ?? refundEntity.status ?? orderEntity.status ?? null,
+            method: paymentEntity.method ?? null,
+            refund_id: refundEntity.id ?? null
+          }
+        });
+      if (pweErr && pweErr.code === '23505') {
+        return new Response(JSON.stringify({ status: 'ok', duplicate_ignored: true }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        });
+      }
+    } catch (_e) {
+      // Fallback to legacy webhook_events table if needed
+    }
+
     if (eventId) {
       try {
         const { error: dedupErr } = await supabase
           .from('webhook_events')
-          .insert({ event_id: eventId, event_type: String(event || 'unknown') });
+          .insert({ event_id: eventId, event_type: event });
         if (dedupErr && dedupErr.code === '23505') {
           return new Response(JSON.stringify({ status: 'ok', duplicate_ignored: true }), {
             status: 200,
@@ -88,19 +135,19 @@ Deno.serve(async (req: Request) => {
           });
         }
       } catch (_e) {
-        // Proceed with DB-level order idempotency if webhook_events table is not yet migrated
+        // Proceed with DB-level idempotency
       }
     }
 
+    // 2. Handle payment.captured & order.paid
     if (event === 'payment.captured' || event === 'order.paid') {
-      const paymentEntity = payload.payload?.payment?.entity || {};
-      const orderId = paymentEntity.order_id || payload.payload?.order?.entity?.id;
+      const orderId = resolvedOrderId;
       const paymentId = paymentEntity.id;
       const email = paymentEntity.email || paymentEntity.notes?.customer_email;
-
-      // Verify payment amount & currency against server-created payment_orders (supports discounted coupon orders & USD)
+      const paymentMethod = paymentEntity.method ? String(paymentEntity.method).toLowerCase() : 'razorpay';
       const paymentAmount = paymentEntity.amount;
       const paymentCurrency = String(paymentEntity.currency || 'INR').toUpperCase();
+
       let dbOrder: any = null;
       if (orderId) {
         const { data: ordRow } = await supabase
@@ -137,10 +184,18 @@ Deno.serve(async (req: Request) => {
           p_encrypted_license_key: encryptedKey
         });
 
+        await supabase
+          .from('payment_orders')
+          .update({
+            environment: detectedEnv,
+            payment_method: paymentMethod,
+            updated_at: new Date().toISOString()
+          })
+          .eq('provider_order_id', orderId);
+
         if (compError) {
           console.error('Error in webhook complete order:', compError);
         } else if (dbOrder?.coupon_id || paymentEntity.notes?.coupon_id) {
-          // Idempotent atomic coupon redemption (duplicate webhooks safely ignored)
           await supabase.rpc('sfx_record_coupon_redemption_v1', {
             p_coupon_id: dbOrder?.coupon_id || paymentEntity.notes?.coupon_id,
             p_coupon_code: dbOrder?.coupon_code || paymentEntity.notes?.coupon_code || '',
@@ -153,20 +208,141 @@ Deno.serve(async (req: Request) => {
             p_final_amount: Number(dbOrder?.amount || (expectedMinor / 100))
           });
         }
-      }
-    } else if (event === 'payment.failed') {
-      const paymentEntity = payload.payload?.payment?.entity || {};
-      const orderId = paymentEntity.order_id || payload.payload?.order?.entity?.id;
-      if (orderId) {
-        await supabase
-          .from('payment_orders')
-          .update({ payment_status: 'failed' })
-          .eq('provider_order_id', orderId)
-          .eq('payment_status', 'pending');
+
+        await supabase.from('payment_attempts').insert({
+          environment: detectedEnv,
+          event_type: 'payment_succeeded',
+          customer_email: String(email).trim().toLowerCase(),
+          razorpay_order_id: orderId,
+          razorpay_payment_id: paymentId || null,
+          product_id: 'sfx_composer_bundle',
+          coupon_code: dbOrder?.coupon_code || paymentEntity.notes?.coupon_code || null,
+          amount: Number(dbOrder?.amount || (expectedMinor / 100)),
+          currency: expectedCurr,
+          metadata: { source: 'webhook', event, payment_method: paymentMethod }
+        });
       }
     }
 
-    return new Response(JSON.stringify({ status: 'ok', processed: true }), {
+    // 3. Handle payment.failed
+    else if (event === 'payment.failed') {
+      const orderId = resolvedOrderId;
+      const paymentId = paymentEntity.id || null;
+      const email = paymentEntity.email || paymentEntity.notes?.customer_email || null;
+      const paymentMethod = paymentEntity.method ? String(paymentEntity.method).toLowerCase() : null;
+      const failureReason = paymentEntity.error_description || paymentEntity.error_reason || 'Payment failed';
+
+      if (orderId) {
+        await supabase
+          .from('payment_orders')
+          .update({
+            payment_status: 'failed',
+            environment: detectedEnv,
+            payment_method: paymentMethod,
+            provider_payment_id: paymentId,
+            failure_reason: failureReason,
+            updated_at: new Date().toISOString()
+          })
+          .eq('provider_order_id', orderId)
+          .in('payment_status', ['pending', 'created']);
+      }
+
+      await supabase.from('payment_attempts').insert({
+        environment: detectedEnv,
+        event_type: 'payment_failed',
+        customer_email: email ? String(email).trim().toLowerCase() : null,
+        razorpay_order_id: orderId,
+        razorpay_payment_id: paymentId,
+        product_id: 'sfx_composer_bundle',
+        amount: paymentEntity.amount ? round2(Number(paymentEntity.amount) / 100) : null,
+        currency: String(paymentEntity.currency || 'INR').toUpperCase(),
+        reason: failureReason,
+        metadata: { source: 'webhook', event, payment_method: paymentMethod }
+      });
+    }
+
+    // 4. Handle refund.created / refund.processed / refund.failed
+    else if (event === 'refund.created' || event === 'refund.processed' || event === 'refund.failed') {
+      const refundId = refundEntity.id || null;
+      const paymentId = refundEntity.payment_id || paymentEntity.id || null;
+      const refundAmountMajor = round2(Number(refundEntity.amount || 0) / 100);
+      const currency = String(refundEntity.currency || paymentEntity.currency || 'INR').toUpperCase();
+
+      let targetOrder: any = null;
+      if (paymentId) {
+        const { data } = await supabase
+          .from('payment_orders')
+          .select('id, customer_email, provider_order_id, amount, refunded_amount')
+          .eq('provider_payment_id', paymentId)
+          .maybeSingle();
+        targetOrder = data;
+      }
+
+      if (targetOrder) {
+        const orderAmount = Number(targetOrder.amount || 0);
+        if (event === 'refund.created') {
+          await supabase
+            .from('payment_orders')
+            .update({
+              refund_status: 'initiated',
+              razorpay_refund_id: refundId,
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', targetOrder.id);
+        } else if (event === 'refund.processed') {
+          const prevRefunded = Number(targetOrder.refunded_amount || 0);
+          const totalRefunded = round2(Math.min(orderAmount, prevRefunded + refundAmountMajor));
+          const isFull = orderAmount > 0 && totalRefunded >= orderAmount;
+          await supabase
+            .from('payment_orders')
+            .update({
+              refunded_amount: totalRefunded,
+              refund_status: isFull ? 'full' : 'partial',
+              payment_status: isFull ? 'refunded' : 'partially_refunded',
+              razorpay_refund_id: refundId,
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', targetOrder.id);
+        } else if (event === 'refund.failed') {
+          await supabase
+            .from('payment_orders')
+            .update({
+              refund_status: 'failed',
+              razorpay_refund_id: refundId,
+              updated_at: new Date().toISOString()
+            })
+            .eq('id', targetOrder.id);
+        }
+      }
+
+      const attemptEvent = event === 'refund.created'
+        ? 'refund_initiated'
+        : (event === 'refund.processed' ? 'refund_completed' : 'refund_failed');
+
+      await supabase.from('payment_attempts').insert({
+        environment: detectedEnv,
+        event_type: attemptEvent,
+        customer_email: targetOrder?.customer_email || paymentEntity.email || null,
+        razorpay_order_id: targetOrder?.provider_order_id || resolvedOrderId,
+        razorpay_payment_id: paymentId,
+        product_id: 'sfx_composer_bundle',
+        amount: refundAmountMajor,
+        currency,
+        metadata: { source: 'webhook', event, refund_id: refundId }
+      });
+    }
+
+    // Mark webhook event processed
+    try {
+      await supabase
+        .from('payment_webhook_events')
+        .update({ status: 'processed' })
+        .eq('event_id', effectiveEventId);
+    } catch (_e) {
+      // ignore
+    }
+
+    return new Response(JSON.stringify({ status: 'ok', processed: true, event, environment: detectedEnv }), {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }
     });

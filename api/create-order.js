@@ -80,8 +80,90 @@ async function createRegionalOrder(req, res, forcedCurrency) {
   }
 
   const currencyPricing = offerState.pricing[currency];
-  const amountMinor = currencyPricing.active_minor; // 19900 paise (INR) or 399 cents (USD)
-  const amountMajor = Number((amountMinor / 100).toFixed(2));
+  const baseAmountMinor = currencyPricing.active_minor; // 19900 paise (INR) or 399 cents (USD)
+  const baseAmountMajor = Number((baseAmountMinor / 100).toFixed(2));
+  const cleanCouponCode = String(body.coupon_code || '').trim().toUpperCase();
+  const requestedProduct = String(body.product || 'sfx_composer_bundle').trim().toLowerCase();
+  const SUPABASE_URL = process.env.SUPABASE_URL || 'https://wyjazmiihwjlrkggeeez.supabase.co';
+  const hasLocalServiceKey = Boolean((process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim());
+
+  // When running locally without a Supabase service key, delegate to the authoritative
+  // Supabase Edge Function so payment_orders + coupon metadata are recorded in Supabase.
+  if (!hasLocalServiceKey) {
+    try {
+      const edgeRes = await fetch(`${SUPABASE_URL}/functions/v1/create-razorpay-order`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': process.env.SUPABASE_ANON_KEY || 'sb_publishable_UaQZtILaSTJgDudLnAdQ_w_xIe0-xYh'
+        },
+        body: JSON.stringify({
+          email: email,
+          currency: currency,
+          expected_offer_active: body.expected_offer_active,
+          coupon_code: cleanCouponCode,
+          product: requestedProduct
+        })
+      });
+      const edgeText = await edgeRes.text();
+      res.statusCode = edgeRes.status;
+      return res.end(edgeText);
+    } catch (proxyErr) {
+      console.warn('Edge proxy fallback note, continuing locally:', proxyErr.message);
+    }
+  }
+
+  // Server-side coupon validation (NEVER trust frontend-submitted prices or discounts)
+  let amountMinor = baseAmountMinor;
+  let amountMajor = baseAmountMajor;
+  let appliedCoupon = null;
+
+  if (cleanCouponCode) {
+    try {
+      const cpnRes = await fetch(`${SUPABASE_URL}/functions/v1/validate-coupon`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': process.env.SUPABASE_ANON_KEY || 'sb_publishable_UaQZtILaSTJgDudLnAdQ_w_xIe0-xYh'
+        },
+        body: JSON.stringify({
+          coupon_code: cleanCouponCode,
+          email: email,
+          currency: currency,
+          product: requestedProduct
+        })
+      });
+      const cpnData = await cpnRes.json().catch(() => ({ ok: false, message: 'Coupon validation failed.' }));
+      if (!cpnRes.ok || !cpnData.ok) {
+        res.statusCode = 400;
+        return res.end(JSON.stringify({
+          ok: false,
+          code: cpnData.code || 'INVALID_COUPON',
+          message: cpnData.message || 'Invalid or expired coupon code.'
+        }));
+      }
+      amountMajor = Number(cpnData.final_amount);
+      amountMinor = Number(cpnData.final_amount_minor || Math.round(amountMajor * 100));
+      appliedCoupon = {
+        coupon_id: cpnData.coupon_id,
+        code: cpnData.code,
+        discount_type: cpnData.discount_type,
+        discount_value: Number(cpnData.discount_value || 0),
+        original_amount: Number(cpnData.original_amount || baseAmountMajor),
+        discount_amount: Number(cpnData.discount_amount || 0),
+        final_amount: amountMajor
+      };
+    } catch (cpnErr) {
+      console.error('Coupon validation error in create-order:', cpnErr);
+      res.statusCode = 502;
+      return res.end(JSON.stringify({
+        ok: false,
+        code: 'COUPON_VALIDATION_ERROR',
+        message: 'Unable to validate coupon code right now. Please try again.'
+      }));
+    }
+  }
+
   const receipt = `sfx_${currency.toLowerCase()}_${Date.now().toString(36)}`;
   const audioStoreEnabled = process.env.ENABLE_AUDIO_EFFECTS_STORE === 'true';
   const productId = body.product_id || (audioStoreEnabled ? 'sfx-composer-bundle' : 'sfx-composer-plugin');
@@ -99,6 +181,10 @@ async function createRegionalOrder(req, res, forcedCurrency) {
         region_flow: currency === 'USD' ? 'international' : 'india',
         currency: currency,
         price_major: String(amountMajor),
+        original_amount: String(baseAmountMajor),
+        discount_amount: String(appliedCoupon ? appliedCoupon.discount_amount : 0),
+        coupon_code: appliedCoupon ? appliedCoupon.code : '',
+        coupon_id: appliedCoupon ? appliedCoupon.coupon_id : '',
         offer_active: String(offerState.offer_active)
       }
     }, rzpKeyId, rzpKeySecret);
@@ -128,7 +214,7 @@ async function createRegionalOrder(req, res, forcedCurrency) {
       }));
     }
 
-    // Cache order in memory with exact currency & minor amount
+    // Cache order in memory with exact currency, minor amount & coupon metadata
     memoryStore.orders.set(orderData.id, {
       id: orderData.id,
       email: email,
@@ -136,13 +222,16 @@ async function createRegionalOrder(req, res, forcedCurrency) {
       currency: currency,
       product_id: productId,
       product_name: productName,
+      coupon_id: appliedCoupon ? appliedCoupon.coupon_id : null,
+      coupon_code: appliedCoupon ? appliedCoupon.code : null,
+      original_amount: baseAmountMajor,
+      discount_amount: appliedCoupon ? appliedCoupon.discount_amount : 0,
       status: 'created',
       created_at: new Date().toISOString()
     });
 
     // Synchronize pending order to Supabase payment_orders
     try {
-      const SUPABASE_URL = process.env.SUPABASE_URL || 'https://wyjazmiihwjlrkggeeez.supabase.co';
       await fetch(`${SUPABASE_URL}/rest/v1/rpc/sfx_record_payment_order`, {
         method: 'POST',
         headers: getSupabaseRestHeaders({ 'Content-Type': 'application/json' }),
@@ -154,6 +243,19 @@ async function createRegionalOrder(req, res, forcedCurrency) {
           p_currency: currency
         })
       });
+
+      if (appliedCoupon) {
+        await fetch(`${SUPABASE_URL}/rest/v1/payment_orders?provider_order_id=eq.${encodeURIComponent(orderData.id)}`, {
+          method: 'PATCH',
+          headers: getSupabaseRestHeaders({ 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }),
+          body: JSON.stringify({
+            coupon_id: appliedCoupon.coupon_id,
+            coupon_code: appliedCoupon.code,
+            original_amount: appliedCoupon.original_amount,
+            discount_amount: appliedCoupon.discount_amount
+          })
+        });
+      }
     } catch (dbErr) {
       console.warn('Supabase order sync note (proceeding):', dbErr.message);
     }
@@ -166,7 +268,11 @@ async function createRegionalOrder(req, res, forcedCurrency) {
       currency: orderData.currency,
       key_id: rzpKeyId,
       offer_active: offerState.offer_active,
-      region_flow: currency === 'USD' ? 'international' : 'india'
+      region_flow: currency === 'USD' ? 'international' : 'india',
+      original_amount: baseAmountMajor,
+      discount_amount: appliedCoupon ? appliedCoupon.discount_amount : 0,
+      final_amount: amountMajor,
+      coupon_code: appliedCoupon ? appliedCoupon.code : null
     }));
   } catch (err) {
     console.error(`Error in create${currency}Order:`, err);

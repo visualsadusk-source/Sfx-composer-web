@@ -418,6 +418,70 @@
 
     .video-badge-status.published {
       background: rgba(53, 234, 134, 0.18);
+    }
+
+    /* ── SALES & PAYMENT ANALYTICS BADGES & CONTROLS ── */
+    .sfx-env-toggle {
+      display: inline-flex;
+      background: #080a0c;
+      border: 1px solid var(--admin-border);
+      border-radius: 7px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .sfx-env-btn {
+      background: transparent;
+      border: none;
+      color: var(--admin-text-muted);
+      padding: 5px 11px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .sfx-env-btn:hover { color: #fff; }
+    .sfx-env-btn.active {
+      background: rgba(10, 132, 255, 0.22);
+      color: #60a5fa;
+    }
+    .sfx-env-btn.active[data-env="LIVE"] {
+      background: rgba(53, 234, 134, 0.18);
+      color: #35ea86;
+    }
+    .sfx-env-btn.active[data-env="TEST"] {
+      background: rgba(251, 191, 36, 0.18);
+      color: #fbbf24;
+    }
+    .sfx-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .sfx-pill--live { background: rgba(53, 234, 134, 0.14); color: #35ea86; border: 1px solid rgba(53, 234, 134, 0.3); }
+    .sfx-pill--test { background: rgba(251, 191, 36, 0.14); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.3); }
+    .sfx-pill--unknown { background: rgba(148, 163, 184, 0.14); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.28); }
+    .sfx-pill--success { background: rgba(53, 234, 134, 0.15); color: #35ea86; }
+    .sfx-pill--failed { background: rgba(255, 92, 92, 0.15); color: #ff8580; }
+    .sfx-pill--pending { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
+    .sfx-pill--refunded { background: rgba(192, 132, 252, 0.15); color: #c084fc; }
+    .sfx-tx-row { cursor: pointer; transition: background 0.12s; }
+    .sfx-tx-row:hover { background: rgba(255, 255, 255, 0.04); }
+    .sfx-rev-chart-wrap {
+      width: 100%;
+      min-height: 220px;
+      background: #080a0c;
+      border: 1px solid var(--admin-border);
+      border-radius: 8px;
+      padding: 16px;
+      position: relative;
+    }
       border: 1px solid rgba(53, 234, 134, 0.5);
       color: #35ea86;
     }
@@ -730,6 +794,35 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
           Overview
         </a>
+        <a href="#sales-analytics" class="admin-nav-item" data-view="sales-analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+          Sales Analytics
+        </a>
+        <a href="#payments" class="admin-nav-item" data-view="payments">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
+          Payments
+          <span class="admin-nav-pill" id="sidebar-payments-count">0</span>
+        </a>
+        <a href="#customers" class="admin-nav-item" data-view="customers">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+          Customers
+        </a>
+        <a href="#coupons" class="admin-nav-item" data-view="coupons">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
+          Coupons &amp; Discounts
+        </a>
+        <a href="#refunds" class="admin-nav-item" data-view="refunds">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+          Refunds
+        </a>
+        <a href="#reconciliation" class="admin-nav-item" data-view="reconciliation">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+          Reconciliation Logs
+        </a>
+        <a href="#licenses" class="admin-nav-item" data-view="licenses">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+          Licenses &amp; Trials
+        </a>
         <a href="#videos" class="admin-nav-item" data-view="videos">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
           YouTube Videos
@@ -738,14 +831,6 @@
         <a href="#sections" class="admin-nav-item" data-view="sections">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
           Website Sections
-        </a>
-        <a href="#licenses" class="admin-nav-item" data-view="licenses">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-          Licenses &amp; Sales
-        </a>
-        <a href="#coupons" class="admin-nav-item" data-view="coupons">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
-          Coupons &amp; Discounts
         </a>
         <a href="#campaign" class="admin-nav-item" data-view="campaign">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
@@ -786,9 +871,69 @@
 
       <div class="admin-content-area">
 
-        <!-- ── VIEW 1: OVERVIEW ── -->
+        <!-- ── VIEW 1: OVERVIEW (LIVE SALES + CONTENT) ── -->
         <section id="view-overview" class="admin-view active">
-          <div class="admin-stats-grid">
+          <!-- Live Sales Overview Header & Controls -->
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+            <div>
+              <h3 style="margin:0; font-size:16px; display:flex; align-items:center; gap:8px;">
+                Live Sales Overview
+                <span id="overview-rzp-mode-badge" class="sfx-pill sfx-pill--unknown">CHECKING RAZORPAY…</span>
+              </h3>
+              <div style="font-size:12px; color:var(--admin-text-muted); margin-top:2px;">
+                Real Revenue includes verified successful <strong>LIVE</strong> Razorpay payments only (excludes test, failed, pending, duplicate, and refunded amounts).
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div class="sfx-env-toggle" id="global-env-selector">
+                <button type="button" class="sfx-env-btn active" data-env="ALL">ALL TRANSACTIONS</button>
+                <button type="button" class="sfx-env-btn" data-env="LIVE">LIVE PAYMENTS</button>
+                <button type="button" class="sfx-env-btn" data-env="TEST">TEST PAYMENTS</button>
+              </div>
+              <button type="button" id="btn-sync-razorpay-overview" class="sfx-site-btn-primary btn-sync-razorpay" style="padding:7px 14px; font-size:12px; font-weight:700;">
+                ↻ SYNC RAZORPAY PAYMENTS
+              </button>
+            </div>
+          </div>
+
+          <!-- 8 Live Sales KPI Cards -->
+          <div class="admin-stats-grid" style="margin-bottom:24px;">
+            <div class="admin-stat-card" style="border-color: rgba(53,234,134,0.35);">
+              <div class="label">Total Real Revenue (LIVE)</div>
+              <div class="val neon" id="kpi-real-revenue">₹0</div>
+            </div>
+            <div class="admin-stat-card">
+              <div class="label">Successful Live Payments</div>
+              <div class="val neon" id="kpi-live-success">0</div>
+            </div>
+            <div class="admin-stat-card">
+              <div class="label">Total Failed Payments</div>
+              <div class="val" style="color: var(--admin-danger);" id="kpi-failed-payments">0</div>
+            </div>
+            <div class="admin-stat-card">
+              <div class="label">Total Pending Payments</div>
+              <div class="val" style="color: #38bdf8;" id="kpi-pending-payments">0</div>
+            </div>
+            <div class="admin-stat-card">
+              <div class="label">Total Refunded Amount</div>
+              <div class="val" style="color: #c084fc;" id="kpi-refunded-amount">₹0</div>
+            </div>
+            <div class="admin-stat-card">
+              <div class="label">Active Paying Customers</div>
+              <div class="val accent" id="kpi-paying-customers">0</div>
+            </div>
+            <div class="admin-stat-card">
+              <div class="label">Total Licenses Sold (LIVE)</div>
+              <div class="val" id="kpi-licenses-sold">0</div>
+            </div>
+            <div class="admin-stat-card">
+              <div class="label">Total Test Transactions</div>
+              <div class="val" style="color: #fbbf24;" id="kpi-test-tx">0</div>
+            </div>
+          </div>
+
+          <!-- Existing Website & License Counters -->
+          <div class="admin-stats-grid" style="margin-bottom:24px;">
             <div class="admin-stat-card">
               <div class="label">Total YouTube Videos</div>
               <div class="val accent" id="stat-total-videos">0</div>
@@ -802,21 +947,12 @@
               <div class="val" style="color: var(--admin-warning);" id="stat-draft-videos">0</div>
             </div>
             <div class="admin-stat-card">
-              <div class="label">Active Licenses</div>
+              <div class="label">Active Licenses (All)</div>
               <div class="val" id="stat-active-lic">0</div>
             </div>
-            <div class="admin-stat-card">
-              <div class="label">Gross Sales Revenue</div>
-              <div class="val neon" id="stat-revenue">₹0</div>
-            </div>
-            <div class="admin-stat-card">
-              <div class="label">Successful Payments</div>
-              <div class="val neon" id="stat-successful-payments">0</div>
-            </div>
-            <div class="admin-stat-card">
-              <div class="label">Failed Payments</div>
-              <div class="val" style="color: var(--admin-danger);" id="stat-failed-payments">0</div>
-            </div>
+            <div class="admin-stat-card" style="display:none;"><div id="stat-revenue">₹0</div></div>
+            <div class="admin-stat-card" style="display:none;"><div id="stat-successful-payments">0</div></div>
+            <div class="admin-stat-card" style="display:none;"><div id="stat-failed-payments">0</div></div>
           </div>
 
           <!-- Quick Action Banner -->
@@ -1181,6 +1317,291 @@
           </div>
         </section>
 
+        <!-- ── VIEW: SALES ANALYTICS & CONVERSION FUNNEL ── -->
+        <section id="view-sales-analytics" class="admin-view">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+            <div>
+              <h3 style="margin:0; font-size:16px;">Revenue Analytics &amp; Conversion Funnel</h3>
+              <div style="font-size:12px; color:var(--admin-text-muted);">Track daily/weekly/monthly/yearly revenue, coupon impact, and checkout drop-offs.</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <select id="analytics-env-select" class="form-control" style="width:155px; height:34px; font-size:12px;">
+                <option value="ALL">All (Excl. Test Rev)</option>
+                <option value="LIVE">LIVE Payments Only</option>
+                <option value="TEST">TEST Payments Only</option>
+              </select>
+              <select id="analytics-range-select" class="form-control" style="width:150px; height:34px; font-size:12px;">
+                <option value="7d">Last 7 Days</option>
+                <option value="30d" selected>Last 30 Days</option>
+                <option value="90d">Last 90 Days</option>
+                <option value="year">This Year</option>
+                <option value="all">All Time</option>
+                <option value="custom">Custom Range</option>
+              </select>
+              <input type="date" id="analytics-from-date" class="form-control" style="width:140px; height:34px; font-size:12px; display:none;" />
+              <input type="date" id="analytics-to-date" class="form-control" style="width:140px; height:34px; font-size:12px; display:none;" />
+              <button type="button" id="btn-apply-analytics-range" class="sfx-site-btn-primary" style="height:34px; padding:0 14px; font-size:12px; font-weight:700;">Apply</button>
+            </div>
+          </div>
+
+          <!-- Period Revenue Cards -->
+          <div class="admin-stats-grid" style="margin-bottom:20px;">
+            <div class="admin-stat-card"><div class="label">Daily Revenue (24h)</div><div class="val neon" id="rev-daily">₹0</div></div>
+            <div class="admin-stat-card"><div class="label">Weekly Revenue (7d)</div><div class="val neon" id="rev-weekly">₹0</div></div>
+            <div class="admin-stat-card"><div class="label">Monthly Revenue (30d)</div><div class="val neon" id="rev-monthly">₹0</div></div>
+            <div class="admin-stat-card"><div class="label">Yearly Revenue (YTD)</div><div class="val neon" id="rev-yearly">₹0</div></div>
+            <div class="admin-stat-card"><div class="label">Gross Revenue (Range)</div><div class="val" id="rev-gross">₹0</div></div>
+            <div class="admin-stat-card"><div class="label">Net After Refunds</div><div class="val neon" id="rev-net">₹0</div></div>
+            <div class="admin-stat-card"><div class="label">Average Order Value</div><div class="val accent" id="rev-aov">₹0</div></div>
+            <div class="admin-stat-card"><div class="label">Coupon Discounts</div><div class="val" style="color:#fbbf24;" id="rev-coupon-disc">₹0</div></div>
+          </div>
+
+          <!-- Coupon vs Non-Coupon Revenue Breakdown -->
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:16px; margin-bottom:20px;">
+            <div class="admin-card" style="background:var(--admin-card-bg); border:1px solid var(--admin-border); border-radius:8px; padding:16px;">
+              <div style="font-size:11.5px; color:var(--admin-text-muted); text-transform:uppercase; font-weight:700;">Revenue From Coupon Purchases</div>
+              <div id="rev-with-coupons" style="font-size:24px; font-weight:800; color:#38bdf8; margin-top:6px;">₹0</div>
+            </div>
+            <div class="admin-card" style="background:var(--admin-card-bg); border:1px solid var(--admin-border); border-radius:8px; padding:16px;">
+              <div style="font-size:11.5px; color:var(--admin-text-muted); text-transform:uppercase; font-weight:700;">Revenue Without Coupons</div>
+              <div id="rev-without-coupons" style="font-size:24px; font-weight:800; color:#35ea86; margin-top:6px;">₹0</div>
+            </div>
+          </div>
+
+          <!-- Interactive Revenue Chart -->
+          <div class="admin-card" style="background:var(--admin-card-bg); border:1px solid var(--admin-border); border-radius:8px; padding:20px; margin-bottom:24px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+              <strong style="font-size:14px;">Revenue Over Time</strong>
+              <span id="rev-chart-subtitle" style="font-size:12px; color:var(--admin-text-muted);">Net verified revenue per day</span>
+            </div>
+            <div id="sales-revenue-chart" class="sfx-rev-chart-wrap">
+              <div style="text-align:center; color:var(--admin-text-muted); padding:60px 0;">Loading revenue chart…</div>
+            </div>
+          </div>
+
+          <!-- Payment Conversion Funnel -->
+          <div class="admin-card" style="background:var(--admin-card-bg); border:1px solid var(--admin-border); border-radius:8px; padding:20px; margin-bottom:24px;">
+            <strong style="font-size:14px; display:block; margin-bottom:14px;">Checkout &amp; Payment Conversion Funnel</strong>
+            <div class="admin-stats-grid" style="margin-bottom:0;">
+              <div class="admin-stat-card"><div class="label">Checkout Initiated</div><div class="val" id="funnel-started">0</div></div>
+              <div class="admin-stat-card"><div class="label">Payment Attempts</div><div class="val accent" id="funnel-attempts">0</div></div>
+              <div class="admin-stat-card"><div class="label">Successful Payments</div><div class="val neon" id="funnel-success">0</div></div>
+              <div class="admin-stat-card"><div class="label">Failed Payments</div><div class="val" style="color:var(--admin-danger);" id="funnel-failed">0</div></div>
+              <div class="admin-stat-card"><div class="label">Abandoned Checkouts</div><div class="val" style="color:#fbbf24;" id="funnel-abandoned">0</div></div>
+              <div class="admin-stat-card"><div class="label">Conversion Rate</div><div class="val neon" id="funnel-conv-rate">0%</div></div>
+            </div>
+          </div>
+
+          <!-- Incomplete / Abandoned / Failed Attempts Table -->
+          <div class="admin-card" style="background:var(--admin-card-bg); border:1px solid var(--admin-border); border-radius:8px; padding:20px;">
+            <div style="margin-bottom:12px;">
+              <strong style="font-size:14px;">Incomplete, Abandoned &amp; Failed Checkout Attempts</strong>
+              <div style="font-size:12px; color:var(--admin-text-muted);">Customers who initiated checkout or encountered a payment failure</div>
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="sfx-data-table" style="font-size:12px;">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Event</th>
+                    <th>Order ID</th>
+                    <th>Amount</th>
+                    <th>Env</th>
+                    <th>Reason / Status</th>
+                    <th>Date / Time</th>
+                  </tr>
+                </thead>
+                <tbody id="incomplete-attempts-tbody">
+                  <tr><td colspan="7" style="text-align:center; color:var(--admin-text-muted); padding:18px;">Loading attempts…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── VIEW: COMPLETE PAYMENT TRANSACTIONS TABLE ── -->
+        <section id="view-payments" class="admin-view">
+          <div class="admin-card" style="background:var(--admin-card-bg); border:1px solid var(--admin-border); border-radius:8px; padding:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+              <div>
+                <strong style="font-size:15px;">All Payment Transactions</strong>
+                <div style="font-size:12px; color:var(--admin-text-muted);">Click any row to view full Razorpay transaction details, coupon breakdown, and license status.</div>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" id="btn-export-payments-csv" class="sfx-site-btn-secondary" style="height:34px; padding:0 14px; font-size:12px; font-weight:600;">⬇ Export CSV</button>
+                <button type="button" class="sfx-site-btn-primary btn-sync-razorpay" style="height:34px; padding:0 14px; font-size:12px; font-weight:700;">↻ Sync Razorpay</button>
+              </div>
+            </div>
+
+            <!-- Search & Filters -->
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; align-items:center;">
+              <input type="text" id="pay-search-input" class="form-control" placeholder="Search email, name, Payment ID, Order ID..." style="flex:2; min-width:220px; height:34px; font-size:12px;" />
+              <select id="pay-filter-env" class="form-control" style="width:130px; height:34px; font-size:12px;">
+                <option value="ALL">All Env</option>
+                <option value="LIVE">LIVE Only</option>
+                <option value="TEST">TEST Only</option>
+                <option value="UNKNOWN">UNKNOWN</option>
+              </select>
+              <select id="pay-filter-status" class="form-control" style="width:155px; height:34px; font-size:12px;">
+                <option value="ALL">All Statuses</option>
+                <option value="SUCCESSFUL">SUCCESSFUL</option>
+                <option value="FAILED">FAILED</option>
+                <option value="PENDING">PENDING</option>
+                <option value="CREATED">CREATED</option>
+                <option value="REFUNDED">REFUNDED</option>
+                <option value="PARTIALLY REFUNDED">PARTIALLY REFUNDED</option>
+                <option value="CANCELLED">CANCELLED</option>
+              </select>
+              <select id="pay-sort-order" class="form-control" style="width:135px; height:34px; font-size:12px;">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+              </select>
+              <input type="date" id="pay-date-from" class="form-control" title="From Date" style="width:130px; height:34px; font-size:12px;" />
+              <input type="date" id="pay-date-to" class="form-control" title="To Date" style="width:130px; height:34px; font-size:12px;" />
+            </div>
+
+            <div style="overflow-x:auto;">
+              <table class="sfx-data-table" style="font-size:12px;">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Product</th>
+                    <th>Orig / Disc / Paid</th>
+                    <th>Coupon</th>
+                    <th>Method</th>
+                    <th>Payment / Order ID</th>
+                    <th>Status</th>
+                    <th>Env</th>
+                    <th>License</th>
+                    <th>Date / Time</th>
+                  </tr>
+                </thead>
+                <tbody id="payments-table-tbody">
+                  <tr><td colspan="10" style="text-align:center; color:var(--admin-text-muted); padding:24px;">Loading transactions…</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination -->
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; font-size:12px; color:var(--admin-text-muted);">
+              <span id="payments-pagination-info">Showing 0 transactions</span>
+              <div style="display:flex; gap:8px;">
+                <button type="button" id="btn-pay-prev" class="sfx-button sfx-button--quiet" style="border:1px solid var(--admin-border); padding:4px 12px; font-size:12px;">← Prev</button>
+                <button type="button" id="btn-pay-next" class="sfx-button sfx-button--quiet" style="border:1px solid var(--admin-border); padding:4px 12px; font-size:12px;">Next →</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── VIEW: CUSTOMER SALES INSIGHTS ── -->
+        <section id="view-customers" class="admin-view">
+          <div class="admin-stats-grid" style="margin-bottom:20px;">
+            <div class="admin-stat-card"><div class="label">Total Paying Customers</div><div class="val neon" id="cust-stat-total">0</div></div>
+            <div class="admin-stat-card"><div class="label">First-Time Customers</div><div class="val accent" id="cust-stat-first">0</div></div>
+            <div class="admin-stat-card"><div class="label">Repeat Customers</div><div class="val" style="color:#c084fc;" id="cust-stat-repeat">0</div></div>
+          </div>
+
+          <div class="admin-card" style="background:var(--admin-card-bg); border:1px solid var(--admin-border); border-radius:8px; padding:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+              <div>
+                <strong style="font-size:15px;">Paying Customers Directory</strong>
+                <div style="font-size:12px; color:var(--admin-text-muted);">Click a customer to inspect their complete purchase &amp; license history.</div>
+              </div>
+              <input type="text" id="cust-search-input" class="form-control" placeholder="Search customer email or name..." style="width:240px; height:34px; font-size:12px;" />
+            </div>
+            <div style="overflow-x:auto;">
+              <table class="sfx-data-table" style="font-size:12px;">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Purchases</th>
+                    <th>Total Spent</th>
+                    <th>Net Spent</th>
+                    <th>Coupons Used</th>
+                    <th>Licenses</th>
+                    <th>Last Purchase</th>
+                  </tr>
+                </thead>
+                <tbody id="customers-table-tbody">
+                  <tr><td colspan="7" style="text-align:center; color:var(--admin-text-muted); padding:20px;">Loading customers…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── VIEW: REFUNDS MANAGEMENT ── -->
+        <section id="view-refunds" class="admin-view">
+          <div class="admin-stats-grid" style="margin-bottom:20px;">
+            <div class="admin-stat-card"><div class="label">Total Refunded (LIVE)</div><div class="val" style="color:#c084fc;" id="ref-stat-live">₹0</div></div>
+            <div class="admin-stat-card"><div class="label">Total Refunded (All Envs)</div><div class="val" id="ref-stat-all">₹0</div></div>
+            <div class="admin-stat-card"><div class="label">Refunded Transactions</div><div class="val" id="ref-stat-count">0</div></div>
+          </div>
+          <div class="admin-card" style="background:var(--admin-card-bg); border:1px solid var(--admin-border); border-radius:8px; padding:20px;">
+            <strong style="font-size:15px; display:block; margin-bottom:12px;">Refund History (Full &amp; Partial)</strong>
+            <div style="overflow-x:auto;">
+              <table class="sfx-data-table" style="font-size:12px;">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Payment ID</th>
+                    <th>Refund ID</th>
+                    <th>Original Paid</th>
+                    <th>Refunded Amount</th>
+                    <th>Status</th>
+                    <th>Env</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="refunds-table-tbody">
+                  <tr><td colspan="8" style="text-align:center; color:var(--admin-text-muted); padding:20px;">No refunds recorded.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ── VIEW: RAZORPAY RECONCILIATION LOGS ── -->
+        <section id="view-reconciliation" class="admin-view">
+          <div class="admin-card" style="background:var(--admin-card-bg); border:1px solid var(--admin-border); border-radius:8px; padding:20px; margin-bottom:20px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+              <div>
+                <h4 style="margin:0 0 6px 0; font-size:15px;">Historical Razorpay Payment Reconciliation</h4>
+                <p style="margin:0; font-size:12.5px; color:var(--admin-text-muted); max-width:640px;">
+                  Fetches historical payments and orders directly from the Razorpay API using your configured credentials, imports missing records with their original timestamps, updates statuses/methods/refunds, and prevents duplicates.
+                </p>
+              </div>
+              <button type="button" id="btn-sync-razorpay-main" class="sfx-site-btn-primary btn-sync-razorpay" style="padding:10px 20px; font-size:13px; font-weight:700;">
+                ↻ SYNC RAZORPAY PAYMENTS
+              </button>
+            </div>
+            <div id="reconciliation-status-banner" style="display:none; margin-top:14px; padding:10px 14px; border-radius:6px; font-size:12.5px; background:rgba(10,132,255,0.12); border:1px solid rgba(10,132,255,0.3); color:#93c5fd;"></div>
+          </div>
+
+          <div class="admin-card" style="background:var(--admin-card-bg); border:1px solid var(--admin-border); border-radius:8px; padding:20px;">
+            <strong style="font-size:14px; display:block; margin-bottom:12px;">Reconciliation Sync History</strong>
+            <div style="overflow-x:auto;">
+              <table class="sfx-data-table" style="font-size:12px;">
+                <thead>
+                  <tr>
+                    <th>Started At</th>
+                    <th>Triggered By</th>
+                    <th>Env</th>
+                    <th>Fetched</th>
+                    <th>Imported</th>
+                    <th>Updated</th>
+                    <th>Status</th>
+                    <th>Summary</th>
+                  </tr>
+                </thead>
+                <tbody id="reconciliation-logs-tbody">
+                  <tr><td colspan="8" style="text-align:center; color:var(--admin-text-muted); padding:20px;">No sync logs yet. Click SYNC RAZORPAY PAYMENTS to reconcile.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         <!-- ── VIEW 6: LAUNCH CAMPAIGN & ANALYTICS ── -->
         <section id="view-campaign" class="admin-view">
           <div class="admin-card" style="background: var(--admin-card-bg); border: 1px solid var(--admin-border); border-radius: 8px; padding: 24px; max-width: 780px; margin-bottom: 24px;">
@@ -1291,6 +1712,34 @@
 
       </div>
     </main>
+  </div>
+
+  <!-- ── TRANSACTION DETAIL MODAL ── -->
+  <div class="admin-modal" id="tx-detail-modal">
+    <div class="admin-modal-box" style="max-width: 680px; width: 95%;">
+      <div class="admin-modal-header">
+        <h3 style="margin:0; font-size:15px;">Transaction Details</h3>
+        <button class="sfx-modal-close" id="btn-close-tx-modal">&times;</button>
+      </div>
+      <div class="admin-modal-body" id="tx-detail-body" style="padding:18px; font-size:13px; line-height:1.6;"></div>
+      <div class="admin-modal-footer" style="display:flex; justify-content:flex-end;">
+        <button type="button" class="sfx-button sfx-button--quiet" id="btn-close-tx-modal-footer">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── CUSTOMER PURCHASE HISTORY MODAL ── -->
+  <div class="admin-modal" id="customer-history-modal">
+    <div class="admin-modal-box" style="max-width: 780px; width: 95%;">
+      <div class="admin-modal-header">
+        <h3 id="cust-modal-title" style="margin:0; font-size:15px;">Customer Purchase History</h3>
+        <button class="sfx-modal-close" id="btn-close-cust-modal">&times;</button>
+      </div>
+      <div class="admin-modal-body" id="cust-modal-body" style="padding:18px; max-height:460px; overflow-y:auto;"></div>
+      <div class="admin-modal-footer" style="display:flex; justify-content:flex-end;">
+        <button type="button" class="sfx-button sfx-button--quiet" id="btn-close-cust-modal-footer">Close</button>
+      </div>
+    </div>
   </div>
 
   <!-- ── LICENSE KEY AUDIT LOGS MODAL ── -->
@@ -1840,10 +2289,15 @@
         if (target) target.classList.add('active');
 
         var titles = {
-          'overview': 'Dashboard Overview',
+          'overview': 'Dashboard Overview — Live Sales & Content',
+          'sales-analytics': 'Sales & Revenue Analytics',
+          'payments': 'Payment Transactions Management',
+          'customers': 'Customer Sales Insights',
+          'refunds': 'Refunds & Adjustments',
+          'reconciliation': 'Razorpay Reconciliation Logs',
           'videos': 'YouTube Video Manager',
           'sections': 'Website Sections Content',
-          'licenses': 'Customer Licenses & Orders',
+          'licenses': 'Customer Licenses & Trials',
           'coupons': 'Coupon & Discount Management',
           'campaign': 'Global Launch Campaign & Analytics',
           'admins': 'Admin Security & Access'
@@ -1854,6 +2308,7 @@
       // ── 3. DATA LOADING ──
       async function loadAllData() {
         await Promise.all([
+          loadSalesAnalyticsDashboard(),
           loadVideosAndSections(),
           loadLicensesAndOrders(),
           loadTrialLicenses(),
@@ -3320,6 +3775,507 @@
         } catch (err) {
           alert('Failed to add admin: ' + err.message);
         }
+      });
+
+      // ── 10. REAL-TIME SALES, REVENUE & PAYMENT ANALYTICS CONTROLLER ──
+      var analyticsState = {
+        environment: 'ALL',
+        range: '30d',
+        from: '',
+        to: '',
+        data: null,
+        payPage: 1,
+        payPageSize: 25
+      };
+
+      function fmtMoney(val, currency) {
+        var num = Number(val || 0);
+        var cur = String(currency || 'INR').toUpperCase();
+        var sym = cur === 'USD' ? '$' : '₹';
+        return sym + num.toLocaleString(cur === 'USD' ? 'en-US' : 'en-IN', {
+          minimumFractionDigits: num % 1 === 0 ? 0 : 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function envPillHtml(env) {
+        var e = String(env || 'UNKNOWN').toUpperCase();
+        if (e === 'LIVE') return '<span class="sfx-pill sfx-pill--live">LIVE</span>';
+        if (e === 'TEST') return '<span class="sfx-pill sfx-pill--test">TEST</span>';
+        return '<span class="sfx-pill sfx-pill--unknown">UNKNOWN</span>';
+      }
+
+      function statusPillHtml(st) {
+        var s = String(st || 'UNKNOWN').toUpperCase();
+        var cls = 'sfx-pill--unknown';
+        if (s === 'SUCCESSFUL') cls = 'sfx-pill--success';
+        else if (s === 'FAILED' || s === 'CANCELLED') cls = 'sfx-pill--failed';
+        else if (s === 'PENDING' || s === 'CREATED') cls = 'sfx-pill--pending';
+        else if (s === 'REFUNDED' || s === 'PARTIALLY REFUNDED') cls = 'sfx-pill--refunded';
+        return '<span class="sfx-pill ' + cls + '">' + escapeHtml(s) + '</span>';
+      }
+
+      async function loadSalesAnalyticsDashboard() {
+        if (!activeAuthToken || !window.SFX_PAYMENT_SERVICE || !window.SFX_PAYMENT_SERVICE.adminAnalytics) return;
+        try {
+          var res = await window.SFX_PAYMENT_SERVICE.adminAnalytics(activeAuthToken, {
+            action: 'dashboard',
+            environment: analyticsState.environment,
+            range: analyticsState.range,
+            from: analyticsState.from || undefined,
+            to: analyticsState.to || undefined
+          });
+          analyticsState.data = res;
+          renderLiveOverviewKpis(res.live_overview || {});
+          renderSalesAnalyticsView(res.revenue_analytics || {}, res.funnel || {});
+          renderPaymentsTable();
+          renderCustomersTable();
+          renderRefundsTable(res.refunds || [], res.live_overview || {});
+          renderReconciliationLogs(res.reconciliation_logs || []);
+        } catch (err) {
+          console.warn('Analytics load note:', err.message);
+        }
+      }
+
+      function renderLiveOverviewKpis(ov) {
+        var setTxt = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+        setTxt('kpi-real-revenue', fmtMoney(ov.total_real_revenue || 0, 'INR'));
+        setTxt('kpi-live-success', String(ov.total_successful_live_payments || 0));
+        setTxt('kpi-failed-payments', String(ov.total_failed_payments || 0));
+        setTxt('kpi-pending-payments', String(ov.total_pending_payments || 0));
+        setTxt('kpi-refunded-amount', fmtMoney(ov.total_refunded_amount || 0, 'INR'));
+        setTxt('kpi-paying-customers', String(ov.total_active_paying_customers || 0));
+        setTxt('kpi-licenses-sold', String(ov.total_licenses_sold || 0));
+        setTxt('kpi-test-tx', String(ov.total_test_transactions || 0));
+        setTxt('sidebar-payments-count', String(ov.total_all_transactions || 0));
+
+        var modeBadge = document.getElementById('overview-rzp-mode-badge');
+        if (modeBadge) {
+          var mode = String(ov.razorpay_mode || 'UNKNOWN').toUpperCase();
+          modeBadge.className = 'sfx-pill ' + (mode === 'LIVE' ? 'sfx-pill--live' : (mode === 'TEST' ? 'sfx-pill--test' : 'sfx-pill--unknown'));
+          modeBadge.textContent = 'RAZORPAY: ' + mode;
+        }
+      }
+
+      function renderSalesAnalyticsView(rev, funnel) {
+        var setTxt = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+        setTxt('rev-daily', fmtMoney(rev.daily_revenue || 0, 'INR'));
+        setTxt('rev-weekly', fmtMoney(rev.weekly_revenue || 0, 'INR'));
+        setTxt('rev-monthly', fmtMoney(rev.monthly_revenue || 0, 'INR'));
+        setTxt('rev-yearly', fmtMoney(rev.yearly_revenue || 0, 'INR'));
+        setTxt('rev-gross', fmtMoney(rev.gross_revenue || 0, 'INR'));
+        setTxt('rev-net', fmtMoney(rev.net_revenue_after_refunds || 0, 'INR'));
+        setTxt('rev-aov', fmtMoney(rev.average_order_value || 0, 'INR'));
+        setTxt('rev-coupon-disc', fmtMoney(rev.total_coupon_discounts || 0, 'INR'));
+        setTxt('rev-with-coupons', fmtMoney(rev.revenue_from_coupon_purchases || 0, 'INR'));
+        setTxt('rev-without-coupons', fmtMoney(rev.revenue_without_coupons || 0, 'INR'));
+
+        setTxt('funnel-started', String(funnel.checkout_initiated || 0));
+        setTxt('funnel-attempts', String(funnel.payment_attempts || 0));
+        setTxt('funnel-success', String(funnel.successful_payments || 0));
+        setTxt('funnel-failed', String(funnel.failed_payments || 0));
+        setTxt('funnel-abandoned', String(funnel.abandoned_checkouts || 0));
+        setTxt('funnel-conv-rate', Number(funnel.conversion_rate || 0).toFixed(1) + '%');
+
+        // Render interactive SVG Revenue Chart
+        var chartBox = document.getElementById('sales-revenue-chart');
+        var pts = Array.isArray(rev.time_series) ? rev.time_series : [];
+        if (chartBox) {
+          if (!pts.length) {
+            chartBox.innerHTML = '<div style="text-align:center; color:var(--admin-text-muted); padding:64px 0; font-size:13px;">No verified revenue data in this date range / environment.</div>';
+          } else {
+            var maxVal = Math.max.apply(null, pts.map(function (p) { return Number(p.net || 0); }).concat([1]));
+            var w = 780, h = 190, padL = 56, padB = 28, padT = 14, padR = 16;
+            var plotW = w - padL - padR, plotH = h - padT - padB;
+            var barW = Math.max(8, Math.min(36, Math.floor(plotW / pts.length) - 6));
+            var bars = pts.map(function (p, i) {
+              var x = padL + (pts.length === 1 ? plotW / 2 - barW / 2 : (i * (plotW / pts.length)) + ((plotW / pts.length) - barW) / 2);
+              var bh = Math.max(3, Math.round((Number(p.net || 0) / maxVal) * plotH));
+              var y = padT + (plotH - bh);
+              var lbl = p.date.slice(5);
+              var showLbl = pts.length <= 14 || i % Math.ceil(pts.length / 10) === 0 || i === pts.length - 1;
+              return '<g>' +
+                '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW + '" height="' + bh + '" rx="3" fill="url(#sfxRevGrad)">' +
+                  '<title>' + escapeHtml(p.date) + ': ' + fmtMoney(p.net, 'INR') + ' (' + p.orders + ' orders)</title>' +
+                '</rect>' +
+                (showLbl ? '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (h - 8) + '" text-anchor="middle" fill="#8b949e" font-size="10">' + escapeHtml(lbl) + '</text>' : '') +
+              '</g>';
+            }).join('');
+            chartBox.innerHTML =
+              '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%; height:200px; display:block;">' +
+                '<defs><linearGradient id="sfxRevGrad" x1="0" y1="0" x2="0" y2="1">' +
+                  '<stop offset="0%" stop-color="#35ea86"/><stop offset="100%" stop-color="#0a84ff"/>' +
+                '</linearGradient></defs>' +
+                '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (w - padR) + '" y2="' + (padT + plotH) + '" stroke="#222834" stroke-width="1"/>' +
+                '<text x="' + (padL - 8) + '" y="' + (padT + 10) + '" text-anchor="end" fill="#8b949e" font-size="10">' + fmtMoney(maxVal, 'INR') + '</text>' +
+                '<text x="' + (padL - 8) + '" y="' + (padT + plotH) + '" text-anchor="end" fill="#8b949e" font-size="10">₹0</text>' +
+                bars +
+              '</svg>';
+          }
+        }
+
+        // Render Incomplete / Abandoned / Failed Attempts table
+        var attTbody = document.getElementById('incomplete-attempts-tbody');
+        var list = Array.isArray(funnel.incomplete_attempts) ? funnel.incomplete_attempts : [];
+        if (attTbody) {
+          if (!list.length) {
+            attTbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--admin-text-muted); padding:18px;">No incomplete or failed attempts recorded in this range.</td></tr>';
+          } else {
+            attTbody.innerHTML = list.slice(0, 50).map(function (a) {
+              return '<tr>' +
+                '<td><strong>' + escapeHtml(a.customer_email || 'Anonymous') + '</strong>' + (a.later_converted ? ' <span class="sfx-pill sfx-pill--success" style="margin-left:4px;">CONVERTED</span>' : '') + '</td>' +
+                '<td><code>' + escapeHtml(a.event_type) + '</code></td>' +
+                '<td style="font-family:monospace; font-size:11px;">' + escapeHtml(a.provider_order_id || '—') + '</td>' +
+                '<td>' + (a.amount != null ? fmtMoney(a.amount, a.currency) : '—') + '</td>' +
+                '<td>' + envPillHtml(a.environment) + '</td>' +
+                '<td style="max-width:220px; color:var(--admin-text-muted);">' + escapeHtml(a.failure_reason || (a.event_type === 'checkout_abandoned' ? 'Closed checkout modal' : 'Incomplete')) + '</td>' +
+                '<td style="white-space:nowrap;">' + (a.created_at ? new Date(a.created_at).toLocaleString() : '—') + '</td>' +
+              '</tr>';
+            }).join('');
+          }
+        }
+      }
+
+      function getFilteredTransactions() {
+        var all = (analyticsState.data && Array.isArray(analyticsState.data.transactions)) ? analyticsState.data.transactions : [];
+        var q = (document.getElementById('pay-search-input')?.value || '').trim().toLowerCase();
+        var env = (document.getElementById('pay-filter-env')?.value || 'ALL').toUpperCase();
+        var st = (document.getElementById('pay-filter-status')?.value || 'ALL').toUpperCase();
+        var sort = document.getElementById('pay-sort-order')?.value || 'newest';
+        var dFrom = document.getElementById('pay-date-from')?.value || '';
+        var dTo = document.getElementById('pay-date-to')?.value || '';
+        var fromMs = dFrom ? Date.parse(dFrom) : null;
+        var toMs = dTo ? Date.parse(dTo) + 86399999 : null;
+
+        var filtered = all.filter(function (t) {
+          if (env !== 'ALL' && t.environment !== env) return false;
+          if (st !== 'ALL' && t.status !== st) return false;
+          if (fromMs !== null || toMs !== null) {
+            var ts = Date.parse(t.created_at || '');
+            if (Number.isFinite(ts)) {
+              if (fromMs !== null && ts < fromMs) return false;
+              if (toMs !== null && ts > toMs) return false;
+            }
+          }
+          if (q) {
+            var hay = [t.customer_email, t.customer_name, t.customer_id, t.provider_payment_id, t.provider_order_id, t.coupon_code, t.product_name].join(' ').toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+          return true;
+        });
+
+        filtered.sort(function (a, b) {
+          var da = Date.parse(a.created_at || '') || 0;
+          var db = Date.parse(b.created_at || '') || 0;
+          return sort === 'oldest' ? (da - db) : (db - da);
+        });
+        return filtered;
+      }
+
+      function renderPaymentsTable() {
+        var tbody = document.getElementById('payments-table-tbody');
+        var info = document.getElementById('payments-pagination-info');
+        if (!tbody) return;
+        var list = getFilteredTransactions();
+        var totalPages = Math.max(1, Math.ceil(list.length / analyticsState.payPageSize));
+        if (analyticsState.payPage > totalPages) analyticsState.payPage = totalPages;
+        var startIdx = (analyticsState.payPage - 1) * analyticsState.payPageSize;
+        var slice = list.slice(startIdx, startIdx + analyticsState.payPageSize);
+
+        if (info) {
+          info.textContent = 'Showing ' + (list.length ? (startIdx + 1) : 0) + '–' + (startIdx + slice.length) + ' of ' + list.length + ' transactions (Page ' + analyticsState.payPage + '/' + totalPages + ')';
+        }
+        var prevBtn = document.getElementById('btn-pay-prev');
+        var nextBtn = document.getElementById('btn-pay-next');
+        if (prevBtn) prevBtn.disabled = analyticsState.payPage <= 1;
+        if (nextBtn) nextBtn.disabled = analyticsState.payPage >= totalPages;
+
+        if (!slice.length) {
+          tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; color:var(--admin-text-muted); padding:24px;">No matching transactions found.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = slice.map(function (t) {
+          return '<tr class="sfx-tx-row" data-tx-id="' + escapeHtml(t.id) + '">' +
+            '<td><strong>' + escapeHtml(t.customer_email) + '</strong><div style="font-size:11px; color:var(--admin-text-muted);">' + escapeHtml(t.customer_name) + ' · ' + escapeHtml(t.customer_id) + '</div></td>' +
+            '<td style="max-width:150px;">' + escapeHtml(t.product_name) + '</td>' +
+            '<td style="white-space:nowrap;">' +
+              '<span style="color:var(--admin-text-muted); font-size:11px;">' + fmtMoney(t.original_price, t.currency) + '</span>' +
+              (t.discount_amount > 0 ? ' <span style="color:#fbbf24; font-size:11px;">-' + fmtMoney(t.discount_amount, t.currency) + '</span>' : '') +
+              ' → <strong style="color:#35ea86;">' + fmtMoney(t.actual_amount_paid, t.currency) + '</strong>' +
+            '</td>' +
+            '<td>' + (t.coupon_code ? '<code style="color:#38bdf8;">' + escapeHtml(t.coupon_code) + '</code>' : '—') + '</td>' +
+            '<td style="text-transform:uppercase; font-size:11px;">' + escapeHtml(t.payment_method || 'razorpay') + '</td>' +
+            '<td style="font-family:monospace; font-size:10.5px;">' +
+              '<div>' + escapeHtml(t.provider_payment_id || '—') + '</div>' +
+              '<div style="color:var(--admin-text-muted);">' + escapeHtml(t.provider_order_id || '—') + '</div>' +
+            '</td>' +
+            '<td>' + statusPillHtml(t.status) + '</td>' +
+            '<td>' + envPillHtml(t.environment) + '</td>' +
+            '<td style="font-size:11px;">' + escapeHtml(t.license_status || 'NONE') + '</td>' +
+            '<td style="white-space:nowrap; font-size:11px;">' + (t.created_at ? new Date(t.created_at).toLocaleString() : '—') + '</td>' +
+          '</tr>';
+        }).join('');
+
+        tbody.querySelectorAll('.sfx-tx-row').forEach(function (tr) {
+          tr.addEventListener('click', function () {
+            var id = this.getAttribute('data-tx-id');
+            var tx = (analyticsState.data.transactions || []).find(function (x) { return String(x.id) === String(id); });
+            if (tx) openTxDetailModal(tx);
+          });
+        });
+      }
+
+      function openTxDetailModal(tx) {
+        var modal = document.getElementById('tx-detail-modal');
+        var body = document.getElementById('tx-detail-body');
+        if (!modal || !body) return;
+        body.innerHTML =
+          '<div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">' +
+            '<div><span style="color:var(--admin-text-muted);">Customer Email:</span><br/><strong>' + escapeHtml(tx.customer_email) + '</strong></div>' +
+            '<div><span style="color:var(--admin-text-muted);">Customer Name / ID:</span><br/><strong>' + escapeHtml(tx.customer_name) + '</strong> (' + escapeHtml(tx.customer_id) + ')</div>' +
+            '<div><span style="color:var(--admin-text-muted);">Status:</span><br/>' + statusPillHtml(tx.status) + '</div>' +
+            '<div><span style="color:var(--admin-text-muted);">Environment:</span><br/>' + envPillHtml(tx.environment) + '</div>' +
+            '<div><span style="color:var(--admin-text-muted);">Product:</span><br/>' + escapeHtml(tx.product_name) + '</div>' +
+            '<div><span style="color:var(--admin-text-muted);">Payment Method:</span><br/>' + escapeHtml(tx.payment_method || 'razorpay').toUpperCase() + '</div>' +
+            '<div><span style="color:var(--admin-text-muted);">Original Price:</span><br/>' + fmtMoney(tx.original_price, tx.currency) + '</div>' +
+            '<div><span style="color:var(--admin-text-muted);">Coupon / Discount:</span><br/>' + (tx.coupon_code ? escapeHtml(tx.coupon_code) + ' (-' + fmtMoney(tx.discount_amount, tx.currency) + ')' : 'None') + '</div>' +
+            '<div><span style="color:var(--admin-text-muted);">Actual Paid:</span><br/><strong style="color:#35ea86; font-size:15px;">' + fmtMoney(tx.actual_amount_paid, tx.currency) + '</strong></div>' +
+            '<div><span style="color:var(--admin-text-muted);">Refunded / Net:</span><br/>' + fmtMoney(tx.refunded_amount, tx.currency) + ' / <strong>' + fmtMoney(tx.net_amount, tx.currency) + '</strong></div>' +
+            '<div><span style="color:var(--admin-text-muted);">Razorpay Order ID:</span><br/><code>' + escapeHtml(tx.provider_order_id || '—') + '</code></div>' +
+            '<div><span style="color:var(--admin-text-muted);">Razorpay Payment ID:</span><br/><code>' + escapeHtml(tx.provider_payment_id || '—') + '</code></div>' +
+            '<div><span style="color:var(--admin-text-muted);">License Status / ID:</span><br/>' + escapeHtml(tx.license_status) + (tx.license_id ? ' (<code>' + escapeHtml(String(tx.license_id).slice(0, 12)) + '…</code>)' : '') + '</div>' +
+            '<div><span style="color:var(--admin-text-muted);">Created / Completed:</span><br/>' + (tx.created_at ? new Date(tx.created_at).toLocaleString() : '—') + '</div>' +
+          '</div>' +
+          (tx.failure_reason ? '<div style="margin-top:14px; padding:10px; border-radius:6px; background:rgba(255,92,92,0.12); color:#ff8580;"><strong>Failure Reason:</strong> ' + escapeHtml(tx.failure_reason) + '</div>' : '');
+        modal.classList.add('is-open');
+      }
+
+      function renderCustomersTable() {
+        var ci = (analyticsState.data && analyticsState.data.customer_insights) || {};
+        var setTxt = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+        setTxt('cust-stat-total', String(ci.total_paying_customers || 0));
+        setTxt('cust-stat-first', String(ci.first_time_customers || 0));
+        setTxt('cust-stat-repeat', String(ci.repeat_customers || 0));
+
+        var tbody = document.getElementById('customers-table-tbody');
+        if (!tbody) return;
+        var q = (document.getElementById('cust-search-input')?.value || '').trim().toLowerCase();
+        var list = (ci.customers || []).filter(function (c) {
+          if (!q) return true;
+          return (c.email + ' ' + (c.name || '')).toLowerCase().indexOf(q) !== -1;
+        });
+
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="7" style="text-align:center; color:var(--admin-text-muted); padding:20px;">No paying customers found in this view.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = list.map(function (c) {
+          return '<tr class="sfx-tx-row" data-cust-email="' + escapeHtml(c.email) + '">' +
+            '<td><strong>' + escapeHtml(c.email) + '</strong><div style="font-size:11px; color:var(--admin-text-muted);">' + escapeHtml(c.name || '—') + '</div></td>' +
+            '<td><strong>' + c.total_purchases + '</strong>' + (c.total_purchases > 1 ? ' <span class="sfx-pill sfx-pill--refunded">REPEAT</span>' : '') + '</td>' +
+            '<td>' + fmtMoney(c.total_spent, 'INR') + '</td>' +
+            '<td style="color:#35ea86; font-weight:700;">' + fmtMoney(c.net_spent, 'INR') + '</td>' +
+            '<td>' + (c.coupons_used && c.coupons_used.length ? '<code>' + escapeHtml(c.coupons_used.join(', ')) + '</code>' : '—') + '</td>' +
+            '<td>' + c.licenses_count + '</td>' +
+            '<td style="white-space:nowrap;">' + (c.last_purchase_date ? new Date(c.last_purchase_date).toLocaleDateString() : '—') + '</td>' +
+          '</tr>';
+        }).join('');
+
+        tbody.querySelectorAll('.sfx-tx-row').forEach(function (tr) {
+          tr.addEventListener('click', function () {
+            var em = this.getAttribute('data-cust-email');
+            var cust = (ci.customers || []).find(function (x) { return x.email === em; });
+            if (cust) openCustomerHistoryModal(cust);
+          });
+        });
+      }
+
+      function openCustomerHistoryModal(cust) {
+        var modal = document.getElementById('customer-history-modal');
+        var title = document.getElementById('cust-modal-title');
+        var body = document.getElementById('cust-modal-body');
+        if (!modal || !body) return;
+        if (title) title.textContent = 'Purchase History — ' + cust.email;
+        body.innerHTML =
+          '<div style="display:flex; gap:18px; flex-wrap:wrap; margin-bottom:14px; font-size:12.5px;">' +
+            '<span>Purchases: <strong>' + cust.total_purchases + '</strong></span>' +
+            '<span>Net Spent: <strong style="color:#35ea86;">' + fmtMoney(cust.net_spent, 'INR') + '</strong></span>' +
+            '<span>Licenses: <strong>' + cust.licenses_count + '</strong></span>' +
+          '</div>' +
+          '<table class="sfx-data-table" style="font-size:11.5px;"><thead><tr><th>Date</th><th>Order / Payment</th><th>Paid</th><th>Coupon</th><th>Status</th><th>Env</th></tr></thead><tbody>' +
+          (cust.orders || []).map(function (o) {
+            return '<tr>' +
+              '<td>' + (o.created_at ? new Date(o.created_at).toLocaleString() : '—') + '</td>' +
+              '<td style="font-family:monospace;">' + escapeHtml(o.provider_payment_id || o.provider_order_id || '—') + '</td>' +
+              '<td>' + fmtMoney(o.actual_amount_paid, o.currency) + '</td>' +
+              '<td>' + escapeHtml(o.coupon_code || '—') + '</td>' +
+              '<td>' + statusPillHtml(o.status) + '</td>' +
+              '<td>' + envPillHtml(o.environment) + '</td>' +
+            '</tr>';
+          }).join('') +
+          '</tbody></table>';
+        modal.classList.add('is-open');
+      }
+
+      function renderRefundsTable(refunds, ov) {
+        var setTxt = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+        setTxt('ref-stat-live', fmtMoney(ov.total_refunded_amount || 0, 'INR'));
+        setTxt('ref-stat-all', fmtMoney(ov.total_refunded_all_envs || 0, 'INR'));
+        setTxt('ref-stat-count', String(refunds.length));
+
+        var tbody = document.getElementById('refunds-table-tbody');
+        if (!tbody) return;
+        if (!refunds.length) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--admin-text-muted); padding:20px;">No refunds recorded.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = refunds.map(function (r) {
+          return '<tr>' +
+            '<td><strong>' + escapeHtml(r.customer_email) + '</strong></td>' +
+            '<td style="font-family:monospace; font-size:11px;">' + escapeHtml(r.provider_payment_id || '—') + '</td>' +
+            '<td style="font-family:monospace; font-size:11px;">' + escapeHtml(r.razorpay_refund_id || '—') + '</td>' +
+            '<td>' + fmtMoney(r.actual_amount_paid, r.currency) + '</td>' +
+            '<td style="color:#c084fc; font-weight:700;">' + fmtMoney(r.refunded_amount, r.currency) + '</td>' +
+            '<td>' + statusPillHtml(r.status) + '</td>' +
+            '<td>' + envPillHtml(r.environment) + '</td>' +
+            '<td style="white-space:nowrap;">' + (r.updated_at ? new Date(r.updated_at).toLocaleString() : '—') + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderReconciliationLogs(logs) {
+        var tbody = document.getElementById('reconciliation-logs-tbody');
+        if (!tbody) return;
+        if (!logs.length) {
+          tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color:var(--admin-text-muted); padding:20px;">No sync logs yet. Click SYNC RAZORPAY PAYMENTS to reconcile.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = logs.map(function (l) {
+          var fetched = (l.payments_fetched || 0) + (l.orders_fetched || 0);
+          var summary = l.error_message || ((l.payments_fetched || 0) + ' payments, ' + (l.orders_fetched || 0) + ' orders (' + (l.skipped_duplicates || 0) + ' unchanged)');
+          return '<tr>' +
+            '<td style="white-space:nowrap;">' + (l.started_at ? new Date(l.started_at).toLocaleString() : '—') + '</td>' +
+            '<td>' + escapeHtml(l.admin_email || l.triggered_by || 'admin') + '</td>' +
+            '<td>' + envPillHtml(l.environment) + '</td>' +
+            '<td>' + fetched + '</td>' +
+            '<td style="color:#35ea86; font-weight:700;">' + (l.records_imported || 0) + '</td>' +
+            '<td style="color:#38bdf8;">' + (l.records_updated || 0) + '</td>' +
+            '<td>' + statusPillHtml(l.status === 'completed' ? 'SUCCESSFUL' : (l.status === 'failed' ? 'FAILED' : 'PENDING')) + '</td>' +
+            '<td style="max-width:260px; color:var(--admin-text-muted);">' + escapeHtml(summary) + '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      // Environment Selector Toggle (Overview)
+      document.querySelectorAll('#global-env-selector .sfx-env-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var env = this.getAttribute('data-env') || 'ALL';
+          analyticsState.environment = env;
+          document.querySelectorAll('#global-env-selector .sfx-env-btn').forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-env') === env);
+          });
+          var sel = document.getElementById('analytics-env-select');
+          if (sel) sel.value = env;
+          var payEnv = document.getElementById('pay-filter-env');
+          if (payEnv) payEnv.value = env;
+          loadSalesAnalyticsDashboard();
+        });
+      });
+
+      // Sales Analytics Range & Env Controls
+      var rangeSel = document.getElementById('analytics-range-select');
+      if (rangeSel) {
+        rangeSel.addEventListener('change', function () {
+          var isCustom = this.value === 'custom';
+          document.getElementById('analytics-from-date').style.display = isCustom ? 'inline-block' : 'none';
+          document.getElementById('analytics-to-date').style.display = isCustom ? 'inline-block' : 'none';
+        });
+      }
+      var btnApplyRange = document.getElementById('btn-apply-analytics-range');
+      if (btnApplyRange) {
+        btnApplyRange.addEventListener('click', function () {
+          analyticsState.environment = document.getElementById('analytics-env-select')?.value || 'ALL';
+          analyticsState.range = document.getElementById('analytics-range-select')?.value || '30d';
+          analyticsState.from = document.getElementById('analytics-from-date')?.value || '';
+          analyticsState.to = document.getElementById('analytics-to-date')?.value || '';
+          loadSalesAnalyticsDashboard();
+        });
+      }
+
+      // Payments Search / Filter / Pagination / CSV Export
+      ['pay-search-input', 'pay-filter-env', 'pay-filter-status', 'pay-sort-order', 'pay-date-from', 'pay-date-to'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) {
+          el.addEventListener(el.tagName === 'INPUT' && el.type === 'text' ? 'input' : 'change', function () {
+            analyticsState.payPage = 1;
+            renderPaymentsTable();
+          });
+        }
+      });
+      var btnPayPrev = document.getElementById('btn-pay-prev');
+      if (btnPayPrev) btnPayPrev.addEventListener('click', function () { if (analyticsState.payPage > 1) { analyticsState.payPage--; renderPaymentsTable(); } });
+      var btnPayNext = document.getElementById('btn-pay-next');
+      if (btnPayNext) btnPayNext.addEventListener('click', function () { analyticsState.payPage++; renderPaymentsTable(); });
+
+      var custSearch = document.getElementById('cust-search-input');
+      if (custSearch) custSearch.addEventListener('input', renderCustomersTable);
+
+      var btnExportCsv = document.getElementById('btn-export-payments-csv');
+      if (btnExportCsv) {
+        btnExportCsv.addEventListener('click', function () {
+          var rows = getFilteredTransactions();
+          var headers = ['Date', 'Customer Email', 'Customer Name', 'Product', 'Original Price', 'Coupon', 'Discount', 'Amount Paid', 'Refunded', 'Net', 'Currency', 'Method', 'Payment ID', 'Order ID', 'Status', 'Environment', 'License Status'];
+          var csv = [headers.join(',')].concat(rows.map(function (t) {
+            return [
+              t.created_at || '', t.customer_email, t.customer_name, t.product_name,
+              t.original_price, t.coupon_code || '', t.discount_amount, t.actual_amount_paid,
+              t.refunded_amount, t.net_amount, t.currency, t.payment_method,
+              t.provider_payment_id || '', t.provider_order_id || '', t.status, t.environment, t.license_status
+            ].map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(',');
+          })).join('\n');
+          var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'sfx-composer-payments-' + new Date().toISOString().slice(0, 10) + '.csv';
+          a.click();
+          showToast('Exported ' + rows.length + ' payment records to CSV');
+        });
+      }
+
+      // Sync Razorpay Payments (Historical Reconciliation)
+      document.querySelectorAll('.btn-sync-razorpay').forEach(function (btn) {
+        btn.addEventListener('click', async function () {
+          if (!activeAuthToken) return;
+          var origTxt = btn.textContent;
+          btn.disabled = true;
+          btn.textContent = 'Syncing Razorpay…';
+          var banner = document.getElementById('reconciliation-status-banner');
+          if (banner) { banner.style.display = 'block'; banner.textContent = 'Contacting Razorpay API and reconciling historical payments…'; }
+          try {
+            var res = await window.SFX_PAYMENT_SERVICE.adminAnalytics(activeAuthToken, { action: 'sync_razorpay' });
+            showToast(res.summary || 'Razorpay reconciliation completed');
+            if (banner) banner.textContent = '✓ ' + (res.summary || 'Reconciliation completed.');
+            await loadSalesAnalyticsDashboard();
+          } catch (err) {
+            showToast('Sync failed: ' + err.message);
+            if (banner) banner.textContent = '✗ Sync failed: ' + err.message;
+          } finally {
+            btn.disabled = false;
+            btn.textContent = origTxt;
+          }
+        });
+      });
+
+      // Modal Close Handlers
+      ['btn-close-tx-modal', 'btn-close-tx-modal-footer'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('click', function () { document.getElementById('tx-detail-modal').classList.remove('is-open'); });
+      });
+      ['btn-close-cust-modal', 'btn-close-cust-modal-footer'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) el.addEventListener('click', function () { document.getElementById('customer-history-modal').classList.remove('is-open'); });
       });
 
       // Helpers

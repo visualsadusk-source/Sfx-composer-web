@@ -68,20 +68,24 @@ module.exports = async function handler(req, res) {
     }));
   }
 
-  // 2. Query Razorpay API for live capture & amount check
+  // 2. Query Razorpay API for live capture & authoritative discounted amount check
+  const cachedOrderCheck = memoryStore.orders.get(razorpay_order_id);
+  const expectedAmountMinor = (cachedOrderCheck && cachedOrderCheck.amount) ? Number(cachedOrderCheck.amount) : 19900;
+  const expectedCurrency = (cachedOrderCheck && cachedOrderCheck.currency) ? String(cachedOrderCheck.currency).toUpperCase() : 'INR';
+
   if (rzpKeyId && rzpKeySecret) {
     try {
       const rzpPayRes = await makeRazorpayRequest(`/v1/payments/${razorpay_payment_id}`, 'GET', null, rzpKeyId, rzpKeySecret);
       if (rzpPayRes.ok && rzpPayRes.data) {
         const payData = rzpPayRes.data;
-        if (payData.amount !== 19900 || payData.currency !== 'INR') {
-          console.error(`Amount mismatch: expected 19900 INR, got ${payData.amount} ${payData.currency}`);
+        if (Number(payData.amount) !== expectedAmountMinor || String(payData.currency || '').toUpperCase() !== expectedCurrency) {
+          console.error(`Amount mismatch: expected ${expectedAmountMinor} ${expectedCurrency}, got ${payData.amount} ${payData.currency}`);
           res.statusCode = 400;
           res.setHeader('Content-Type', 'application/json');
           return res.end(JSON.stringify({
             ok: false,
             code: 'AMOUNT_MISMATCH',
-            message: `Payment amount mismatch: expected ₹199 INR, got ${payData.currency} ${payData.amount / 100}`
+            message: `Payment amount mismatch: expected ${expectedCurrency} ${(expectedAmountMinor / 100).toFixed(2)}, got ${payData.currency} ${(payData.amount / 100).toFixed(2)}`
           }));
         }
 
@@ -199,12 +203,31 @@ module.exports = async function handler(req, res) {
         provider_payment_id: razorpay_payment_id,
         payment_status: 'completed',
         license_id: dbLicenseId || null,
-        amount: (body.amount ? body.amount / 100 : 199),
-        currency: 'INR',
+        amount: verifiedAmountMajor,
+        currency: verifiedCurrency,
         signature: razorpay_signature || null,
         customer_name: name || null
       })
     });
+
+    // 4. Record coupon redemption atomically & idempotently ONLY after verified payment
+    if (cachedOrder && cachedOrder.coupon_id) {
+      await fetch(`${SUPABASE_URL}/rest/v1/rpc/sfx_record_coupon_redemption_v1`, {
+        method: 'POST',
+        headers: getSupabaseRestHeaders({ 'Content-Type': 'application/json' }),
+        body: JSON.stringify({
+          p_coupon_id: cachedOrder.coupon_id,
+          p_coupon_code: cachedOrder.coupon_code || '',
+          p_customer_email: cleanEmail,
+          p_razorpay_order_id: razorpay_order_id,
+          p_razorpay_payment_id: razorpay_payment_id,
+          p_currency: verifiedCurrency,
+          p_original_amount: Number(cachedOrder.original_amount || verifiedAmountMajor),
+          p_discount_amount: Number(cachedOrder.discount_amount || 0),
+          p_final_amount: verifiedAmountMajor
+        })
+      });
+    }
   } catch (syncErr) {
     console.warn('Database synchronization note:', syncErr.message);
   }

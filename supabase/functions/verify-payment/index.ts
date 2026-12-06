@@ -122,6 +122,9 @@ Deno.serve(async (req: Request) => {
 
     // 3. Optional Razorpay API payment capture check if credentials present
     const rzpKeyId = (Deno.env.get('RAZORPAY_KEY_ID') || '').trim();
+    const detectedEnv = rzpKeyId.startsWith('rzp_live_') ? 'LIVE' : (rzpKeyId.startsWith('rzp_test_') ? 'TEST' : 'UNKNOWN');
+    let detectedMethod: string | null = null;
+
     if (rzpKeyId && rzpSecret) {
       try {
         const basicAuth = btoa(`${rzpKeyId}:${rzpSecret}`);
@@ -130,6 +133,7 @@ Deno.serve(async (req: Request) => {
         });
         if (rzpPayRes.ok) {
           const rzpPayData = await rzpPayRes.json();
+          if (rzpPayData.method) detectedMethod = String(rzpPayData.method).toLowerCase();
           if (rzpPayData.order_id && rzpPayData.order_id !== razorpay_order_id) {
             return new Response(JSON.stringify({
               ok: false,
@@ -190,12 +194,41 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // If customer name provided, store on payment_orders
-    if (name) {
-      await supabase
-        .from('payment_orders')
-        .update({ customer_name: name.trim() })
-        .eq('provider_order_id', razorpay_order_id);
+    // Store customer name, authoritative environment, and payment method on payment_orders
+    const postVerifyUpdate: Record<string, unknown> = {
+      environment: detectedEnv,
+      updated_at: new Date().toISOString()
+    };
+    if (name) postVerifyUpdate.customer_name = name.trim();
+    if (detectedMethod) postVerifyUpdate.payment_method = detectedMethod;
+    await supabase
+      .from('payment_orders')
+      .update(postVerifyUpdate)
+      .eq('provider_order_id', razorpay_order_id);
+
+    // Log verified payment & license generation funnel events
+    try {
+      const attemptBase = {
+        environment: detectedEnv,
+        customer_email: cleanEmail,
+        razorpay_order_id: razorpay_order_id,
+        razorpay_payment_id: razorpay_payment_id,
+        product_id: 'sfx_composer_bundle',
+        coupon_code: existingOrder?.coupon_code || null,
+        amount: Number(existingOrder?.amount || (expectedAmountMinor / 100)),
+        currency: expectedCurrency,
+        metadata: {
+          customer_name: name ? name.trim() : null,
+          payment_method: detectedMethod || 'razorpay'
+        }
+      };
+      await supabase.from('payment_attempts').insert([
+        { ...attemptBase, event_type: 'payment_verified' },
+        { ...attemptBase, event_type: 'payment_succeeded' },
+        { ...attemptBase, event_type: 'license_generated', metadata: { ...attemptBase.metadata, license_id: orderData?.license_id || null } }
+      ]);
+    } catch (_logErr) {
+      // Non-blocking telemetry
     }
 
     // 6. Record coupon redemption atomically & idempotently ONLY after verified payment

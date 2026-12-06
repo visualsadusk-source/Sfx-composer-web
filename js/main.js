@@ -426,6 +426,9 @@
           submitBtn.disabled = false;
           submitBtn.innerHTML = getCheckoutPayBtnHtml();
         }
+        if (typeof resetCheckoutCoupon === 'function') {
+          resetCheckoutCoupon(false);
+        }
       }
     }
 
@@ -632,6 +635,16 @@
           if (window.SFX_LAUNCH_OFFER && typeof window.SFX_LAUNCH_OFFER.trackEvent === 'function') {
             window.SFX_LAUNCH_OFFER.trackEvent('checkout_initiated');
           }
+          var checkoutSessionId = 'chk_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+          if (window.SFX_PAYMENT_SERVICE && typeof window.SFX_PAYMENT_SERVICE.trackPaymentAttempt === 'function') {
+            window.SFX_PAYMENT_SERVICE.trackPaymentAttempt({
+              session_id: checkoutSessionId,
+              event_type: 'checkout_started',
+              customer_email: email,
+              currency: isInternational ? 'USD' : 'INR',
+              coupon_code: appliedCheckoutCoupon ? appliedCheckoutCoupon.code : null
+            });
+          }
           var orderData = isInternational
             ? await window.SFX_PAYMENT_SERVICE.createInternationalOrder(email, {
                 expected_offer_active: offerState.offer_active,
@@ -696,6 +709,17 @@
             },
             modal: {
               ondismiss: function () {
+                if (window.SFX_PAYMENT_SERVICE && typeof window.SFX_PAYMENT_SERVICE.trackPaymentAttempt === 'function') {
+                  window.SFX_PAYMENT_SERVICE.trackPaymentAttempt({
+                    session_id: checkoutSessionId,
+                    event_type: 'checkout_abandoned',
+                    customer_email: email,
+                    provider_order_id: orderData.order_id,
+                    amount: Number(orderData.final_amount || orderData.active_price_major || (orderData.amount / 100)),
+                    currency: orderData.currency || 'INR',
+                    coupon_code: orderData.coupon_code || null
+                  });
+                }
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = getCheckoutPayBtnHtml();
                 if (errorMsg) {
@@ -711,6 +735,19 @@
             if (window.SFX_LAUNCH_OFFER && typeof window.SFX_LAUNCH_OFFER.trackEvent === 'function') {
               window.SFX_LAUNCH_OFFER.trackEvent('payment_failed');
             }
+            if (window.SFX_PAYMENT_SERVICE && typeof window.SFX_PAYMENT_SERVICE.trackPaymentAttempt === 'function') {
+              window.SFX_PAYMENT_SERVICE.trackPaymentAttempt({
+                session_id: checkoutSessionId,
+                event_type: 'payment_failed',
+                customer_email: email,
+                provider_order_id: orderData.order_id,
+                provider_payment_id: resp && resp.error && resp.error.metadata ? resp.error.metadata.payment_id : null,
+                amount: Number(orderData.final_amount || orderData.active_price_major || (orderData.amount / 100)),
+                currency: orderData.currency || 'INR',
+                coupon_code: orderData.coupon_code || null,
+                failure_reason: (resp && resp.error && (resp.error.description || resp.error.reason)) || 'Payment failed in checkout'
+              });
+            }
             submitBtn.disabled = false;
             submitBtn.innerHTML = getCheckoutPayBtnHtml();
             if (errorMsg) {
@@ -718,6 +755,17 @@
               errorMsg.style.display = 'block';
             }
           });
+          if (window.SFX_PAYMENT_SERVICE && typeof window.SFX_PAYMENT_SERVICE.trackPaymentAttempt === 'function') {
+            window.SFX_PAYMENT_SERVICE.trackPaymentAttempt({
+              session_id: checkoutSessionId,
+              event_type: 'payment_attempted',
+              customer_email: email,
+              provider_order_id: orderData.order_id,
+              amount: Number(orderData.final_amount || orderData.active_price_major || (orderData.amount / 100)),
+              currency: orderData.currency || 'INR',
+              coupon_code: orderData.coupon_code || null
+            });
+          }
           rzp.open();
         } catch (err) {
           if (errorMsg) {
