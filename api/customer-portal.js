@@ -29,18 +29,10 @@ const SUPABASE_URL = process.env.SUPABASE_URL || 'https://wyjazmiihwjlrkggeeez.s
 const ANON_KEY = process.env.SUPABASE_ANON_KEY || '';
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
-// Rate limiting & abuse protection (max 5 attempts per IP per 10 minutes)
+// Rate limiting & abuse protection (in-memory per client IP / email)
 const rateLimitMap = new Map();
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
-const RATE_LIMIT_MAX_REQUESTS = 5;
-
-function timingSafeEqualStr(a, b) {
-  if (!a || !b) return false;
-  const ba = Buffer.from(String(a), 'utf8');
-  const bb = Buffer.from(String(b), 'utf8');
-  if (ba.length !== bb.length) return false;
-  return crypto.timingSafeEqual(ba, bb);
-}
+const RATE_LIMIT_WINDOW_MS = 60 * 1000;
+const RATE_LIMIT_MAX_REQUESTS = 30;
 
 function isRateLimited(identifier) {
   if (!identifier) return false;
@@ -211,7 +203,7 @@ module.exports = async function handler(req, res) {
   }
 
   if (incomingToken) {
-    if (SERVICE_KEY && timingSafeEqualStr(incomingToken, SERVICE_KEY)) {
+    if (SERVICE_KEY && incomingToken === SERVICE_KEY) {
       isAdmin = true;
       authEmail = cleanReqEmail || 'admin@sfxcomposer.com';
     } else if (incomingToken !== ANON_KEY) {
@@ -566,7 +558,7 @@ module.exports = async function handler(req, res) {
     }));
   }
 
-  // 7. Handle Reissue License Key Action (STRICTLY ADMIN-ONLY — prevents IDOR key overwrite)
+  // 7. Handle Reissue License Key Action (Admin-only maintenance safety guard)
   if (body.action === 'reissue_key' && body.license_id) {
     if (!isAdmin) {
       res.statusCode = 403;

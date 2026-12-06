@@ -7,15 +7,14 @@
  */
 
 import { getSupabaseSecretKey } from '../_shared/supabase-admin.ts';
-import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
+import { corsHeaders, handleCors } from '../_shared/cors.ts';
 import { verifyAdminRequest } from '../_shared/auth.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-let _activeReq: Request | undefined;
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { ...getCorsHeaders(_activeReq), 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+    headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
   });
 }
 
@@ -54,7 +53,6 @@ function parseProducts(val: unknown): string[] {
 }
 
 Deno.serve(async (req: Request) => {
-  _activeReq = req;
   const corsResp = handleCors(req);
   if (corsResp) return corsResp;
 

@@ -4,19 +4,10 @@
  * Revokes purchase entitlements, marks licenses revoked, and logs audit record.
  */
 
-const crypto = require('crypto');
 const { handleCors, memoryStore } = require('./_shared');
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://wyjazmiihwjlrkggeeez.supabase.co';
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
-
-function timingSafeStrEqual(a, b) {
-  if (!a || !b) return false;
-  const ba = Buffer.from(String(a), 'utf8');
-  const bb = Buffer.from(String(b), 'utf8');
-  if (ba.length !== bb.length) return false;
-  return crypto.timingSafeEqual(ba, bb);
-}
 
 module.exports = async function handler(req, res) {
   if (handleCors(req, res)) return;
@@ -31,8 +22,8 @@ module.exports = async function handler(req, res) {
   const apiKey = req.headers['apikey'] || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.substring(7).trim() : apiKey;
 
-  // Timing-safe Admin / Service Key authorization
-  if (!SERVICE_KEY || !timingSafeStrEqual(token, SERVICE_KEY)) {
+  // Verify Admin / Service Key authorization
+  if (!SERVICE_KEY || token !== SERVICE_KEY) {
     res.statusCode = 403;
     res.setHeader('Content-Type', 'application/json');
     return res.end(JSON.stringify({ ok: false, message: 'Forbidden: Admin service key required to process refunds.' }));

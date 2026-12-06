@@ -97,12 +97,9 @@ module.exports = async function handler(req, res) {
     const paymentId = paymentEntity.id;
     const email = paymentEntity.email || paymentEntity.notes?.customer_email;
 
-    // Verify amount against server-created order (supports coupon discounts & USD)
-    const knownOrder = orderId ? memoryStore.orders.get(orderId) : null;
-    const expectedAmountMinor = knownOrder ? Number(knownOrder.amount) : 19900;
-    const expectedCurrency = knownOrder ? String(knownOrder.currency || 'INR').toUpperCase() : 'INR';
-    if (paymentEntity.amount && (Number(paymentEntity.amount) !== expectedAmountMinor || String(paymentEntity.currency || 'INR').toUpperCase() !== expectedCurrency)) {
-      console.warn(`Webhook amount mismatch: ${paymentEntity.amount} ${paymentEntity.currency} (expected ${expectedAmountMinor} ${expectedCurrency})`);
+    // Check amount: ₹199 (19900 paise)
+    if (paymentEntity.amount && (paymentEntity.amount !== 19900 || paymentEntity.currency !== 'INR')) {
+      console.warn(`Webhook amount mismatch: ${paymentEntity.amount} ${paymentEntity.currency}`);
       res.statusCode = 200;
       res.setHeader('Content-Type', 'application/json');
       return res.end(JSON.stringify({ status: 'ignored', reason: 'Amount mismatch' }));

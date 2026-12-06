@@ -7,9 +7,8 @@
  */
 
 import { getSupabaseSecretKey } from '../_shared/supabase-admin.ts';
-import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
+import { corsHeaders, handleCors } from '../_shared/cors.ts';
 import { sha256 } from '../_shared/crypto.ts';
-import { readBoundedJson, logSecurityEvent } from '../_shared/security.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const DEFAULT_STARTS_AT = '2026-12-01T00:00:00Z';
@@ -34,10 +33,10 @@ function getAuthoritativeBasePrice(currency: string): number {
   return offerActive ? LAUNCH_PRICE_INR : REGULAR_PRICE_INR;
 }
 
-function json(req: Request, data: unknown, status = 200): Response {
+function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { ...getCorsHeaders(req), 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+    headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
   });
 }
 
@@ -46,28 +45,24 @@ Deno.serve(async (req: Request) => {
   if (corsResp) return corsResp;
 
   if (req.method !== 'POST') {
-    return json(req, { ok: false, code: 'METHOD_NOT_ALLOWED', message: 'Method not allowed.' }, 405);
+    return json({ ok: false, code: 'METHOD_NOT_ALLOWED', message: 'Method not allowed.' }, 405);
   }
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL') || '';
   const serviceKey = getSupabaseSecretKey();
   if (!supabaseUrl || !serviceKey) {
-    return json(req, { ok: false, code: 'CONFIG_ERROR', message: 'Server configuration missing.' }, 500);
+    return json({ ok: false, code: 'CONFIG_ERROR', message: 'Server configuration missing.' }, 500);
   }
 
   try {
-    const parsed = await readBoundedJson(req, 16384);
-    if (!parsed.ok) {
-      return json(req, { ok: false, message: parsed.message }, parsed.status);
-    }
-    const body = parsed.data || {};
+    const body = await req.json().catch(() => ({}));
     const code = String(body?.coupon_code || body?.code || '').trim().toUpperCase();
     const email = String(body?.email || '').trim().toLowerCase();
     const currency = String(body?.currency || 'INR').trim().toUpperCase() === 'USD' ? 'USD' : 'INR';
     const product = String(body?.product || 'sfx_composer_bundle').trim().toLowerCase();
 
     if (!code) {
-      return json(req, { ok: false, code: 'EMPTY_CODE', message: 'Please enter a coupon code.' }, 400);
+      return json({ ok: false, code: 'EMPTY_CODE', message: 'Please enter a coupon code.' }, 400);
     }
 
     const supabase = createClient(supabaseUrl, serviceKey, {
@@ -84,15 +79,7 @@ Deno.serve(async (req: Request) => {
       p_window_minutes: 15
     });
     if (rl && rl.allowed === false) {
-      await logSecurityEvent({
-        req,
-        event_type: 'coupon_rate_limited',
-        severity: 'medium',
-        actor_email: email || null,
-        endpoint: '/validate-coupon',
-        details: { code }
-      });
-      return json(req, {
+      return json({
         ok: false,
         code: 'RATE_LIMITED',
         message: 'Too many coupon attempts. Please wait a few minutes and try again.'
@@ -110,20 +97,20 @@ Deno.serve(async (req: Request) => {
 
     if (error) {
       console.error('[VALIDATE-COUPON] RPC error:', error.message);
-      return json(req, { ok: false, code: 'SERVER_ERROR', message: 'Unable to validate coupon right now.' }, 500);
+      return json({ ok: false, code: 'SERVER_ERROR', message: 'Unable to validate coupon right now.' }, 500);
     }
 
     if (!data || !data.ok) {
-      return json(req, {
+      return json({
         ok: false,
         code: data?.code || 'INVALID_COUPON',
         message: data?.message || 'Invalid coupon code.'
       }, 400);
     }
 
-    return json(req, data, 200);
+    return json(data, 200);
   } catch (err: any) {
     console.error('[VALIDATE-COUPON] Unhandled error:', err);
-    return json(req, { ok: false, code: 'SERVER_ERROR', message: 'Internal server error validating coupon.' }, 500);
+    return json({ ok: false, code: 'SERVER_ERROR', message: 'Internal server error validating coupon.' }, 500);
   }
 });

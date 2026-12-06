@@ -1708,32 +1708,6 @@
               </button>
             </form>
           </div>
-          <div class="admin-card" style="background: var(--admin-card-bg); border: 1px solid var(--admin-border); border-radius: 8px; padding: 24px; max-width: 900px; margin-top: 24px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-              <div>
-                <h4 style="margin:0; font-size:15px;">Security Audit Events</h4>
-                <div style="font-size:12px; color:var(--admin-text-muted);">Unauthorized admin attempts, invalid payment/webhook signatures, and rate-limit triggers (secrets redacted)</div>
-              </div>
-              <button type="button" id="btn-refresh-sec-logs" class="sfx-button sfx-button--quiet" style="border:1px solid var(--admin-border); padding:5px 12px; font-size:12px;">Refresh Logs</button>
-            </div>
-            <div style="overflow-x:auto;">
-              <table class="sfx-data-table" style="font-size:11.5px;">
-                <thead>
-                  <tr>
-                    <th>Time</th>
-                    <th>Severity</th>
-                    <th>Event</th>
-                    <th>Endpoint</th>
-                    <th>Actor</th>
-                    <th>Details</th>
-                  </tr>
-                </thead>
-                <tbody id="security-audit-tbody">
-                  <tr><td colspan="6" style="text-align:center; color:var(--admin-text-muted); padding:16px;">Loading security events…</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
         </section>
 
       </div>
@@ -2340,8 +2314,7 @@
           loadTrialLicenses(),
           loadCouponsDashboard(),
           loadCampaignDashboard(),
-          loadAdminsList(),
-          loadSecurityAuditLogs()
+          loadAdminsList()
         ]);
       }
 
@@ -3775,12 +3748,12 @@
 
           container.innerHTML = data.map(function (adm) {
             return '<div style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #080a0c; border: 1px solid var(--admin-border); border-radius: 6px; font-size: 13px;">' +
-              '<div><strong>' + escapeHtml(adm.email) + '</strong> <span style="font-size: 11px; color: var(--admin-text-muted);">(' + escapeHtml(new Date(adm.created_at).toLocaleDateString()) + ')</span></div>' +
+              '<div><strong>' + adm.email + '</strong> <span style="font-size: 11px; color: var(--admin-text-muted);">(' + new Date(adm.created_at).toLocaleDateString() + ')</span></div>' +
               '<span class="admin-brand-badge">ADMIN</span>' +
             '</div>';
           }).join('');
         } catch (e) {
-          container.innerHTML = '<div style="font-size: 12px; color: var(--admin-danger);">' + escapeHtml(e.message) + '</div>';
+          container.innerHTML = '<div style="font-size: 12px; color: var(--admin-danger);">' + e.message + '</div>';
         }
       }
 
@@ -4304,34 +4277,6 @@
         var el = document.getElementById(id);
         if (el) el.addEventListener('click', function () { document.getElementById('customer-history-modal').classList.remove('is-open'); });
       });
-
-      async function loadSecurityAuditLogs() {
-        var tbody = document.getElementById('security-audit-tbody');
-        if (!tbody || !activeAuthToken || !window.SFX_PAYMENT_SERVICE?.adminAnalytics) return;
-        try {
-          var res = await window.SFX_PAYMENT_SERVICE.adminAnalytics(activeAuthToken, { action: 'security_logs' });
-          var logs = Array.isArray(res.logs) ? res.logs : [];
-          if (!logs.length) {
-            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--admin-text-muted); padding:16px;">No security alerts recorded.</td></tr>';
-            return;
-          }
-          tbody.innerHTML = logs.map(function (l) {
-            var sevCls = (l.severity === 'critical' || l.severity === 'high') ? 'sfx-pill--failed' : (l.severity === 'medium' ? 'sfx-pill--test' : 'sfx-pill--unknown');
-            return '<tr>' +
-              '<td style="white-space:nowrap;">' + escapeHtml(l.created_at ? new Date(l.created_at).toLocaleString() : '—') + '</td>' +
-              '<td><span class="sfx-pill ' + sevCls + '">' + escapeHtml(l.severity || 'medium') + '</span></td>' +
-              '<td><code>' + escapeHtml(l.event_type) + '</code></td>' +
-              '<td><code>' + escapeHtml(l.endpoint || '—') + '</code></td>' +
-              '<td>' + escapeHtml(l.actor_email || '—') + '</td>' +
-              '<td style="max-width:220px; color:var(--admin-text-muted);">' + escapeHtml(JSON.stringify(l.details || {})) + '</td>' +
-            '</tr>';
-          }).join('');
-        } catch (err) {
-          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--admin-danger); padding:16px;">' + escapeHtml(err.message) + '</td></tr>';
-        }
-      }
-      var btnRefSecLogs = document.getElementById('btn-refresh-sec-logs');
-      if (btnRefSecLogs) btnRefSecLogs.addEventListener('click', loadSecurityAuditLogs);
 
       // Helpers
       function escapeHtml(text) {

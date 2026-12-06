@@ -1,6 +1,5 @@
 import { getSupabaseSecretKey } from '../_shared/supabase-admin.ts';
-import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
-import { readBoundedJson, checkEndpointRateLimit } from '../_shared/security.ts';
+import { corsHeaders, handleCors } from '../_shared/cors.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.1';
 
 declare namespace Deno {
@@ -83,7 +82,6 @@ function getOfferState() {
 }
 
 Deno.serve(async (req: Request) => {
-  const corsHeaders = getCorsHeaders(req);
   const corsResponse = handleCors(req);
   if (corsResponse) return corsResponse;
 
@@ -107,22 +105,7 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const rl = await checkEndpointRateLimit(req, 'ord', 30, 15);
-    if (!rl.allowed) {
-      return new Response(JSON.stringify({ ok: false, code: 'RATE_LIMITED', message: 'Too many order requests. Please wait a few minutes.' }), {
-        status: 429,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      });
-    }
-
-    const parsed = await readBoundedJson(req, 32768);
-    if (!parsed.ok) {
-      return new Response(JSON.stringify({ ok: false, message: parsed.message }), {
-        status: parsed.status,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      });
-    }
-    const body = parsed.data || {};
+    const body = await req.json().catch(() => ({}));
     const {
       email,
       currency: rawCurrency = 'INR',
@@ -354,7 +337,7 @@ Deno.serve(async (req: Request) => {
     });
   } catch (err: any) {
     console.error('Unhandled error in create-razorpay-order:', err);
-    return new Response(JSON.stringify({ ok: false, message: 'Internal server error creating order.' }), {
+    return new Response(JSON.stringify({ ok: false, message: err.message }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }
     });

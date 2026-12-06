@@ -1,7 +1,6 @@
 import { getSupabaseSecretKey } from '../_shared/supabase-admin.ts';
-import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
+import { corsHeaders, handleCors } from '../_shared/cors.ts';
 import { generateLicenseKey, sha256, encryptLicenseKey } from '../_shared/crypto.ts';
-import { logSecurityEvent } from '../_shared/security.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 async function verifyWebhookSignature(rawBody: string, signature: string, secret: string): Promise<boolean> {
@@ -46,7 +45,6 @@ function round2(n: number): number {
 }
 
 Deno.serve(async (req: Request) => {
-  const corsHeaders = getCorsHeaders(req);
   const corsResponse = handleCors(req);
   if (corsResponse) return corsResponse;
 
@@ -58,21 +56,7 @@ Deno.serve(async (req: Request) => {
   }
 
   try {
-    const cl = Number(req.headers.get('content-length') || 0);
-    if (Number.isFinite(cl) && cl > 262144) {
-      return new Response(JSON.stringify({ ok: false, message: 'Payload too large' }), {
-        status: 413,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      });
-    }
-
     const rawBody = await req.text();
-    if (new TextEncoder().encode(rawBody).length > 262144) {
-      return new Response(JSON.stringify({ ok: false, message: 'Payload too large' }), {
-        status: 413,
-        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-      });
-    }
     const signature = req.headers.get('x-razorpay-signature') || '';
     const webhookSecret = (Deno.env.get('RAZORPAY_WEBHOOK_SECRET') || '').trim();
 
@@ -87,13 +71,6 @@ Deno.serve(async (req: Request) => {
     const isValid = await verifyWebhookSignature(rawBody, signature, webhookSecret);
     if (!isValid) {
       console.error('Invalid Razorpay webhook signature');
-      await logSecurityEvent({
-        req,
-        event_type: 'invalid_webhook_signature',
-        severity: 'high',
-        endpoint: '/payment-webhook',
-        details: { has_signature: Boolean(signature) }
-      });
       return new Response(JSON.stringify({ ok: false, message: 'Invalid webhook signature' }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }
@@ -371,7 +348,7 @@ Deno.serve(async (req: Request) => {
     });
   } catch (err: any) {
     console.error('Unhandled webhook error:', err);
-    return new Response(JSON.stringify({ ok: false, message: 'Internal webhook processing error.' }), {
+    return new Response(JSON.stringify({ ok: false, message: err.message }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }
     });

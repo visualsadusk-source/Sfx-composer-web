@@ -13,18 +13,17 @@
  */
 
 import { getSupabaseSecretKey } from '../_shared/supabase-admin.ts';
-import { getCorsHeaders, handleCors } from '../_shared/cors.ts';
+import { corsHeaders, handleCors } from '../_shared/cors.ts';
 import { decryptLicenseKey, sha256 } from '../_shared/crypto.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const PUBLISHED_ZXP_URL =
   'https://raw.githubusercontent.com/visualsadusk-source/Sfx-composer-updt/main/releases/SFX.Composer.v2.2.5.zxp';
 
-let _activeReq: Request | undefined;
 function json(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { ...getCorsHeaders(_activeReq), 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
+    headers: { ...corsHeaders, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }
   });
 }
 
@@ -44,7 +43,6 @@ function normalizeEmailForLookup(rawEmail: string): { clean: string; normalized:
 }
 
 Deno.serve(async (req: Request) => {
-  _activeReq = req;
   const corsResp = handleCors(req);
   if (corsResp) return corsResp;
 
