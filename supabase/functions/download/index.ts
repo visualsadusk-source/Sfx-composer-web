@@ -119,7 +119,7 @@ Deno.serve(async (req: Request) => {
         }, 403);
       }
       return Response.redirect(
-        'https://raw.githubusercontent.com/visualsadusk-source/Sfx-composer-updt/main/releases/SFX.Composer.v2.2.5.zxp',
+        'https://raw.githubusercontent.com/visualsadusk-source/Sfx-composer-updt/main/releases/SFX.Composer.v2.2.6.zxp',
         302
       );
     }

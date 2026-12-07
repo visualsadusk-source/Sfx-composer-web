@@ -158,8 +158,16 @@ Deno.serve(async (req: Request) => {
         dbOrder = ordRow;
       }
 
-      const expectedMinor = dbOrder ? Math.round(Number(dbOrder.amount) * 100) : 19900;
-      const expectedCurr = dbOrder ? String(dbOrder.currency || 'INR').toUpperCase() : 'INR';
+      if (!dbOrder) {
+        console.warn(`Webhook ignored for unknown order: ${orderId}`);
+        return new Response(JSON.stringify({ status: 'ignored', reason: 'webhook_unknown_order' }), {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        });
+      }
+
+      const expectedMinor = Math.round(Number(dbOrder.amount) * 100);
+      const expectedCurr = String(dbOrder.currency || 'INR').toUpperCase();
 
       if (paymentAmount !== undefined && (Number(paymentAmount) !== expectedMinor || paymentCurrency !== expectedCurr)) {
         console.warn(`Webhook amount/currency mismatch: received ${paymentAmount} ${paymentCurrency}, expected ${expectedMinor} ${expectedCurr}`);
@@ -303,6 +311,29 @@ Deno.serve(async (req: Request) => {
               updated_at: new Date().toISOString()
             })
             .eq('id', targetOrder.id);
+
+          if (isFull && targetOrder.customer_email) {
+            await supabase
+              .from('licenses')
+              .update({
+                status: 'revoked',
+                updated_at: new Date().toISOString()
+              })
+              .eq('customer_email', targetOrder.customer_email)
+              .eq('status', 'active');
+
+            await supabase.from('payment_attempts').insert({
+              environment: detectedEnv,
+              event_type: 'refund_license_revoked',
+              customer_email: targetOrder.customer_email,
+              razorpay_order_id: targetOrder.provider_order_id || resolvedOrderId,
+              razorpay_payment_id: paymentId,
+              product_id: 'sfx_composer_bundle',
+              amount: refundAmountMajor,
+              currency,
+              metadata: { source: 'webhook', event, refund_id: refundId }
+            });
+          }
         } else if (event === 'refund.failed') {
           await supabase
             .from('payment_orders')

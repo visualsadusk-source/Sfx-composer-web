@@ -1,8 +1,12 @@
-/*
+/*!
+ * SFX Composer Pro — Supabase Service Client
+ * Copyright (c) 2026 SFX Composer. All rights reserved.
+ * Official Website: https://sfxcomposer.in/
+ */
+  /*
   SFX Composer — Supabase Service Client
   Connects to project wyjazmiihwjlrkggeeez (https://wyjazmiihwjlrkggeeez.supabase.co)
   Handles:
-  - Supabase Auth Email OTP generation & verification
   - Edge Functions invocation with structured error handling
   - PostgREST RPC invocation
   - Network timeouts & offline detection
@@ -37,98 +41,6 @@
         }
       }
       return h;
-    },
-
-    // Step 1: Send OTP to customer's email via Supabase Auth
-    sendEmailOtp: async function (email) {
-      var cleanEmail = String(email || '').trim().toLowerCase();
-      var url = SUPABASE_URL + '/auth/v1/otp';
-      var headers = this.getHeaders();
-
-      var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-      var timeoutId = controller ? setTimeout(function () { controller.abort(); }, DEFAULT_TIMEOUT_MS) : null;
-
-      try {
-        var res = await fetch(url, {
-          method: 'POST',
-          headers: headers,
-          body: JSON.stringify({ email: cleanEmail }),
-          signal: controller ? controller.signal : undefined
-        });
-        if (timeoutId) clearTimeout(timeoutId);
-
-        var data = null;
-        try { data = await res.json(); } catch (e) {}
-
-        if (!res.ok) {
-          var msg = (data && (data.msg || data.message || data.error_description)) || ('HTTP ' + res.status);
-          var err = new Error(msg);
-          err.code = (data && data.error_code) || ('HTTP_' + res.status);
-          err.status = res.status;
-          throw err;
-        }
-
-        return { ok: true, email: cleanEmail };
-      } catch (err) {
-        if (timeoutId) clearTimeout(timeoutId);
-        if (err.name === 'AbortError') {
-          var timeoutErr = new Error('Connection timed out while sending verification code.');
-          timeoutErr.code = 'TIMEOUT';
-          throw timeoutErr;
-        }
-        throw err;
-      }
-    },
-
-    // Step 2: Verify OTP code with Supabase Auth
-    verifyEmailOtp: async function (email, token) {
-      var cleanEmail = String(email || '').trim().toLowerCase();
-      var cleanToken = String(token || '').trim();
-      var url = SUPABASE_URL + '/auth/v1/verify';
-      var headers = this.getHeaders();
-
-      var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-      var timeoutId = controller ? setTimeout(function () { controller.abort(); }, DEFAULT_TIMEOUT_MS) : null;
-
-      try {
-        var res = await fetch(url, {
-          method: 'POST',
-          headers: headers,
-          body: JSON.stringify({
-            type: 'email',
-            email: cleanEmail,
-            token: cleanToken
-          }),
-          signal: controller ? controller.signal : undefined
-        });
-        if (timeoutId) clearTimeout(timeoutId);
-
-        var data = null;
-        try { data = await res.json(); } catch (e) {}
-
-        if (!res.ok) {
-          var msg = (data && (data.msg || data.message || data.error_description)) || 'Token has expired or is invalid.';
-          var err = new Error(msg);
-          err.code = (data && data.error_code) || 'INVALID_OTP';
-          err.status = res.status;
-          throw err;
-        }
-
-        // Returns { access_token, token_type, expires_in, user }
-        return {
-          ok: true,
-          accessToken: data.access_token,
-          user: data.user
-        };
-      } catch (err) {
-        if (timeoutId) clearTimeout(timeoutId);
-        if (err.name === 'AbortError') {
-          var timeoutErr = new Error('Connection timed out while verifying code.');
-          timeoutErr.code = 'TIMEOUT';
-          throw timeoutErr;
-        }
-        throw err;
-      }
     },
 
     // Invoke Supabase Edge Function

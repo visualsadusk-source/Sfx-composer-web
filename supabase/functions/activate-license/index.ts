@@ -1,6 +1,7 @@
 import { getSupabaseSecretKey } from '../_shared/supabase-admin.ts';
 import { corsHeaders, handleCors } from '../_shared/cors.ts';
 import { sha256 as sha256Upper, verifyEcdsaDeviceProof } from '../_shared/crypto.ts';
+import { signEntitlementJwt } from '../_shared/license-jwt.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
@@ -310,15 +311,28 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    const resolvedExpiresAt = trialMeta.isTrial ? trialMeta.expiresAt : (licCheck?.expires_at || null);
+    const entitlementToken = await signEntitlementJwt({
+      email: String(data.email || cleanEmail),
+      licenseType: trialMeta.isTrial ? 'trial' : 'paid',
+      deviceId: cleanDeviceId,
+      offlineGraceDays: trialMeta.isTrial ? 0 : 7,
+      trialExpiresAtIso: resolvedExpiresAt,
+      entitlements: trialMeta.isTrial
+        ? { plan: 'trial_72h', core_features: true, master_sfx_library: false, premium_sfx_download: false }
+        : { plan: 'pro', core_features: true, master_sfx_library: true, premium_sfx_download: true }
+    });
+
     return new Response(JSON.stringify({
       ok: true,
       status: 'active',
       activation_token: rawActivationToken,
+      entitlement_token: entitlementToken,
       email: data.email,
       max_devices: data.max_devices,
       license_type: trialMeta.isTrial ? 'trial' : (licCheck?.license_type || 'lifetime'),
       activated_at: trialMeta.isTrial ? trialMeta.activatedAt : undefined,
-      expires_at: trialMeta.isTrial ? trialMeta.expiresAt : (licCheck?.expires_at || null),
+      expires_at: resolvedExpiresAt,
       server_now: new Date().toISOString(),
       entitlements: trialMeta.isTrial
         ? { plugin: true, premium_features: false, sfx_library: false, offline_grace_days: 0 }

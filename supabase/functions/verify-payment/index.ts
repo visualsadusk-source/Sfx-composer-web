@@ -95,19 +95,38 @@ Deno.serve(async (req: Request) => {
     const supabaseServiceKey = getSupabaseSecretKey();
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // 2. Authoritative Amount & Currency Verification against server-created payment_orders
+    // 2. Authoritative Amount, Currency & Ownership Verification against server-created payment_orders
     const { data: existingOrder } = await supabase
       .from('payment_orders')
       .select('*')
       .eq('provider_order_id', razorpay_order_id)
       .maybeSingle();
 
-    const expectedAmountMinor = existingOrder
-      ? Math.round(Number(existingOrder.amount) * 100)
-      : 19900;
-    const expectedCurrency = existingOrder
-      ? String(existingOrder.currency || 'INR').toUpperCase()
-      : 'INR';
+    if (!existingOrder) {
+      return new Response(JSON.stringify({
+        ok: false,
+        code: 'ORDER_NOT_FOUND',
+        message: 'Payment order not found on server.'
+      }), {
+        status: 404,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    const orderEmail = String(existingOrder.customer_email || '').trim().toLowerCase();
+    if (orderEmail && orderEmail !== cleanEmail) {
+      return new Response(JSON.stringify({
+        ok: false,
+        code: 'ORDER_OWNERSHIP_MISMATCH',
+        message: 'Payment order does not belong to the provided email address.'
+      }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
+    const expectedAmountMinor = Math.round(Number(existingOrder.amount) * 100);
+    const expectedCurrency = String(existingOrder.currency || 'INR').toUpperCase();
 
     if (expectedAmountMinor < 100 || (expectedCurrency !== 'INR' && expectedCurrency !== 'USD')) {
       return new Response(JSON.stringify({
@@ -120,7 +139,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // 3. Optional Razorpay API payment capture check if credentials present
+    // 3. Authoritative Razorpay API payment capture check (fail closed on API failure)
     const rzpKeyId = (Deno.env.get('RAZORPAY_KEY_ID') || '').trim();
     const detectedEnv = rzpKeyId.startsWith('rzp_live_') ? 'LIVE' : (rzpKeyId.startsWith('rzp_test_') ? 'TEST' : 'UNKNOWN');
     let detectedMethod: string | null = null;
@@ -131,42 +150,58 @@ Deno.serve(async (req: Request) => {
         const rzpPayRes = await fetch(`https://api.razorpay.com/v1/payments/${razorpay_payment_id}`, {
           headers: { 'Authorization': `Basic ${basicAuth}` }
         });
-        if (rzpPayRes.ok) {
-          const rzpPayData = await rzpPayRes.json();
-          if (rzpPayData.method) detectedMethod = String(rzpPayData.method).toLowerCase();
-          if (rzpPayData.order_id && rzpPayData.order_id !== razorpay_order_id) {
-            return new Response(JSON.stringify({
-              ok: false,
-              code: 'ORDER_MISMATCH',
-              message: 'Razorpay payment does not belong to the specified order.'
-            }), {
-              status: 400,
-              headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-            });
-          }
-          if (rzpPayData.status !== 'captured' && rzpPayData.status !== 'authorized') {
-            return new Response(JSON.stringify({
-              ok: false,
-              code: 'PAYMENT_NOT_CAPTURED',
-              message: `Payment status is '${rzpPayData.status}'. Only captured or authorized payments can be fulfilled.`
-            }), {
-              status: 400,
-              headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-            });
-          }
-          if (Number(rzpPayData.amount) !== expectedAmountMinor || String(rzpPayData.currency || '').toUpperCase() !== expectedCurrency) {
-            return new Response(JSON.stringify({
-              ok: false,
-              code: 'AMOUNT_MISMATCH',
-              message: `Razorpay payment amount mismatch: expected ${expectedAmountMinor} ${expectedCurrency}, received ${rzpPayData.amount} ${rzpPayData.currency}`
-            }), {
-              status: 400,
-              headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-            });
-          }
+        if (!rzpPayRes.ok) {
+          return new Response(JSON.stringify({
+            ok: false,
+            code: 'RAZORPAY_LOOKUP_FAILED',
+            message: `Razorpay payment verification failed (HTTP ${rzpPayRes.status}).`
+          }), {
+            status: 502,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          });
+        }
+        const rzpPayData = await rzpPayRes.json();
+        if (rzpPayData.method) detectedMethod = String(rzpPayData.method).toLowerCase();
+        if (rzpPayData.order_id && rzpPayData.order_id !== razorpay_order_id) {
+          return new Response(JSON.stringify({
+            ok: false,
+            code: 'ORDER_MISMATCH',
+            message: 'Razorpay payment does not belong to the specified order.'
+          }), {
+            status: 400,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          });
+        }
+        if (rzpPayData.status !== 'captured' && rzpPayData.status !== 'authorized') {
+          return new Response(JSON.stringify({
+            ok: false,
+            code: 'PAYMENT_NOT_CAPTURED',
+            message: `Payment status is '${rzpPayData.status}'. Only captured or authorized payments can be fulfilled.`
+          }), {
+            status: 400,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          });
+        }
+        if (Number(rzpPayData.amount) !== expectedAmountMinor || String(rzpPayData.currency || '').toUpperCase() !== expectedCurrency) {
+          return new Response(JSON.stringify({
+            ok: false,
+            code: 'AMOUNT_MISMATCH',
+            message: `Razorpay payment amount mismatch: expected ${expectedAmountMinor} ${expectedCurrency}, received ${rzpPayData.amount} ${rzpPayData.currency}`
+          }), {
+            status: 400,
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          });
         }
       } catch (e) {
-        console.warn('Razorpay API verification network note:', e);
+        console.error('Razorpay API verification network error:', e);
+        return new Response(JSON.stringify({
+          ok: false,
+          code: 'RAZORPAY_LOOKUP_FAILED',
+          message: 'Unable to verify payment status with Razorpay.'
+        }), {
+          status: 502,
+          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+        });
       }
     }
 

@@ -1,5 +1,6 @@
 import { getSupabaseSecretKey } from '../_shared/supabase-admin.ts';
 import { corsHeaders, handleCors } from '../_shared/cors.ts';
+import { signEntitlementJwt } from '../_shared/license-jwt.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 async function sha256Token(token: string): Promise<string> {
@@ -81,8 +82,20 @@ Deno.serve(async (req: Request) => {
         });
       }
 
+      const entitlementToken = await signEntitlementJwt({
+        email: String(data.email || ''),
+        licenseType: isTrial ? 'trial' : 'paid',
+        deviceId: String(device_id).trim(),
+        offlineGraceDays: isTrial ? 0 : 7,
+        trialExpiresAtIso: lic?.expires_at || null,
+        entitlements: isTrial
+          ? { plan: 'trial_72h', core_features: true, master_sfx_library: false, premium_sfx_download: false }
+          : { plan: 'pro', core_features: true, master_sfx_library: true, premium_sfx_download: true }
+      });
+
       return new Response(JSON.stringify({
         ...data,
+        entitlement_token: entitlementToken,
         server_now: new Date().toISOString(),
         license_type: isTrial ? 'trial' : (lic?.license_type || 'lifetime'),
         expires_at: lic?.expires_at || null,

@@ -43,7 +43,7 @@
       phrases: ['what is sfx composer', 'about sfx composer', 'sfx composer kya hai', 'why should i buy', 'what does it do', 'overview'],
       keywords: ['sfx composer', 'overview', 'workflow', 'kya hai', 'extension', 'plugin'],
       answer:
-        'SFX Composer (v2.2.5) is a professional sound design and audio workflow extension (.zxp) built for Adobe Premiere Pro and After Effects editors.\n\nIt lets you search, audition, trim waveforms, apply fades/EQ/normalization, and place broadcast-ready sound effects directly onto your timeline without leaving your NLE. Check out the [Live Software Demo](demo.html) or [Pricing](index.html#pricing).',
+        'SFX Composer (v2.2.6) is a professional sound design and audio workflow extension (.zxp) built for Adobe Premiere Pro and After Effects editors.\n\nIt lets you search, audition, trim waveforms, apply fades/EQ/normalization, and place broadcast-ready sound effects directly onto your timeline without leaving your NLE. Check out the [Live Software Demo](demo.html) or [Pricing](index.html#pricing).',
       followUp:
         'Beyond the main library, it includes BGM Flow for music transitions, Essential Sound Studio (Audio Tools), a Built-in Browser & Downloader, AI SFX Assistant, Scene AI, and local Usage Analytics.'
     },

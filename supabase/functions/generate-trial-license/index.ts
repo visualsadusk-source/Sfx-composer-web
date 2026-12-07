@@ -28,12 +28,12 @@ const ipRateMap = new Map<string, { count: number; resetAt: number }>();
 // Verified published GitHub Release ZXP installer (zero Supabase Storage bandwidth)
 const PUBLISHED_INSTALLER = {
   product: 'SFX Composer',
-  version: '2.2.5',
-  filename: 'SFX.Composer.v2.2.5.zxp',
+  version: '2.2.6',
+  filename: 'SFX.Composer.v2.2.6.zxp',
   size_bytes: 2831160,
   sha256: '0747a2816853ac7a8c237ebce2afeaf23d0a6712d11164e73d853b9c48a62b7b',
   supported_apps: 'Adobe Premiere Pro & After Effects CC 2019+ (Windows 10/11 & macOS 11+)',
-  url: 'https://raw.githubusercontent.com/visualsadusk-source/Sfx-composer-updt/main/releases/SFX.Composer.v2.2.5.zxp'
+  url: 'https://raw.githubusercontent.com/visualsadusk-source/Sfx-composer-updt/main/releases/SFX.Composer.v2.2.6.zxp'
 };
 
 const DISPOSABLE_DOMAINS = new Set([

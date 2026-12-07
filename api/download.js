@@ -10,6 +10,7 @@
  * 5. Returns HTTP 401 for unauthenticated and HTTP 403 for unpaid/refunded users
  */
 
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const { handleCors, memoryStore, verifySignedDownloadToken } = require('./_shared');
@@ -23,10 +24,18 @@ const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 // In-memory download audit trail (supplementing database audit logs)
 const downloadAuditLogs = [];
 
+function timingSafeEqualStr(a, b) {
+  if (!a || !b) return false;
+  const ba = Buffer.from(String(a), 'utf8');
+  const bb = Buffer.from(String(b), 'utf8');
+  if (ba.length !== bb.length) return false;
+  return crypto.timingSafeEqual(ba, bb);
+}
+
 async function verifySupabaseToken(token) {
   if (!token) return null;
-  // If service role key provided in admin context, treat as admin
-  if (SERVICE_KEY && token === SERVICE_KEY) {
+  // Timing-safe service key comparison in admin context
+  if (SERVICE_KEY && timingSafeEqualStr(token, SERVICE_KEY)) {
     return { email: 'admin@sfxcomposer.com', is_admin: true, id: 'admin-service-role' };
   }
 
@@ -80,7 +89,8 @@ async function checkEntitlement(email, user) {
 
   // 2. Query Supabase for active product_entitlements or active licenses
   try {
-    const licRes = await fetch(`${SUPABASE_URL}/rest/v1/licenses?select=id,status,customer_id,customers!inner(email)&customers.email=eq.${cleanEmail}&status=eq.active`, {
+    const encodedEmail = encodeURIComponent(cleanEmail);
+    const licRes = await fetch(`${SUPABASE_URL}/rest/v1/licenses?select=id,status,customer_id,customers!inner(email)&customers.email=eq.${encodedEmail}&status=eq.active`, {
       headers: {
         'apikey': SERVICE_KEY,
         'Authorization': `Bearer ${SERVICE_KEY}`
@@ -94,7 +104,7 @@ async function checkEntitlement(email, user) {
     }
 
     // Check payment_orders with completed status
-    const ordRes = await fetch(`${SUPABASE_URL}/rest/v1/payment_orders?select=id,payment_status&customer_email=eq.${cleanEmail}&payment_status=eq.completed`, {
+    const ordRes = await fetch(`${SUPABASE_URL}/rest/v1/payment_orders?select=id,payment_status&customer_email=eq.${encodedEmail}&payment_status=eq.completed`, {
       headers: {
         'apikey': SERVICE_KEY,
         'Authorization': `Bearer ${SERVICE_KEY}`
@@ -139,7 +149,7 @@ module.exports = async function handler(req, res) {
   // Also check if request comes from a static direct file path like /downloads/sfx-composer-pro-v2.2.3.zxp
   let requestedFile = '';
   if (url.pathname.includes('.zxp') || reqType === 'zxp') {
-    requestedFile = 'sfx-composer-pro-v2.2.5.zxp';
+    requestedFile = 'sfx-composer-pro-v2.2.6.zxp';
   } else if (reqType === 'sfx-library') {
     requestedFile = 'sfx-library';
   }
@@ -388,7 +398,7 @@ module.exports = async function handler(req, res) {
 
     if (!filePath) {
       // Fallback to canonical v2.2.3 / latest.zxp file
-      const canonicalName = 'sfx-composer-pro-v2.2.5.zxp';
+      const canonicalName = 'sfx-composer-pro-v2.2.6.zxp';
       const fallbackPaths = [
         path.join(__dirname, '..', 'private_storage', 'downloads', canonicalName),
         path.join(__dirname, '..', 'private_storage', canonicalName),
