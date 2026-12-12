@@ -520,7 +520,7 @@
         : null;
       if (st) {
         var cur = st.selected_currency === 'USD' ? 'USD' : 'INR';
-        var basePrice = cur === 'USD' ? (st.offer_active ? 3.99 : 24.95) : (st.offer_active ? 99 : 199);
+        var basePrice = cur === 'USD' ? (st.offer_active ? 3.99 : 24.95) : (st.offer_active ? 99 : 899);
         var fmt = formatMoney(basePrice, cur);
         if (checkoutTotalEl) checkoutTotalEl.textContent = fmt;
         if (checkoutSubmitLabelEl) checkoutSubmitLabelEl.textContent = 'Pay ' + fmt + ' via Razorpay';
@@ -1396,7 +1396,7 @@
               : 'Verified Purchase';
 
             var paymentStatusStr = lic.payment_status === 'completed'
-              ? '<span style="color: var(--sfx-positive); font-weight: 600;">Paid (₹' + escapeHtml(lic.payment_amount || 199) + ')</span>'
+              ? '<span style="color: var(--sfx-positive); font-weight: 600;">Paid (₹' + escapeHtml(lic.payment_amount || 99) + ')</span>'
               : (lic.payment_status ? '<span style="color: var(--sfx-caution);">' + escapeHtml(lic.payment_status) + '</span>' : '<span style="color: var(--sfx-positive);">Verified Purchase</span>');
 
             var expiryStr = lic.expires_at 

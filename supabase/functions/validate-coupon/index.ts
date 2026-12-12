@@ -11,31 +11,13 @@ import { corsHeaders, handleCors } from '../_shared/cors.ts';
 import { sha256 } from '../_shared/crypto.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
-const DEFAULT_STARTS_AT = '2026-12-12T18:20:00Z';
-const DEFAULT_EXPIRES_AT = '2026-12-13T18:20:00Z';
-const CYCLE_DURATION_MS = 24 * 60 * 60 * 1000;
 const LAUNCH_PRICE_INR = 99;
-const REGULAR_PRICE_INR = 199;
+const REGULAR_PRICE_INR = 899;
 const LAUNCH_PRICE_USD = 3.99;
 const REGULAR_PRICE_USD = 24.95;
 
 function getAuthoritativeBasePrice(currency: string): number {
-  const now = Date.now();
-  const parsedStart = Date.parse((Deno.env.get('LAUNCH_OFFER_STARTS_AT') || DEFAULT_STARTS_AT).trim());
-  const startsAt = Number.isFinite(parsedStart) ? parsedStart : Date.parse(DEFAULT_STARTS_AT);
-  const recurring24h = (Deno.env.get('LAUNCH_OFFER_RECURRING_24H') || 'false').trim().toLowerCase() === 'true';
-  const parsedExpires = Date.parse((Deno.env.get('LAUNCH_OFFER_EXPIRES_AT') || DEFAULT_EXPIRES_AT).trim());
-
-  let expiresAt = Number.isFinite(parsedExpires) ? parsedExpires : (startsAt + CYCLE_DURATION_MS);
-  if (recurring24h) {
-    const elapsed = Math.max(0, now - startsAt);
-    const cycleIndex = Math.floor(elapsed / CYCLE_DURATION_MS);
-    expiresAt = startsAt + (cycleIndex + 1) * CYCLE_DURATION_MS;
-  }
-
-  const offerEnabled = (Deno.env.get('LAUNCH_OFFER_ACTIVE') || 'true').trim().toLowerCase() !== 'false';
-  const offerActive = offerEnabled && now >= startsAt && expiresAt > now;
-
+  const offerActive = (Deno.env.get('LAUNCH_OFFER_ACTIVE') || 'true').trim().toLowerCase() !== 'false';
   if (currency === 'USD') {
     return offerActive ? LAUNCH_PRICE_USD : REGULAR_PRICE_USD;
   }

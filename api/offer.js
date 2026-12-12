@@ -1,22 +1,18 @@
 /**
  * api/offer.js
- * Server-side authoritative Global Pricing (INR & USD), 24-Hour Limited-Time Promotional Offer,
+ * Server-side authoritative Global Pricing (INR & USD), Launch Offer Configuration,
  * Admin Campaign Configuration, and Anonymized Conversion Analytics.
  */
 
 const { handleCors, memoryStore } = require('./_shared');
 
-const DEFAULT_STARTS_AT = '2026-12-12T18:20:00Z';
-const DEFAULT_EXPIRES_AT = '2026-12-13T18:20:00Z';
-const CYCLE_DURATION_MS = 24 * 60 * 60 * 1000; // 24-hour promotional window
-
-// Server-side mutable campaign config (configurable only by authenticated admins)
+// Server-side mutable campaign config (₹99 active until manually changed)
 const campaignConfig = {
-  active: true,
-  recurring_24h: String(process.env.LAUNCH_OFFER_RECURRING_24H || 'false').trim().toLowerCase() === 'true',
-  starts_at: (process.env.LAUNCH_OFFER_STARTS_AT || DEFAULT_STARTS_AT).trim(),
-  expires_at: (process.env.LAUNCH_OFFER_EXPIRES_AT || DEFAULT_EXPIRES_AT).trim(),
-  inr_regular_paise: 19900,
+  active: String(process.env.LAUNCH_OFFER_ACTIVE || 'true').trim().toLowerCase() !== 'false',
+  recurring_24h: false,
+  starts_at: null,
+  expires_at: null,
+  inr_regular_paise: 89900,
   inr_launch_paise: 9900,
   usd_regular_cents: 2495,
   usd_launch_cents: 399,
@@ -41,22 +37,7 @@ const campaignEvents = [];
 
 function getOfferState(nowMs) {
   const serverNowMs = typeof nowMs === 'number' && isFinite(nowMs) ? nowMs : Date.now();
-  const parsedStart = Date.parse(campaignConfig.starts_at);
-  const startsAtMs = isFinite(parsedStart) ? parsedStart : Date.parse(DEFAULT_STARTS_AT);
-  const parsedExpiry = Date.parse(campaignConfig.expires_at);
-  const expiresAtMs = isFinite(parsedExpiry) ? parsedExpiry : Date.parse(DEFAULT_EXPIRES_AT);
-
-  const started = serverNowMs >= startsAtMs;
-  let effectiveExpiresAtMs = expiresAtMs;
-  let cycleIndex = 0;
-  if (campaignConfig.recurring_24h && campaignConfig.active && started) {
-    // Server-synchronized recurring 24-hour global cycle (anchored to startsAtMs, identical worldwide)
-    const elapsed = serverNowMs - startsAtMs;
-    cycleIndex = Math.floor(elapsed / CYCLE_DURATION_MS);
-    effectiveExpiresAtMs = startsAtMs + (cycleIndex + 1) * CYCLE_DURATION_MS;
-  }
-  const remainingMs = campaignConfig.active && started ? Math.max(0, effectiveExpiresAtMs - serverNowMs) : 0;
-  const offerActive = Boolean(campaignConfig.active && started && remainingMs > 0);
+  const offerActive = Boolean(campaignConfig.active);
 
   const inrRegular = Math.round(campaignConfig.inr_regular_paise / 100);
   const inrLaunch = Math.round(campaignConfig.inr_launch_paise / 100);
@@ -72,13 +53,13 @@ function getOfferState(nowMs) {
     ok: true,
     server_now_ms: serverNowMs,
     campaign_enabled: campaignConfig.active,
-    starts_at_iso: new Date(startsAtMs).toISOString(),
-    starts_at_ms: startsAtMs,
-    expires_at_iso: new Date(effectiveExpiresAtMs).toISOString(),
-    expires_at_ms: effectiveExpiresAtMs,
-    recurring_24h: Boolean(campaignConfig.recurring_24h),
-    cycle_index: cycleIndex + 1,
-    remaining_ms: remainingMs,
+    starts_at_iso: null,
+    starts_at_ms: null,
+    expires_at_iso: null,
+    expires_at_ms: null,
+    recurring_24h: false,
+    cycle_index: 1,
+    remaining_ms: null,
     offer_active: offerActive,
     usd_enabled: Boolean(campaignConfig.usd_enabled),
     // Backwards-compatible top-level INR fields

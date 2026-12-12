@@ -10,35 +10,15 @@ declare namespace Deno {
   };
 }
 
-const DEFAULT_STARTS_AT = '2026-12-12T18:20:00Z';
-const DEFAULT_EXPIRES_AT = '2026-12-13T18:20:00Z';
-const CYCLE_DURATION_MS = 24 * 60 * 60 * 1000;
 const LAUNCH_PRICE_INR = 99;
-const REGULAR_PRICE_INR = 199;
+const REGULAR_PRICE_INR = 899;
 const LAUNCH_PRICE_USD_CENTS = 399;
 const REGULAR_PRICE_USD_CENTS = 2495;
 
 function getOfferState() {
   const serverNowMs = Date.now();
-  const rawStart = (Deno.env.get('LAUNCH_OFFER_STARTS_AT') || DEFAULT_STARTS_AT).trim();
-  const parsedStart = Date.parse(rawStart);
-  const startsAtMs = Number.isFinite(parsedStart) ? parsedStart : Date.parse(DEFAULT_STARTS_AT);
-
-  const recurring24h = (Deno.env.get('LAUNCH_OFFER_RECURRING_24H') || 'false').trim().toLowerCase() === 'true';
-  const rawExpires = (Deno.env.get('LAUNCH_OFFER_EXPIRES_AT') || DEFAULT_EXPIRES_AT).trim();
-  const parsedExpires = Date.parse(rawExpires);
-
-  let expiresAtMs = Number.isFinite(parsedExpires) ? parsedExpires : (startsAtMs + CYCLE_DURATION_MS);
-  if (recurring24h) {
-    const elapsed = Math.max(0, serverNowMs - startsAtMs);
-    const cycleIndex = Math.floor(elapsed / CYCLE_DURATION_MS);
-    expiresAtMs = startsAtMs + (cycleIndex + 1) * CYCLE_DURATION_MS;
-  }
-
-  const started = serverNowMs >= startsAtMs;
-  const remainingMs = started ? Math.max(0, expiresAtMs - serverNowMs) : 0;
   const offerEnabled = (Deno.env.get('LAUNCH_OFFER_ACTIVE') || 'true').trim().toLowerCase() !== 'false';
-  const offerActive = offerEnabled && started && remainingMs > 0;
+  const offerActive = offerEnabled;
   const usdEnabled = (Deno.env.get('RAZORPAY_INTERNATIONAL_ENABLED') || 'true').trim().toLowerCase() !== 'false';
 
   const activePriceInr = offerActive ? LAUNCH_PRICE_INR : REGULAR_PRICE_INR;
@@ -49,12 +29,12 @@ function getOfferState() {
   return {
     ok: true,
     server_now_ms: serverNowMs,
-    starts_at_iso: new Date(startsAtMs).toISOString(),
-    starts_at_ms: startsAtMs,
-    expires_at_iso: new Date(expiresAtMs).toISOString(),
-    expires_at_ms: expiresAtMs,
-    recurring_24h: recurring24h,
-    remaining_ms: remainingMs,
+    starts_at_iso: null,
+    starts_at_ms: null,
+    expires_at_iso: null,
+    expires_at_ms: null,
+    recurring_24h: false,
+    remaining_ms: null,
     offer_active: offerActive,
     usd_enabled: usdEnabled,
     launch_price_inr: LAUNCH_PRICE_INR,

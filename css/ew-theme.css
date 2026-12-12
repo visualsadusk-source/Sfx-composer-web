@@ -814,11 +814,12 @@ body.ew-body {
   display: flex;
   align-items: baseline;
   gap: 12px;
-  margin: 14px 0 6px;
+  flex-wrap: wrap;
+  margin: 16px 0 8px;
 }
 
 .ew-price-amount {
-  font-size: 48px;
+  font-size: clamp(48px, 6vw, 56px);
   font-weight: 800;
   letter-spacing: -0.03em;
   color: #ffffff;
@@ -829,6 +830,17 @@ body.ew-body {
   font-size: 13px;
   font-weight: 600;
   color: var(--ew-sky);
+}
+
+.ew-offer-badge-pill {
+  font-size: 11px;
+  font-weight: 600;
+  color: #93c5fd;
+  background: rgba(10, 132, 255, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  border-radius: 999px;
+  padding: 5px 11px;
+  white-space: nowrap;
 }
 
 .ew-check-list {

@@ -97,7 +97,7 @@ module.exports = async function handler(req, res) {
     const paymentId = paymentEntity.id;
     const email = paymentEntity.email || paymentEntity.notes?.customer_email;
 
-    // Verify amount against server order / active pricing (₹99 promo / ₹199 regular)
+    // Verify amount against server order / active pricing (₹99 launch / ₹899 regular)
     const { getOfferState } = require('./offer');
     const cachedOrd = orderId ? memoryStore.orders.get(orderId) : null;
     const expectedMinor = cachedOrd ? Number(cachedOrd.amount) : getOfferState().active_price_paise;
