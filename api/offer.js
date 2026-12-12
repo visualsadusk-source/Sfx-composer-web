@@ -1,23 +1,23 @@
 /**
  * api/offer.js
- * Server-side authoritative Global Pricing (INR & USD), 23-Hour Launch Campaign,
+ * Server-side authoritative Global Pricing (INR & USD), 24-Hour Limited-Time Promotional Offer,
  * Admin Campaign Configuration, and Anonymized Conversion Analytics.
  */
 
 const { handleCors, memoryStore } = require('./_shared');
 
-const DEFAULT_STARTS_AT = '2026-12-01T00:00:00Z';
-const DEFAULT_EXPIRES_AT = '2026-12-02T22:19:43Z';
-const CYCLE_DURATION_MS = 24 * 60 * 60 * 1000; // Recurring 24-hour global promotional cycle
+const DEFAULT_STARTS_AT = '2026-12-12T18:20:00Z';
+const DEFAULT_EXPIRES_AT = '2026-12-13T18:20:00Z';
+const CYCLE_DURATION_MS = 24 * 60 * 60 * 1000; // 24-hour promotional window
 
 // Server-side mutable campaign config (configurable only by authenticated admins)
 const campaignConfig = {
   active: true,
-  recurring_24h: true,
+  recurring_24h: String(process.env.LAUNCH_OFFER_RECURRING_24H || 'false').trim().toLowerCase() === 'true',
   starts_at: (process.env.LAUNCH_OFFER_STARTS_AT || DEFAULT_STARTS_AT).trim(),
   expires_at: (process.env.LAUNCH_OFFER_EXPIRES_AT || DEFAULT_EXPIRES_AT).trim(),
-  inr_regular_paise: 99900,
-  inr_launch_paise: 19900,
+  inr_regular_paise: 19900,
+  inr_launch_paise: 9900,
   usd_regular_cents: 2495,
   usd_launch_cents: 399,
   usd_enabled: String(process.env.RAZORPAY_INTERNATIONAL_ENABLED || 'true').trim().toLowerCase() !== 'false',

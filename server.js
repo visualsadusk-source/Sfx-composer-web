@@ -30,7 +30,7 @@ if (!process.env.SFX_LIBRARY_DRIVE_FILE_ID) {
   process.env.SFX_LIBRARY_DRIVE_FILE_ID = '1rF1f3KEKSpri1KoZqP8SCv-Q0-NYxvGD';
 }
 if (!process.env.PRICE_INR) {
-  process.env.PRICE_INR = '199';
+  process.env.PRICE_INR = '99';
 }
 
 // Serverless API handlers

@@ -1631,11 +1631,11 @@
               <div class="form-row">
                 <div class="form-group">
                   <label for="camp-inr-regular">India Regular Price (INR)</label>
-                  <input type="number" id="camp-inr-regular" class="form-control" value="999" min="1" step="1" />
+                  <input type="number" id="camp-inr-regular" class="form-control" value="199" min="1" step="1" />
                 </div>
                 <div class="form-group">
-                  <label for="camp-inr-launch">India Launch Price (INR)</label>
-                  <input type="number" id="camp-inr-launch" class="form-control" value="199" min="1" step="1" />
+                  <label for="camp-inr-launch">India Promo Price (INR)</label>
+                  <input type="number" id="camp-inr-launch" class="form-control" value="99" min="1" step="1" />
                 </div>
               </div>
               <div class="form-row">
@@ -2338,13 +2338,13 @@
           var data = await res.json();
           if (!res.ok || !data.ok) throw new Error(data.message || 'Unable to load campaign report');
           var c = data.campaign;
-          badge.textContent = c.offer_active ? 'ACTIVE (80% OFF)' : 'EXPIRED / REGULAR PRICE';
+          badge.textContent = c.offer_active ? ('ACTIVE (' + (c.discount_percent || 50) + '% OFF)') : 'EXPIRED / REGULAR PRICE';
           document.getElementById('camp-active').checked = Boolean(c.campaign_enabled);
           document.getElementById('camp-usd-enabled').checked = Boolean(c.usd_enabled);
           document.getElementById('camp-starts-at').value = c.starts_at_iso || '';
           document.getElementById('camp-expires-at').value = c.expires_at_iso || '';
-          document.getElementById('camp-inr-regular').value = c.regular_price_inr || 999;
-          document.getElementById('camp-inr-launch').value = c.launch_price_inr || 199;
+          document.getElementById('camp-inr-regular').value = c.regular_price_inr || 199;
+          document.getElementById('camp-inr-launch').value = c.launch_price_inr || 99;
           document.getElementById('camp-usd-regular').value = (c.pricing.USD.regular_minor / 100).toFixed(2);
           document.getElementById('camp-usd-launch').value = (c.pricing.USD.launch_minor / 100).toFixed(2);
           document.getElementById('camp-stat-total').textContent = String(data.purchases.total);

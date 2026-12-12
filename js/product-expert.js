@@ -18,7 +18,7 @@
   var SUGGESTED_QUESTIONS = [
     'What is SFX Composer?',
     'What features does it offer?',
-    "What's included in the ₹199 bundle?",
+    "What's included in the ₹99 bundle?",
     'How does the AI SFX Assistant work?',
     'How do I install the plugin?',
     'Is it compatible with Premiere Pro and After Effects?'
@@ -34,7 +34,7 @@
       phrases: ['hello', 'hi', 'hey', 'namaste', 'good morning', 'good evening', 'hii', 'helo'],
       keywords: ['hi', 'hello', 'hey', 'namaste'],
       answer:
-        "Hello! 👋 I'm Your Personal Product Expert for SFX Composer. Ask me about the ₹199 Ultimate Bundle, the 6GB / 17,111+ SFX Library, BGM Flow, Audio Tools, presets, installation, updates, or troubleshooting.",
+        "Hello! 👋 I'm Your Personal Product Expert for SFX Composer. Ask me about the ₹99 24-Hour Offer (regular ₹199) Ultimate Bundle, the 6GB / 17,111+ SFX Library, BGM Flow, Audio Tools, presets, installation, updates, or troubleshooting.",
       followUp:
         'You can click any suggested question above or ask about a specific feature like BGM Flow, Waveform Trimmer, or installation.'
     },
@@ -49,12 +49,12 @@
     },
     {
       id: 'pricing',
-      phrases: ['how much', 'what is the price', 'whats included in the 199', '199 bundle', 'one-time payment', 'kitne ka hai', 'kitna price', 'pricing', 'cost', 'buy', 'subscription'],
-      keywords: ['price', 'cost', '199', '₹199', 'bundle', 'buy', 'purchase', 'subscription', 'lifetime', 'kitne', 'daam', 'rupees', 'payment', 'razorpay'],
+      phrases: ['how much', 'what is the price', 'whats included in the 99', 'whats included in the 199', '99 bundle', '199 bundle', 'one-time payment', 'kitne ka hai', 'kitna price', 'pricing', 'cost', 'buy', 'subscription'],
+      keywords: ['price', 'cost', '99', '₹99', '199', '₹199', 'bundle', 'buy', 'purchase', 'subscription', 'lifetime', 'kitne', 'daam', 'rupees', 'payment', 'razorpay'],
       answer:
-        'The **SFX Composer Ultimate Bundle** is a **₹199 one-time payment** (no monthly or annual subscriptions).\n\nWhat is included:\n• SFX Composer Pro desktop extension (.zxp for Windows & macOS)\n• Lifetime activation license key\n• Complete 6GB Master SFX Library (20 organized folders, 4,500+ 24-bit / 48kHz WAVs)\n• Commercial Royalty-Free Audio License\n• Lifetime access to the My License & Downloads portal\n\nSee [Pricing](index.html#pricing) to purchase.',
+        'The **SFX Composer Ultimate Bundle** is available now for a **₹99 one-time payment** during our 24-hour limited-time offer (regular price ₹199 — zero monthly or annual subscriptions).\n\nWhat is included:\n• SFX Composer Pro desktop extension (.zxp for Windows & macOS)\n• Lifetime activation license key\n• Complete 6GB Master SFX Library (20 organized folders, 4,500+ 24-bit / 48kHz WAVs)\n• Commercial Royalty-Free Audio License\n• Lifetime access to the My License & Downloads portal\n\nSee [Pricing](index.html#pricing) to purchase.',
       followUp:
-        'Immediately after your ₹199 Razorpay checkout, your payment is verified server-side, your license key is generated on screen, and both the .zxp installer and 6GB SFX Library unlock in My License & Downloads.'
+        'Immediately after your ₹99 Razorpay checkout, your payment is verified server-side, your license key is generated on screen, and both the .zxp installer and 6GB SFX Library unlock in My License & Downloads.'
     },
     {
       id: 'compatibility',
@@ -178,7 +178,7 @@
       phrases: ['how do i install', 'install the plugin', 'installation', 'activate license', 'kaise install', 'setup'],
       keywords: ['install', 'installation', 'zxp', 'activate', 'activation', 'license', 'key', 'extension', 'setup', 'kaise'],
       answer:
-        'To install and activate SFX Composer:\n1. Purchase the ₹199 bundle on [Pricing](index.html#pricing) to receive your license key immediately.\n2. Download the `.zxp` installer and 6GB SFX Library from **My License & Downloads**.\n3. Install the `.zxp` file using a ZXP installer (such as ZXPInstaller or Anastasiy’s Extension Manager) for Windows or macOS.\n4. Restart Premiere Pro or After Effects, open **Window → Extensions → SFX Composer**, and enter your license key.',
+        'To install and activate SFX Composer:\n1. Grab the bundle on [Pricing](index.html#pricing) (₹99 during the 24h offer; regular ₹199) to receive your license key immediately.\n2. Download the `.zxp` installer and 6GB SFX Library from **My License & Downloads**.\n3. Install the `.zxp` file using a ZXP installer (such as ZXPInstaller or Anastasiy’s Extension Manager) for Windows or macOS.\n4. Restart Premiere Pro or After Effects, open **Window → Extensions → SFX Composer**, and enter your license key.',
       followUp:
         'If you ever lose your download link or license key, open **My License & Downloads** using your purchase email and Razorpay Payment ID, or email [sfxcomposer@gmail.com](mailto:sfxcomposer@gmail.com).'
     },
@@ -189,7 +189,7 @@
       answer:
         'SFX Composer includes a built-in **Update Manager** that checks **GitHub Releases** for newer versions of the `.zxp` extension. When an update is available, you can download the latest release package and install it over your existing extension without losing your library or license.',
       followUp:
-        'Your ₹199 one-time purchase includes lifetime access to your license and portal downloads.'
+        'Your one-time purchase includes lifetime access to your license and portal downloads.'
     },
     {
       id: 'troubleshooting',
@@ -235,7 +235,7 @@
   function normalize(str) {
     return String(str || '')
       .toLowerCase()
-      .replace(/[₹]/g, '199 ')
+      .replace(/[₹]/g, 'rupees ')
       .replace(/[^\w\s\u0900-\u097F.]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
@@ -414,7 +414,7 @@
         '<div class="sfx-pe-messages" id="sfx-pe-messages" aria-live="polite"></div>' +
 
         '<form class="sfx-pe-form" id="sfx-pe-form">' +
-          '<input type="text" class="sfx-pe-input" id="sfx-pe-input" placeholder="Ask about features, ₹199 bundle, install..." autocomplete="off" maxlength="600" />' +
+          '<input type="text" class="sfx-pe-input" id="sfx-pe-input" placeholder="Ask about features, ₹99 bundle, install..." autocomplete="off" maxlength="600" />' +
           '<button type="submit" class="sfx-pe-send" id="sfx-pe-send" title="Send message" aria-label="Send message">' +
             '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>' +
           '</button>' +

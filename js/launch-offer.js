@@ -5,14 +5,16 @@
 (function (window, document) {
   'use strict';
 
-  var DEFAULT_STARTS_AT_MS = Date.parse('2026-12-01T00:00:00Z');
+  var DEFAULT_STARTS_AT_MS = Date.parse('2026-12-12T18:20:00Z');
+  var DEFAULT_EXPIRES_AT_MS = Date.parse('2026-12-13T18:20:00Z');
   var CYCLE_DURATION_MS = 24 * 60 * 60 * 1000;
   var REGION_STORAGE_KEY = 'sfx_selected_region';
 
   // Closure-private server-synced state (cannot be tampered via localStorage)
   var startsAtMs = DEFAULT_STARTS_AT_MS;
-  var expiresAtMs = DEFAULT_STARTS_AT_MS + (Math.floor(Math.max(0, Date.now() - DEFAULT_STARTS_AT_MS) / CYCLE_DURATION_MS) + 1) * CYCLE_DURATION_MS;
-  var recurring24h = true;
+  var expiresAtMs = DEFAULT_EXPIRES_AT_MS;
+  var recurring24h = false;
+  var serverOfferEnabled = true;
   var clockOffsetMs = 0;
   var syncedFromServer = false;
   var usdEnabled = true;
@@ -24,11 +26,11 @@
     INR: {
       currency: 'INR',
       symbol: '₹',
-      regular_display: '₹999',
-      launch_display: '₹199',
-      regular_minor: 99900,
-      launch_minor: 19900,
-      discount_percent: 80,
+      regular_display: '₹199',
+      launch_display: '₹99',
+      regular_minor: 19900,
+      launch_minor: 9900,
+      discount_percent: 50,
       gateway_ready: true
     },
     USD: {
@@ -203,6 +205,12 @@
     if (checkoutSubmitLabel) {
       checkoutSubmitLabel.textContent = 'Pay ' + activeDisplay + ' via Razorpay';
     }
+    var cpnBrkOrig = document.getElementById('cpn-brk-orig');
+    if (cpnBrkOrig) cpnBrkOrig.textContent = activeDisplay;
+    var cpnBrkFinal = document.getElementById('cpn-brk-final');
+    if (cpnBrkFinal && document.getElementById('checkout-coupon-breakdown')?.style.display === 'none') {
+      cpnBrkFinal.textContent = activeDisplay;
+    }
     var usdNotice = document.getElementById('checkout-usd-notice');
     if (usdNotice) {
       usdNotice.style.display = (cur === 'USD' && !usdEnabled) ? 'block' : 'none';
@@ -215,13 +223,13 @@
 
   function tick() {
     var nowMs = getServerNowMs();
-    if (recurring24h && nowMs >= expiresAtMs) {
+    if (recurring24h && serverOfferEnabled && nowMs >= expiresAtMs) {
       var elapsed = Math.max(0, nowMs - startsAtMs);
       var cycleIndex = Math.floor(elapsed / CYCLE_DURATION_MS);
       expiresAtMs = startsAtMs + (cycleIndex + 1) * CYCLE_DURATION_MS;
     }
-    var remainingMs = Math.max(0, expiresAtMs - nowMs);
-    if (remainingMs <= 0) {
+    var remainingMs = (serverOfferEnabled && nowMs >= startsAtMs) ? Math.max(0, expiresAtMs - nowMs) : 0;
+    if (!serverOfferEnabled || remainingMs <= 0) {
       if (!expiredEventSent) {
         expiredEventSent = true;
         trackEvent('campaign_expired');
@@ -272,7 +280,8 @@
         if (data && data.ok && typeof data.expires_at_ms === 'number' && typeof data.server_now_ms === 'number') {
           if (typeof data.starts_at_ms === 'number') startsAtMs = data.starts_at_ms;
           expiresAtMs = data.expires_at_ms;
-          recurring24h = data.recurring_24h !== false;
+          recurring24h = data.recurring_24h === true;
+          serverOfferEnabled = Boolean(data.offer_active);
           clockOffsetMs = data.server_now_ms - Date.now();
           usdEnabled = Boolean(data.usd_enabled);
           if (data.pricing && data.pricing.INR) pricing.INR = Object.assign({}, pricing.INR, data.pricing.INR);
@@ -339,8 +348,9 @@
   Object.defineProperty(window, 'SFX_LAUNCH_OFFER', {
     value: Object.freeze({
       getState: function () {
-        var remainingMs = Math.max(0, expiresAtMs - getServerNowMs());
-        var active = remainingMs > 0;
+        var nowMs = getServerNowMs();
+        var remainingMs = (serverOfferEnabled && nowMs >= startsAtMs) ? Math.max(0, expiresAtMs - nowMs) : 0;
+        var active = serverOfferEnabled && remainingMs > 0;
         var cur = getActiveCurrency();
         var p = pricing[cur];
         return Object.freeze({

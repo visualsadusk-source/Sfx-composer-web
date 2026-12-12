@@ -103,8 +103,8 @@ test('All 4 pages display official support email sfxcomposer@gmail.com prominent
   });
 });
 
-test('Homepage clearly states ₹199 one-time payment with no subscriptions', () => {
-  assert.ok(indexHtml.includes('₹199'), 'index.html missing ₹199 price');
+test('Homepage clearly states ₹99 one-time payment with no subscriptions', () => {
+  assert.ok(indexHtml.includes('₹99'), 'index.html missing ₹99 price');
   assert.ok(indexHtml.includes('One-time payment') || indexHtml.includes('one-time payment'), 'index.html missing One-time payment');
 });
 

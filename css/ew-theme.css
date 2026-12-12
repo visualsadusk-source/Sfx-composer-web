@@ -2284,8 +2284,11 @@ footer {
 .ew-regular-only-inline {
   display: none;
 }
+.ew-regular-only-block {
+  display: none;
+}
 
-/* Expired Launch Offer State — automatically removes promo & shows regular ₹999 */
+/* Expired 24h Offer State — removes promo/countdown & shows clear expiration notice + regular ₹199 price */
 html.sfx-offer-expired .ew-launch-offer,
 html.sfx-offer-expired .ew-offer-only-inline,
 html.sfx-offer-expired .ew-offer-only-flex {
@@ -2294,6 +2297,18 @@ html.sfx-offer-expired .ew-offer-only-flex {
 
 html.sfx-offer-expired .ew-regular-only-inline {
   display: inline;
+}
+html.sfx-offer-expired .ew-regular-only-block {
+  display: block;
+}
+.ew-offer-ended-notice {
+  background: rgba(148, 163, 184, 0.08);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  color: #cbd5e1;
+  margin-bottom: 14px;
 }
 
 @media (max-width: 600px) {

@@ -1,8 +1,8 @@
 /**
  * api/create-order.js
  * Separate backend order creation handlers for:
- *   1. createIndiaOrder()         — Strictly INR (19900 paise launch / 99900 regular)
- *   2. createInternationalOrder() — Strictly USD (399 cents launch / 2495 regular)
+ *   1. createIndiaOrder()         — Strictly INR (9900 paise 24h promo / 19900 regular)
+ *   2. createInternationalOrder() — Strictly USD (399 cents promo / 2495 regular)
  * Never trusts frontend-submitted prices and never silently falls back USD -> INR.
  */
 
@@ -80,7 +80,7 @@ async function createRegionalOrder(req, res, forcedCurrency) {
   }
 
   const currencyPricing = offerState.pricing[currency];
-  const baseAmountMinor = currencyPricing.active_minor; // 19900 paise (INR) or 399 cents (USD)
+  const baseAmountMinor = currencyPricing.active_minor; // 9900 paise (24h promo) / 19900 (regular) INR, or 399 cents USD
   const baseAmountMajor = Number((baseAmountMinor / 100).toFixed(2));
   const cleanCouponCode = String(body.coupon_code || '').trim().toUpperCase();
   const requestedProduct = String(body.product || 'sfx_composer_bundle').trim().toLowerCase();

@@ -10,8 +10,8 @@
     SUPABASE_URL: 'https://wyjazmiihwjlrkggeeez.supabase.co',
     SUPABASE_ANON_KEY: 'sb_publishable_UaQZtILaSTJgDudLnAdQ_w_xIe0-xYh',
     FUNCTIONS_URL: 'https://wyjazmiihwjlrkggeeez.supabase.co/functions/v1',
-    PRICE_INR: 199,
-    PRICE_PAISE: 19900,
+    PRICE_INR: 99,
+    PRICE_PAISE: 9900,
     CURRENCY: 'INR'
   };
 

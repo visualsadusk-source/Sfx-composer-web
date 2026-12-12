@@ -396,7 +396,7 @@
     function getCheckoutPayBtnHtml() {
       var st = window.SFX_LAUNCH_OFFER && typeof window.SFX_LAUNCH_OFFER.getState === 'function'
         ? window.SFX_LAUNCH_OFFER.getState()
-        : { active_display: '₹199', selected_currency: 'INR' };
+        : { active_display: '₹99', selected_currency: 'INR' };
       return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg> <span id="checkout-submit-label">Pay ' + st.active_display + ' via Razorpay</span>';
     }
 
@@ -520,7 +520,7 @@
         : null;
       if (st) {
         var cur = st.selected_currency === 'USD' ? 'USD' : 'INR';
-        var basePrice = cur === 'USD' ? (st.offer_active ? 3.99 : 24.95) : (st.offer_active ? 199 : 999);
+        var basePrice = cur === 'USD' ? (st.offer_active ? 3.99 : 24.95) : (st.offer_active ? 99 : 199);
         var fmt = formatMoney(basePrice, cur);
         if (checkoutTotalEl) checkoutTotalEl.textContent = fmt;
         if (checkoutSubmitLabelEl) checkoutSubmitLabelEl.textContent = 'Pay ' + fmt + ' via Razorpay';
@@ -788,6 +788,12 @@
       if (issuedKeyVal) issuedKeyVal.textContent = result.license_key;
       if (successEmailDisp) successEmailDisp.textContent = result.email;
       if (successPayIdDisp) successPayIdDisp.textContent = result.payment_id;
+      var successAmtDisp = document.getElementById('success-amount-display');
+      if (successAmtDisp) {
+        var cur = String(result.currency || 'INR').toUpperCase();
+        var amtVal = result.final_amount != null ? result.final_amount : (result.amount != null ? result.amount : 99);
+        successAmtDisp.textContent = formatMoney(amtVal, cur);
+      }
       if (successEmailStatusDisp) {
         successEmailStatusDisp.textContent = 'Instant Website Access Active';
         successEmailStatusDisp.style.color = 'var(--sfx-positive)';
@@ -1313,6 +1319,9 @@
       if (statusBanner) {
         statusBanner.style.display = 'block';
         if (!isPaid) {
+          var activeDisplayPrice = (window.SFX_LAUNCH_OFFER && typeof window.SFX_LAUNCH_OFFER.getState === 'function')
+            ? window.SFX_LAUNCH_OFFER.getState().active_display
+            : '₹99';
           statusBanner.innerHTML = 
             '<div class="sfx-dashboard-card" style="border: 1px solid rgba(255, 69, 58, 0.4); background: rgba(255, 69, 58, 0.05); padding: 16px; margin-bottom: 4px;">' +
               '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 8px;">' +
@@ -1322,7 +1331,7 @@
                 'No verified purchase was found for this email address. Please make sure to enter the exact email used during checkout.' +
               '</p>' +
               '<button type="button" id="cdm-btn-upgrade-checkout" class="sfx-site-btn-primary" style="width: 100%; justify-content: center; height: 38px; font-size: 13px; font-weight: 700;">' +
-                'Purchase SFX Composer (₹199)' +
+                'Purchase SFX Composer (' + escapeHtml(activeDisplayPrice) + ')' +
               '</button>' +
             '</div>';
 

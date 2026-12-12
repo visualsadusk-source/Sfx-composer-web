@@ -139,14 +139,14 @@ async function runVerification() {
 
   console.log('\n--- TEST GROUP 2: BACKEND HEALTH & CONFIGURATION ---');
 
-  await check('/api/health endpoint reports LIVE Razorpay configuration and ₹199 pricing', async () => {
+  await check('/api/health endpoint reports LIVE Razorpay configuration and ₹99 pricing', async () => {
     const res = await makeRequest('/api/health', 'GET');
     assert.strictEqual(res.status, 200);
     assert.ok(res.body.ok);
     assert.strictEqual(res.body.razorpay.is_live, true, 'Backend should be running in LIVE mode');
     assert.strictEqual(res.body.razorpay.key_id, LIVE_KEY_ID);
-    assert.strictEqual(res.body.pricing.amount_inr, 199);
-    assert.strictEqual(res.body.pricing.amount_paise, 19900);
+    assert.strictEqual(res.body.pricing.amount_inr, 99);
+    assert.strictEqual(res.body.pricing.amount_paise, 9900);
     assert.strictEqual(res.body.pricing.currency, 'INR');
   });
 
@@ -159,12 +159,12 @@ async function runVerification() {
   });
 
   let liveOrderId = '';
-  await check('/api/create-order creates authentic Razorpay order for ₹199 via live API', async () => {
+  await check('/api/create-order creates authentic Razorpay order for ₹99 via live API', async () => {
     const res = await makeRequest('/api/create-order', 'POST', { email: 'studio.editor@example.com' });
     assert.strictEqual(res.status, 200, 'Order creation should succeed with 200');
     assert.ok(res.body.ok);
     assert.ok(res.body.order_id && res.body.order_id.startsWith('order_'), 'Must return valid Razorpay order ID');
-    assert.strictEqual(res.body.amount, 19900, 'Amount must be 19900 paise (₹199)');
+    assert.strictEqual(res.body.amount, 9900, 'Amount must be 9900 paise (₹99)');
     assert.strictEqual(res.body.currency, 'INR', 'Currency must be INR');
     assert.strictEqual(res.body.key_id, LIVE_KEY_ID, 'Must return client Key ID');
     liveOrderId = res.body.order_id;
@@ -240,7 +240,7 @@ async function runVerification() {
         entity: {
           id: 'pay_wh_' + Date.now().toString(36),
           order_id: 'order_wh_' + Date.now().toString(36),
-          amount: 19900,
+          amount: 9900,
           currency: 'INR',
           email: 'webhook.customer@example.com'
         }
@@ -277,7 +277,7 @@ async function runVerification() {
     assert.ok(js.includes('getEndpoints'), 'Must define getEndpoints routing helper');
     assert.ok(js.includes('/api/create-order'), 'Must support /api/create-order');
     assert.ok(js.includes('/api/verify-payment'), 'Must support /api/verify-payment');
-    assert.ok(js.includes('PRICE_PAISE: 19900'), 'Must enforce 19900 paise');
+    assert.ok(js.includes('PRICE_PAISE: 9900'), 'Must enforce 9900 paise');
     assert.ok(js.includes("CURRENCY: 'INR'"), 'Must enforce INR currency');
   });
 

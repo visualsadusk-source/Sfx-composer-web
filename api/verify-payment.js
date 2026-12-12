@@ -69,8 +69,10 @@ module.exports = async function handler(req, res) {
   }
 
   // 2. Query Razorpay API for live capture & authoritative discounted amount check
+  const { getOfferState } = require('./offer');
+  const activeOffer = getOfferState();
   const cachedOrderCheck = memoryStore.orders.get(razorpay_order_id);
-  const expectedAmountMinor = (cachedOrderCheck && cachedOrderCheck.amount) ? Number(cachedOrderCheck.amount) : 19900;
+  const expectedAmountMinor = (cachedOrderCheck && cachedOrderCheck.amount) ? Number(cachedOrderCheck.amount) : activeOffer.active_price_paise;
   const expectedCurrency = (cachedOrderCheck && cachedOrderCheck.currency) ? String(cachedOrderCheck.currency).toUpperCase() : 'INR';
 
   if (rzpKeyId && rzpKeySecret) {
@@ -160,7 +162,7 @@ module.exports = async function handler(req, res) {
     const verifiedCurrency = (cachedOrder && cachedOrder.currency) || String(body.currency || 'INR').trim().toUpperCase();
     const verifiedAmountMajor = (cachedOrder && cachedOrder.amount)
       ? Number((cachedOrder.amount / 100).toFixed(2))
-      : (body.amount ? Number((body.amount / 100).toFixed(2)) : (verifiedCurrency === 'USD' ? 3.99 : 199.00));
+      : (body.amount ? Number((body.amount / 100).toFixed(2)) : (verifiedCurrency === 'USD' ? (activeOffer.pricing.USD.active_minor / 100) : activeOffer.active_price_inr));
 
     await fetch(`${SUPABASE_URL}/rest/v1/rpc/sfx_record_payment_order`, {
       method: 'POST',
@@ -239,13 +241,18 @@ module.exports = async function handler(req, res) {
   memoryStore.processedPayments.add(razorpay_payment_id);
   
   // Record verified purchase
+  const fallbackMajor = (cachedOrder && cachedOrder.amount)
+    ? Number((cachedOrder.amount / 100).toFixed(2))
+    : (body.amount ? Number((body.amount / 100).toFixed(2)) : activeOffer.active_price_inr);
+  const resolvedCur = (cachedOrder && cachedOrder.currency) ? String(cachedOrder.currency).toUpperCase() : 'INR';
+
   memoryStore.purchases.set(razorpay_payment_id, {
     order_id: razorpay_order_id,
     payment_id: razorpay_payment_id,
     email: cleanEmail,
     name: name || '',
-    amount: (body.amount ? body.amount / 100 : 199),
-    currency: 'INR',
+    amount: fallbackMajor,
+    currency: resolvedCur,
     product_id: productId,
     product_name: productName,
     payment_status: 'completed',
@@ -275,8 +282,8 @@ module.exports = async function handler(req, res) {
       name: name || '',
       product_id: productId,
       product_name: productName,
-      amount: (body.amount ? body.amount / 100 : 199),
-      currency: 'INR',
+      amount: fallbackMajor,
+      currency: resolvedCur,
       status: 'active',
       created_at: new Date().toISOString()
     });
@@ -297,8 +304,9 @@ module.exports = async function handler(req, res) {
     order_id: razorpay_order_id,
     payment_id: razorpay_payment_id,
     token: sessionToken,
-    amount: (body.amount ? body.amount / 100 : 199),
-    currency: 'INR',
+    amount: fallbackMajor,
+    final_amount: fallbackMajor,
+    currency: resolvedCur,
     delivery: {
       mode: 'web_dashboard',
       status: 'ready',
