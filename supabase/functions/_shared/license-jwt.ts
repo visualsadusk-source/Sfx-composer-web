@@ -6,12 +6,12 @@
 
 export interface EntitlementTokenClaims {
   email: string;
-  licenseType: 'paid' | 'trial';
+  licenseType: 'paid';
   deviceId: string;
   offlineGraceDays: number;
-  trialExpiresAtIso?: string | null;
+  expiresAtIso?: string | null;
   entitlements: {
-    plan: 'pro' | 'trial_72h';
+    plan: 'pro';
     core_features: boolean;
     master_sfx_library: boolean;
     premium_sfx_download: boolean;
@@ -61,19 +61,9 @@ export async function signEntitlementJwt(claims: EntitlementTokenClaims): Promis
   if (!key) return null;
 
   const nowSec = Math.floor(Date.now() / 1000);
-  const isTrial = claims.licenseType === 'trial';
-  let trialExpSec: number | null = null;
-  if (isTrial && claims.trialExpiresAtIso) {
-    const ms = new Date(claims.trialExpiresAtIso).getTime();
-    if (Number.isFinite(ms) && ms > 0) {
-      trialExpSec = Math.floor(ms / 1000);
-    }
-  }
 
   // Offline grace timestamp is baked into the signed JWT so localStorage edits cannot extend it
-  const offlineGraceUntilSec = isTrial
-    ? (trialExpSec || (nowSec + 72 * 3600))
-    : (nowSec + Math.max(1, claims.offlineGraceDays || 7) * 86400);
+  const offlineGraceUntilSec = nowSec + Math.max(1, claims.offlineGraceDays || 7) * 86400;
 
   const header = { alg: 'ES256', typ: 'JWT', kid: 'sfx-lic-2026-v1' };
   const payload = {
@@ -84,7 +74,6 @@ export async function signEntitlementJwt(claims: EntitlementTokenClaims): Promis
     iat: nowSec,
     exp: offlineGraceUntilSec,
     offline_grace_until: offlineGraceUntilSec,
-    trial_expires_at: trialExpSec,
     ent: claims.entitlements
   };
 

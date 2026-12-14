@@ -1,6 +1,5 @@
 import { getSupabaseSecretKey } from '../_shared/supabase-admin.ts';
 import { corsHeaders, handleCors } from '../_shared/cors.ts';
-import { sha256 as sha256Upper, verifyEcdsaDeviceProof } from '../_shared/crypto.ts';
 import { signEntitlementJwt } from '../_shared/license-jwt.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
@@ -69,13 +68,7 @@ Deno.serve(async (req: Request) => {
       email,
       license_key,
       device_id,
-      device_name,
-      hardware_fingerprint,
-      device_pub_key,
-      device_public_key_spki,
-      nonce,
-      timestamp,
-      signature
+      device_name
     } = body;
 
     if (!email || !license_key || !device_id) {
@@ -93,7 +86,6 @@ Deno.serve(async (req: Request) => {
     const cleanKey = String(license_key).trim().toUpperCase();
     const cleanDeviceId = String(device_id).trim();
     const cleanDeviceName = String(device_name || 'Workstation').trim();
-    const rawHwId = String(hardware_fingerprint || cleanDeviceId).trim();
 
     if (!cleanEmail.includes('@')) {
       return new Response(JSON.stringify({
@@ -129,18 +121,6 @@ Deno.serve(async (req: Request) => {
     const rawActivationToken = generateSecureToken();
     const tokenHash = await sha256Token(rawActivationToken);
 
-    // ── Hardware-Bound 72-Hour Trial Check (Paid licenses skip this block untouched) ──
-    let trialMeta: {
-      isTrial: boolean;
-      trialId?: string;
-      licenseId?: string;
-      activatedAt?: string;
-      expiresAt?: string;
-      isFirstActivation?: boolean;
-      hwHash?: string;
-      hwMasked?: string;
-    } = { isTrial: false };
-
     const { data: licCheck } = await supabase
       .from('licenses')
       .select('id, license_type, status, expires_at, customers!inner(email)')
@@ -174,110 +154,15 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    if (licCheck.license_type === 'trial') {
-      // 1. Reject empty, trivially short, or browser-spoofed hardware IDs
-      if (rawHwId.length < 16 || /^browser[_-]/i.test(rawHwId)) {
-        return new Response(JSON.stringify({
-          ok: false,
-          code: 'INVALID_HARDWARE_IDENTITY',
-          message: 'A verified desktop hardware identity from the SFX Composer plugin is required to activate a free trial.'
-        }), {
-          status: 400,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        });
-      }
-
-      // 2. Require and verify ECDSA P-256 device proof + fresh timestamp + single-use nonce
-      const tsNum = Number(timestamp);
-      const nowMs = Date.now();
-      const pubKeyInput = device_pub_key || device_public_key_spki;
-      if (!pubKeyInput || !nonce || !signature || !Number.isFinite(tsNum) || Math.abs(nowMs - tsNum) > 120_000) {
-        return new Response(JSON.stringify({
-          ok: false,
-          code: 'INVALID_DEVICE_PROOF',
-          message: 'Cryptographically signed device proof (ECDSA key, fresh timestamp, and nonce) is required for trial activation.'
-        }), {
-          status: 403,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        });
-      }
-
-      const cleanNonce = String(nonce).trim();
-      const proofMessage = `${cleanEmail}|${cleanKey}|${cleanDeviceId}|${cleanNonce}|${tsNum}`;
-      const proofValid = await verifyEcdsaDeviceProof(pubKeyInput, proofMessage, String(signature));
-      if (!proofValid) {
-        return new Response(JSON.stringify({
-          ok: false,
-          code: 'INVALID_DEVICE_SIGNATURE',
-          message: 'Device cryptographic signature verification failed.'
-        }), {
-          status: 403,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        });
-      }
-
-      // 3. Atomically consume single-use nonce (prevents replay attacks)
-      const deviceIdHashUpper = await sha256Upper(cleanDeviceId);
-      const { data: nonceRes, error: nonceErr } = await supabase.rpc('sfx_consume_trial_nonce_v1', {
-        p_nonce: String(nonce).trim(),
-        p_device_id_hash: deviceIdHashUpper
+    if (String(licCheck.license_type || '').toLowerCase() === 'trial') {
+      return new Response(JSON.stringify({
+        ok: false,
+        code: 'TRIAL_DISCONTINUED',
+        message: 'The free trial program has been discontinued. Please purchase a license at sfxcomposer.in to continue.'
+      }), {
+        status: 403,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
-      if (nonceErr || !nonceRes?.ok) {
-        return new Response(JSON.stringify({
-          ok: false,
-          code: nonceRes?.code || 'INVALID_NONCE',
-          message: nonceRes?.message || 'Activation nonce is invalid, expired, or already used.'
-        }), {
-          status: 403,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        });
-      }
-
-      const hwHash = await sha256Token(rawHwId);
-      const hwMasked = `hw_${hwHash.slice(0, 6)}...${hwHash.slice(-4)}`;
-
-      // Atomic PostgreSQL transaction (FOR UPDATE row lock + UNIQUE hardware registry)
-      // prevents concurrent duplicate activations and multi-Gmail device bypass
-      const { data: atomicRes, error: atomicErr } = await supabase.rpc('sfx_activate_trial_hardware_v1', {
-        p_license_id: licCheck.id,
-        p_email: cleanEmail,
-        p_hw_hash: hwHash,
-        p_hw_masked: hwMasked,
-        p_device_name: cleanDeviceName
-      });
-
-      if (atomicErr) {
-        return new Response(JSON.stringify({
-          ok: false,
-          code: 'DATABASE_ERROR',
-          message: atomicErr.message || 'Unable to verify hardware trial eligibility.'
-        }), {
-          status: 500,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        });
-      }
-
-      if (!atomicRes || !atomicRes.ok) {
-        return new Response(JSON.stringify({
-          ok: false,
-          code: atomicRes?.code || 'TRIAL_ACTIVATION_REJECTED',
-          message: atomicRes?.message || 'Trial activation was rejected.'
-        }), {
-          status: 403,
-          headers: { ...corsHeaders, 'Content-Type': 'application/json' }
-        });
-      }
-
-      trialMeta = {
-        isTrial: true,
-        trialId: atomicRes.trial_id,
-        licenseId: licCheck.id,
-        activatedAt: String(atomicRes.activated_at || new Date().toISOString()),
-        expiresAt: String(atomicRes.expires_at || ''),
-        isFirstActivation: Boolean(atomicRes.is_first_activation),
-        hwHash,
-        hwMasked
-      };
     }
 
     // Call PostgreSQL stored procedure sfx_activate_license_v2
@@ -311,16 +196,14 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const resolvedExpiresAt = trialMeta.isTrial ? trialMeta.expiresAt : (licCheck?.expires_at || null);
+    const resolvedExpiresAt = licCheck?.expires_at || null;
     const entitlementToken = await signEntitlementJwt({
       email: String(data.email || cleanEmail),
-      licenseType: trialMeta.isTrial ? 'trial' : 'paid',
+      licenseType: 'paid',
       deviceId: cleanDeviceId,
-      offlineGraceDays: trialMeta.isTrial ? 0 : 7,
-      trialExpiresAtIso: resolvedExpiresAt,
-      entitlements: trialMeta.isTrial
-        ? { plan: 'trial_72h', core_features: true, master_sfx_library: false, premium_sfx_download: false }
-        : { plan: 'pro', core_features: true, master_sfx_library: true, premium_sfx_download: true }
+      offlineGraceDays: 7,
+      expiresAtIso: resolvedExpiresAt,
+      entitlements: { plan: 'pro', core_features: true, master_sfx_library: true, premium_sfx_download: true }
     });
 
     return new Response(JSON.stringify({
@@ -330,16 +213,11 @@ Deno.serve(async (req: Request) => {
       entitlement_token: entitlementToken,
       email: data.email,
       max_devices: data.max_devices,
-      license_type: trialMeta.isTrial ? 'trial' : (licCheck?.license_type || 'lifetime'),
-      activated_at: trialMeta.isTrial ? trialMeta.activatedAt : undefined,
+      license_type: licCheck?.license_type || 'lifetime',
       expires_at: resolvedExpiresAt,
       server_now: new Date().toISOString(),
-      entitlements: trialMeta.isTrial
-        ? { plugin: true, premium_features: false, sfx_library: false, offline_grace_days: 0 }
-        : { plugin: true, premium_features: true, sfx_library: true, offline_grace_days: 7 },
-      message: trialMeta.isTrial
-        ? '72-Hour Free Trial Activated! Welcome to SFX Composer.'
-        : 'Activation Successful! Welcome to SFX Composer.'
+      entitlements: { plugin: true, premium_features: true, sfx_library: true, offline_grace_days: 7 },
+      message: 'Activation Successful! Welcome to SFX Composer.'
     }), {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' }

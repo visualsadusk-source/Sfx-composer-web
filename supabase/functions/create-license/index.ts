@@ -66,6 +66,17 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    if (String(license_type || '').trim().toLowerCase() === 'trial') {
+      return new Response(JSON.stringify({
+        ok: false,
+        code: 'TRIAL_DISCONTINUED',
+        message: 'Trial license creation has been discontinued.'
+      }), {
+        status: 400,
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+      });
+    }
+
     const cleanEmail = email.trim().toLowerCase();
     const rawKey = generateLicenseKey();
     const keyHash = await sha256(rawKey);

@@ -54,7 +54,7 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    // Enrich verified session with explicit trial vs paid entitlements
+    // Enforce paid license entitlement and block discontinued legacy trials
     if (data && data.ok) {
       const { data: devRow } = await supabase
         .from('license_activations')
@@ -64,18 +64,12 @@ Deno.serve(async (req: Request) => {
         .maybeSingle();
 
       const lic = (devRow as any)?.licenses;
-      const isTrial = lic?.license_type === 'trial';
-      if (isTrial && lic?.expires_at && new Date(lic.expires_at).getTime() <= Date.now()) {
-        // Trigger opportunistic server-side cleanup of expired trial PII/credentials
-        // (never touches paid licenses or permanent hardware trial-consumed registry)
-        try {
-          await supabase.rpc('sfx_cleanup_expired_trials_v1');
-        } catch (_) {}
+      if (String(lic?.license_type || '').toLowerCase() === 'trial') {
         return new Response(JSON.stringify({
           ok: false,
-          code: 'TRIAL_EXPIRED',
+          code: 'TRIAL_DISCONTINUED',
           server_now: new Date().toISOString(),
-          message: 'Your 72-hour SFX Composer free trial has expired. Upgrade to a full lifetime license to continue.'
+          message: 'The free trial program has been discontinued. Please purchase a full lifetime license at sfxcomposer.in to continue.'
         }), {
           status: 401,
           headers: { ...corsHeaders, 'Content-Type': 'application/json' }
@@ -84,34 +78,24 @@ Deno.serve(async (req: Request) => {
 
       const entitlementToken = await signEntitlementJwt({
         email: String(data.email || ''),
-        licenseType: isTrial ? 'trial' : 'paid',
+        licenseType: 'paid',
         deviceId: String(device_id).trim(),
-        offlineGraceDays: isTrial ? 0 : 7,
-        trialExpiresAtIso: lic?.expires_at || null,
-        entitlements: isTrial
-          ? { plan: 'trial_72h', core_features: true, master_sfx_library: false, premium_sfx_download: false }
-          : { plan: 'pro', core_features: true, master_sfx_library: true, premium_sfx_download: true }
+        offlineGraceDays: 7,
+        expiresAtIso: lic?.expires_at || null,
+        entitlements: { plan: 'pro', core_features: true, master_sfx_library: true, premium_sfx_download: true }
       });
 
       return new Response(JSON.stringify({
         ...data,
         entitlement_token: entitlementToken,
         server_now: new Date().toISOString(),
-        license_type: isTrial ? 'trial' : (lic?.license_type || 'lifetime'),
+        license_type: lic?.license_type || 'lifetime',
         expires_at: lic?.expires_at || null,
-        entitlements: isTrial
-          ? { plugin: true, premium_features: false, sfx_library: false, offline_grace_days: 0 }
-          : { plugin: true, premium_features: true, sfx_library: true, offline_grace_days: 7 }
+        entitlements: { plugin: true, premium_features: true, sfx_library: true, offline_grace_days: 7 }
       }), {
         status: 200,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' }
       });
-    }
-
-    if (data && !data.ok && (data.code === 'EXPIRED' || data.code === 'TRIAL_EXPIRED')) {
-      try {
-        await supabase.rpc('sfx_cleanup_expired_trials_v1');
-      } catch (_) {}
     }
 
     return new Response(JSON.stringify(data), {

@@ -101,27 +101,12 @@ Deno.serve(async (req: Request) => {
     if (licRow.expires_at && new Date(licRow.expires_at).getTime() < Date.now()) {
       return json({ ok: false, code: 'EXPIRED', message: 'License has expired.' }, 403);
     }
-    // Strictly separate Trial vs Paid entitlements & protect Supabase Free-Tier Storage egress:
-    // Trial licenses get the GitHub Release ZXP installer ONLY — never Master SFX Library or private Storage ZIPs.
-    if (licRow.license_type === 'trial') {
-      if (downloadType === 'sfx-library') {
-        return json({
-          ok: false,
-          code: 'TRIAL_NO_LIBRARY_ACCESS',
-          message: 'Free trial licenses include 72-hour plugin access only. Master SFX Library downloads require a full paid license.'
-        }, 403);
-      }
-      if (downloadType !== 'zxp') {
-        return json({
-          ok: false,
-          code: 'TRIAL_ZXP_ONLY',
-          message: 'Free trial downloads are limited to the SFX Composer .zxp plugin installer.'
-        }, 403);
-      }
-      return Response.redirect(
-        'https://raw.githubusercontent.com/visualsadusk-source/Sfx-composer-updt/main/releases/SFX.Composer.v2.2.6.zxp',
-        302
-      );
+    if (String(licRow.license_type || '').toLowerCase() === 'trial') {
+      return json({
+        ok: false,
+        code: 'TRIAL_DISCONTINUED',
+        message: 'The free trial program has been discontinued. Please purchase a license at sfxcomposer.in to download.'
+      }, 403);
     }
     verifiedEmail = ((licRow.customers as { email?: string })?.email || '').trim().toLowerCase();
     authorizedByLicense = true;

@@ -156,7 +156,7 @@
     // Primary CTAs
     document.querySelectorAll('[data-offer-cta]').forEach(function (btn) {
       var lbl = btn.querySelector('[data-offer-cta-label]') || btn;
-      lbl.textContent = 'GET SFX COMPOSER — ' + activeDisplay;
+      lbl.textContent = 'Buy Now — ' + activeDisplay;
     });
 
     document.querySelectorAll('[data-offer-nav-cta]').forEach(function (btn) {
