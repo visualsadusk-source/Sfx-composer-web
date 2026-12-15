@@ -149,7 +149,7 @@ module.exports = async function handler(req, res) {
   // Also check if request comes from a static direct file path like /downloads/sfx-composer-pro-v2.2.3.zxp
   let requestedFile = '';
   if (url.pathname.includes('.zxp') || reqType === 'zxp') {
-    requestedFile = 'sfx-composer-pro-v2.2.6.zxp';
+    requestedFile = 'sfx-composer-pro-v2.2.7.zxp';
   } else if (reqType === 'sfx-library') {
     requestedFile = 'sfx-library';
   }
@@ -397,8 +397,8 @@ module.exports = async function handler(req, res) {
     let filePath = candidatePaths.find(p => fs.existsSync(p));
 
     if (!filePath) {
-      // Fallback to canonical v2.2.3 / latest.zxp file
-      const canonicalName = 'sfx-composer-pro-v2.2.6.zxp';
+      // Fallback to canonical latest ZXP file
+      const canonicalName = 'sfx-composer-pro-v2.2.7.zxp';
       const fallbackPaths = [
         path.join(__dirname, '..', 'private_storage', 'downloads', canonicalName),
         path.join(__dirname, '..', 'private_storage', canonicalName),
